@@ -1,0 +1,93 @@
+"""Scatter plot with one series per category: the legacy dashboard charts, with their axes,
+titles, markers and colours (figures/excel.py, styles.json) in the tool's own look. Also the
+plasticity chart, whose zones and lines come from its legacy chart.
+"""
+
+import polars as pl
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+
+from . import styles
+from .excel import ExcelChart
+
+LEVEL_LABEL = "Level (m DVR90)"
+DEPTH_LABEL = "Depth (m b.g.)"
+MARKER_EDGE_WIDTH = 0.75  # Excel's default marker border, in points
+# Measured: Excel draws a size-N marker N + 0.17 pt across (line markers N + 0.97 pt);
+# matplotlib draws markersize m as SHAPE[m] * m plus the edge width.
+SHAPE = {"s": 1.0, "o": 0.99, "D": 1.44, "^": 1.075, "x": 0.98, "+": 0.98, "*": 1.0, "_": 1.0, ".": 1.0}
+EXCEL_EXTRA = {"x": 0.97, "+": 0.97}
+
+
+def marker_size(marker: str, excel_size: float) -> float:
+    """matplotlib markersize that draws as large as Excel's marker of size `excel_size`."""
+    extent = excel_size + EXCEL_EXTRA.get(marker, 0.17)
+    return max(1.0, (extent - MARKER_EDGE_WIDTH) / SHAPE.get(marker, 1.0))
+
+
+def _numbers(df: pl.DataFrame, col: str, log: bool) -> list[float]:
+    """All numbers in a column: Excel scales each axis over its whole range, also the rows
+    whose other coordinate is missing."""
+    s = df[col].drop_nulls()
+    if log:
+        s = s.filter(s > 0)
+    return s.to_list()
+
+
+def _legend_title(category: str) -> str:
+    return {"GEOL_LEG_C": "Geology", "WETH_GEOL": "Weathering – geology", "LEGEND": "Legend"}.get(category, category)
+
+
+def category_scatter(
+    df: pl.DataFrame,
+    *,
+    x: str,
+    y: str,
+    category: str,
+    legacy: str,
+    xlog: bool = False,
+    ylog: bool = False,
+    background: pl.DataFrame | None = None,
+    **_unused,
+) -> Figure:
+    chart = ExcelChart(legacy)
+    ax = chart.ax
+    cats = styles.order_categories(category, df[category].unique().to_list())
+    looks = styles.marker_styles(category, cats)
+    chart.setup_axes(_numbers(df, x, xlog), _numbers(df, y, ylog))
+    chart.decorations()
+
+    handles, labels = [], []
+    if background is not None:  # legacy "Show background data": grey squares behind everything
+        bg = background.drop_nulls([x, y])
+        if xlog:
+            bg = bg.filter(pl.col(x) > 0)
+        if ylog:
+            bg = bg.filter(pl.col(y) > 0)
+        size = marker_size("s", min((looks[c].size for c in cats), default=5))
+        kw = dict(linestyle="none", marker="s", markersize=size, color=styles.config()["point_cloud"])
+        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label="Background", **kw)
+        handles.append(Line2D([], [], **kw))
+        labels.append("Background")
+
+    data = df.drop_nulls([x, y])
+    if xlog:
+        data = data.filter(pl.col(x) > 0)
+    if ylog:
+        data = data.filter(pl.col(y) > 0)
+    parts = data.partition_by(category, as_dict=True)
+    for cat in cats:
+        part = parts.get((cat,))
+        if part is None:
+            continue  # no point to plot: no legend entry either
+        s = looks[cat]
+        kw = dict(linestyle="none", marker=s.marker, markerfacecolor=s.fill, markeredgecolor=s.edge,
+                  markeredgewidth=MARKER_EDGE_WIDTH, markersize=marker_size(s.marker, s.size))
+        # clip_on=False: markers on the edge are drawn whole, as in Excel
+        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False, **kw)
+        handles.append(Line2D([], [], **kw))
+        labels.append(str(cat))
+    if not data.height:
+        ax.text(0.5, 0.5, "No data for the current selection", transform=ax.transAxes, ha="center", va="center")
+    chart.legend(handles, labels, title=_legend_title(category))
+    return chart.fig

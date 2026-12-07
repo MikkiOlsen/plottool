@@ -1,0 +1,43 @@
+{% macro presets(name) %}
+<span class="small presets">
+  <button type="button" class="link" data-check="{{ name }}" data-value="1">All</button> ·
+  <button type="button" class="link" data-check="{{ name }}" data-value="0">None</button>
+</span>
+{% endmacro %}
+
+<details class="group" open>
+  <summary class="field-label">Points <span class="count" data-count="locations"></span>{{ presets("locations") }}</summary>
+  <div class="check-list scroll">
+    {% for loc in locations %}
+    <label class="check">
+      <input type="checkbox" name="locations" value="{{ loc.LOCA_ID }}" checked> {{ loc.LOCA_ID }}
+      <span class="muted small">{{ loc.LOCA_FDEP | dk(1) }} m</span>
+    </label>
+    {% else %}
+    <p class="muted small">No points in this project.</p>
+    {% endfor %}
+  </div>
+</details>
+
+<details class="group">
+  <summary class="field-label">Geology <span class="count" data-count="geology"></span>{{ presets("geology") }}</summary>
+  <div class="check-list scroll chips">
+    {% for code in geology %}
+    <label class="check chip"><input type="checkbox" name="geology" value="{{ code }}" checked> {{ code }}</label>
+    {% else %}
+    <p class="muted small">No geology logged.</p>
+    {% endfor %}
+  </div>
+</details>
+
+<details class="group">
+  <summary class="field-label">Weathering <span class="count" data-count="weathering"></span>{{ presets("weathering") }}</summary>
+  <p class="muted small hint">Applies to rock data only, as in the old tool.</p>
+  <div class="check-list chips">
+    {% for cls in weathering %}
+    <label class="check chip"><input type="checkbox" name="weathering" value="{{ cls }}" checked> {{ cls }}</label>
+    {% else %}
+    <p class="muted small">No weathering logged.</p>
+    {% endfor %}
+  </div>
+</details>

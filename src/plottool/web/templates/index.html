@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plot tool</title>
+  <link rel="stylesheet" href="{{ static('style.css') }}">
+  <script src="{{ static('htmx.min.js') }}" defer></script>
+  <script src="{{ static('app.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="/static/niras.png" alt="NIRAS" width="207" height="67">
+      <h1>Plot tool</h1>
+      <span class="version" title="Database: {{ db_url }}">v{{ version }}</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form class="panel" hx-post="/run" hx-target="#results" hx-indicator="#busy" hx-disabled-elt="find button[type=submit]">
+      <section class="project">
+        <label class="field-label" for="project">Project</label>
+        <select id="project" name="project" hx-get="/filters" hx-target="#filters" hx-trigger="load, change">
+          {% for p in projects %}
+          <option value="{{ p.PROJ_ID }}">{{ p.PROJ_ID }} · {{ p.PROJ_NAME }}</option>
+          {% endfor %}
+        </select>
+      </section>
+
+      <div id="filters"><p class="muted small">Loading…</p></div>
+
+      <details class="group" open>
+        <summary class="field-label">Figures</summary>
+        {% for section, specs in figure_sections %}
+        <div class="subgroup">
+          <div class="row-between">
+            <span class="sub-label">{{ section }}</span>
+            <span class="small">
+              <button type="button" class="link" data-check="figures" data-section="{{ section }}" data-value="1">All</button> ·
+              <button type="button" class="link" data-check="figures" data-section="{{ section }}" data-value="0">None</button>
+            </span>
+          </div>
+          <div class="check-list">
+            {% for f in specs %}
+            <label class="check" title="Legacy chart: {{ f.legacy }}">
+              <input type="checkbox" name="figures" value="{{ f.id }}" data-section="{{ section }}" checked> {{ f.title }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+        <label class="check option">
+          <input type="checkbox" name="background" value="true"> Show all data as grey background
+        </label>
+      </details>
+
+      <details class="group">
+        <summary class="field-label">Tables</summary>
+        {% for section, specs in table_sections %}
+        <div class="subgroup">
+          <div class="row-between">
+            <span class="sub-label">{{ section }}</span>
+            <span class="small">
+              <button type="button" class="link" data-check="tables" data-section="{{ section }}" data-value="1">All</button> ·
+              <button type="button" class="link" data-check="tables" data-section="{{ section }}" data-value="0">None</button>
+            </span>
+          </div>
+          <div class="check-list">
+            {% for t in specs %}
+            <label class="check"><input type="checkbox" name="tables" value="{{ t.id }}" data-section="{{ section }}" checked> {{ t.title }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </details>
+
+      <div class="panel-footer">
+        <button type="submit" class="primary">
+          Make figures and tables
+          <span id="busy" class="spinner htmx-indicator" aria-label="Working"></span>
+        </button>
+      </div>
+    </form>
+
+    <section id="results" class="results">
+      <div class="empty">
+        <p><strong>Choose a project and press "Make figures and tables".</strong></p>
+        <p class="muted">Figures appear as they finish. Click a figure to see it large.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <span class="viewer-title" id="viewer-title"></span>
+      <div class="viewer-tools">
+        <span class="small downloads" id="viewer-downloads"></span>
+        <span class="small muted" id="viewer-count"></span>
+        <button type="button" class="icon-button" data-viewer="close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="viewer-stage">
+      <img id="viewer-img" alt="">
+      <button type="button" class="icon-button viewer-prev" data-viewer="-1" aria-label="Previous figure">‹</button>
+      <button type="button" class="icon-button viewer-next" data-viewer="1" aria-label="Next figure">›</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,68 @@
+"""Command line entry point: `uv run plottool --help`."""
+
+import argparse
+from pathlib import Path
+
+from . import report
+from .data.db import connection
+from .demo_data import SIZES, make_demo_db, make_demo_export
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(prog="plottool")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    demo = sub.add_parser("demo-db", help="create a synthetic SQLite database for development")
+    demo.add_argument("path", type=Path, nargs="?", default=Path("data/demo.sqlite"))
+    demo.add_argument("--size", choices=SIZES, default="small")
+
+    export = sub.add_parser("demo-export", help="create a synthetic AGS export (.xlsx) that both the "
+                                                "legacy Excel tool and this tool can read")
+    export.add_argument("path", type=Path, nargs="?", default=Path("data/demo-export.xlsx"))
+    export.add_argument("--boreholes", type=int, default=4)
+    export.add_argument("--seed", type=int, default=7)
+
+    run = sub.add_parser("render", help="render all figures for one project into files")
+    run.add_argument("--db", default="sqlite:///data/demo.sqlite")
+    run.add_argument("--project", default="DEMO-001")
+    run.add_argument("--out", type=Path, default=Path("out"))
+    run.add_argument("--formats", default="svg,png")
+    run.add_argument("--workers", type=int, default=2)
+
+    serve = sub.add_parser("serve", help="start the web app")
+    serve.add_argument("--db", default="sqlite:///data/demo.sqlite")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--workers", type=int, default=2, help="figure render processes")
+
+    args = parser.parse_args(argv)
+    if args.command == "serve":
+        import os
+
+        import uvicorn
+
+        os.environ["PLOTTOOL_DB"] = args.db
+        os.environ["PLOTTOOL_WORKERS"] = str(args.workers)
+        print(f"Open http://{args.host}:{args.port}  (database: {args.db})")
+        uvicorn.run("plottool.web.app:app", host=args.host, port=args.port)
+        return
+    if args.command == "demo-db":
+        print(f"Created {make_demo_db(args.path, args.size)}")
+    elif args.command == "demo-export":
+        print(f"Created {make_demo_export(args.path, args.boreholes, args.seed)}")
+    elif args.command == "render":
+        formats = tuple(args.formats.split(","))
+        with connection(args.db) as conn:
+            raw = report.load(conn, args.project)
+        data = report.calculate(raw)
+        figures = report.render_all(report.figure_jobs(data), formats, args.workers)
+        out = args.out / args.project
+        out.mkdir(parents=True, exist_ok=True)
+        for name, files in figures.items():
+            for fmt, content in files.items():
+                (out / f"{name}.{fmt}").write_bytes(content)
+        print(f"Wrote {len(figures)} figures to {out}")
+
+
+if __name__ == "__main__":
+    main()

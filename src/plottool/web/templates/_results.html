@@ -1,0 +1,66 @@
+<div class="results-head">
+  <div>
+    <h2>{{ project_name or project }}</h2>
+    <p class="muted small meta"
+       title="{{ rows | dk }} rows, query {{ query_s | dk(2) }} s, calculations {{ calc_s | dk(2) }} s">
+      {% if project_name %}<span>{{ project }}</span>{% endif %}
+      <span>{{ n_figures }} figures, {{ tables | length }} tables</span>
+      <span id="render-time">{% if n_figures %}drawing figures…{% endif %}</span>
+    </p>
+  </div>
+  <div class="actions">
+    {% if n_figures %}<a class="button" href="/download/{{ run_id }}.zip" title="Every figure as SVG, PNG and PDF, plus the tables in Excel">Download all</a>{% endif %}
+    {% if tables %}<a class="button secondary" href="/tables/{{ run_id }}.xlsx">Tables as Excel</a>{% endif %}
+  </div>
+</div>
+
+{% for section, jobs in figure_sections if jobs %}
+<h3 class="section-title">{{ section }}</h3>
+<div class="grid">
+  {% for job in jobs %}
+  <figure class="card">
+    <a class="figure-link" href="/fig/{{ run_id }}/{{ job.name }}.svg" target="_blank" title="See it large">
+      <img src="/fig/{{ run_id }}/{{ job.name }}.svg" alt="{{ job.title }}">
+    </a>
+    <figcaption>
+      <span class="name" title="{{ job.title }}">{{ job.title }}</span>
+      <span class="small downloads">
+        <a href="/fig/{{ run_id }}/{{ job.name }}.svg?download=1">SVG</a>
+        <a href="/fig/{{ run_id }}/{{ job.name }}.png?download=1">PNG</a>
+        <a href="/fig/{{ run_id }}/{{ job.name }}.pdf?download=1">PDF</a>
+      </span>
+    </figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% endfor %}
+
+{% if tables %}
+<h3 class="section-title">Tables</h3>
+<p class="muted small">{{ note }}</p>
+{% for spec, columns, rows in tables %}
+<div class="table-card">
+  <div class="row-between">
+    <h4>{{ spec.title }}</h4>
+    <span class="small copy-buttons">
+      <button type="button" class="link" data-copy-table="word">Copy for Word</button> ·
+      <button type="button" class="link" data-copy-table="excel">Copy for Excel</button>
+    </span>
+  </div>
+  {% if rows %}
+  <div class="table-scroll">
+    <table class="data">
+      <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for v in row %}{% if v is number and v == v %}<td class="num" data-v="{{ v }}">{{ v | dk }}</td>{% elif v is string and "\n" in v %}<td class="lines">{{ v }}</td>{% else %}<td>{{ v | dk }}</td>{% endif %}{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted small">No data for the current selection.</p>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}

@@ -1,0 +1,6900 @@
+{
+ "_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by tools/legacy_chart_format.py and converted by tools/build_chart_formats.py.",
+ "charts": {
+  "Chart_StdPenLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     285.2807874015748,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Standard Penetration Test",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     109.77078740157481,
+     2.0,
+     152.66503937007874,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     342.01496062992123,
+     149.75818897637797,
+     28.191653543307087,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Standard Penetration Test, SPT N [-]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      107.74952755905512,
+      33.09,
+      152.13,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 20.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_VaneTestLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     283.0007874015748,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Vingeforsøg",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     149.45078740157481,
+     2.0,
+     73.30503937007875,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     342.01496062992123,
+     149.75818897637797,
+     28.191653543307087,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 4.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Vingestyrke (kPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      144.41708661417323,
+      33.09,
+      76.51496062992126,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": 8.0,
+    "max": 20.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.4,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Kote  (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.5751968503937,
+      15.20503937007874,
+      73.02
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 20.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_MoistContSoilLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     285.2807874015748,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Vandindhold",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     147.19582677165354,
+     2.0,
+     77.81496062992126,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     342.01496062992123,
+     141.32062992125984,
+     28.191653543307087,
+     118.12582677165355
+    ],
+    "entries": 7
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": 40.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Vandindhold (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      147.14952755905512,
+      33.09,
+      73.33,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": 8.0,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.2,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Kote  (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.5751968503937,
+      15.20503937007874,
+      73.02
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 17.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "PLA_Chart1": {
+   "size_pt": [
+    574.0157470703125,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     7.0,
+     473.9863779527559,
+     327.27385826771655
+    ],
+    "fill": null,
+    "line": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "title": null,
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     533.0005511811023,
+     153.5883464566929,
+     28.191653543307087,
+     67.50047244094488
+    ],
+    "entries": 4
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": 0.0,
+    "max": 100.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": "inside",
+    "minor_unit": 2.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Liquid Limit [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      243.91984251968503,
+      352.472125984252,
+      68.49503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": 0.0,
+    "max": 60.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": "inside",
+    "minor_unit": 2.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Plasticity Index [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      129.46692913385826,
+      15.20503937007874,
+      82.34
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [
+    {
+     "kind": "line",
+     "x": [
+      20.0,
+      29.589041095890412,
+      102.19178082191782,
+      null,
+      25.0,
+      25.0,
+      null,
+      50.0,
+      50.0,
+      null,
+      70.0,
+      70.0,
+      null,
+      90.0,
+      90.0
+     ],
+     "y": [
+      7.0,
+      7.0,
+      60.0,
+      null,
+      80.0,
+      0.0,
+      null,
+      80.0,
+      0.0,
+      null,
+      80.0,
+      0.0,
+      null,
+      80.0,
+      0.0
+     ],
+     "colour": "#2F5597",
+     "width": 1.5,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.0,
+      20.0
+     ],
+     "y": [
+      7.0,
+      7.0
+     ],
+     "colour": "#2F5597",
+     "width": 1.5,
+     "dashes": [
+      4,
+      3
+     ]
+    },
+    {
+     "kind": "text",
+     "x": 10.0,
+     "y": 15.0,
+     "text": "CL",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#D14FB8"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 35.0,
+     "y": 25.0,
+     "text": "CI",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#D14FB8"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 60.0,
+     "y": 40.0,
+     "text": "CH",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#D14FB8"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 80.0,
+     "y": 50.0,
+     "text": "CV",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#D14FB8"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 95.0,
+     "y": 58.0,
+     "text": "CE",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#D14FB8"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 10.0,
+     "y": 4.0,
+     "text": "ML",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#FF0000"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 35.0,
+     "y": 5.0,
+     "text": "MI",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#FF0000"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 60.0,
+     "y": 17.0,
+     "text": "MH",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#FF0000"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 80.0,
+     "y": 32.0,
+     "text": "MV",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#FF0000"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 95.0,
+     "y": 45.0,
+     "text": "ME",
+     "font": {
+      "family": "Calibri",
+      "size": 12.0,
+      "bold": true,
+      "colour": "#FF0000"
+     }
+    }
+   ],
+   "gap_width": 150
+  },
+  "PSD_Chart": {
+   "size_pt": [
+    765.3543090820312,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.5,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     45.334409448818896,
+     24.612992125984253,
+     620.6337007874016,
+     314.7768503937008
+    ],
+    "fill": null,
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "title": null,
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 10.0,
+     "bold": false,
+     "colour": "#000000"
+    },
+    "box": [
+     701.9292125984252,
+     151.17275590551182,
+     51.17511811023622,
+     72.33165354330708
+    ],
+    "entries": 4
+   },
+   "x_axis": {
+    "log": true,
+    "reversed": false,
+    "min": 0.0010000000000000002,
+    "max": 60.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": "outside",
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Arial",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#868686",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Sieve size [mm]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      349.9137007874016,
+      348.4099212598425,
+      69.51,
+      13.34503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.00010000000000000003
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": -30.0,
+    "max": 100.0,
+    "major_unit": 10.0,
+    "tick_labels": "next_to",
+    "major_tick": "outside",
+    "minor_tick": null,
+    "minor_unit": 2.0,
+    "number_format": "#.##0_ ;[White]-#.##0",
+    "tick_font": {
+     "family": "Arial",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#868686",
+     "width": 0.5,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Percentage passing [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": true,
+      "colour": "#595959"
+     },
+     "box": [
+      5.234251968503937,
+      131.4763779527559,
+      13.34503937007874,
+      101.05
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.0
+   },
+   "decorations": [
+    {
+     "kind": "line",
+     "x": [
+      0.001,
+      0.002,
+      0.002,
+      0.001,
+      0.001
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -10.0,
+      -10.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.002,
+      0.063,
+      0.063,
+      0.002,
+      0.002
+     ],
+     "y": [
+      -20.0,
+      -20.0,
+      -10.0,
+      -10.0,
+      -20.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.002,
+      0.006,
+      0.006,
+      0.002,
+      0.002
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.006,
+      0.02,
+      0.02,
+      0.006,
+      0.006
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.02,
+      0.063,
+      0.063,
+      0.02,
+      0.02
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.063,
+      1.5,
+      1.5,
+      0.063,
+      0.063
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -10.0,
+      -10.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.063,
+      0.2,
+      0.2,
+      0.063,
+      0.063
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.2,
+      0.5,
+      0.5,
+      0.2,
+      0.2
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      0.5,
+      1.5,
+      1.5,
+      0.5,
+      0.5
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      1.5,
+      60.0,
+      60.0,
+      1.5,
+      1.5
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -10.0,
+      -10.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      1.5,
+      6.0,
+      6.0,
+      1.5,
+      1.5
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      6.0,
+      20.0,
+      20.0,
+      6.0,
+      6.0
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "line",
+     "x": [
+      20.0,
+      60.0,
+      60.0,
+      20.0,
+      20.0
+     ],
+     "y": [
+      -30.0,
+      -30.0,
+      -20.0,
+      -20.0,
+      -30.0
+     ],
+     "colour": "#000000",
+     "width": 1.0,
+     "dashes": null
+    },
+    {
+     "kind": "text",
+     "x": 0.001414213562373095,
+     "y": -20.0,
+     "text": "Clay",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.011224972160321825,
+     "y": -15.0,
+     "text": "Silt",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.0034641016151377548,
+     "y": -25.0,
+     "text": "Fine",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.010954451150103323,
+     "y": -25.0,
+     "text": "Medium",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.0354964786985977,
+     "y": -25.0,
+     "text": "Coarse",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.30740852297878796,
+     "y": -15.0,
+     "text": "Sand",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.11224972160321824,
+     "y": -25.0,
+     "text": "Fine",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.31622776601683794,
+     "y": -25.0,
+     "text": "Medium",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 0.8660254037844386,
+     "y": -25.0,
+     "text": "Coarse",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 9.486832980505138,
+     "y": -15.0,
+     "text": "Gravel",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 3.0,
+     "y": -25.0,
+     "text": "Fine",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 10.954451150103322,
+     "y": -25.0,
+     "text": "Medium",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "text",
+     "x": 34.64101615137755,
+     "y": -25.0,
+     "text": "Coarse",
+     "font": {
+      "family": "Arial",
+      "size": 9.0,
+      "bold": false,
+      "colour": "#404040"
+     }
+    },
+    {
+     "kind": "area",
+     "x": [
+      0.0,
+      0.0,
+      1000.0,
+      1000.0
+     ],
+     "y": [
+      0.0,
+      -30.0,
+      -30.0,
+      0.0
+     ],
+     "colour": "#FFFFFF"
+    }
+   ],
+   "gap_width": 150
+  },
+  "Chart_StdPenDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     36.61417322834646,
+     66.49330708661417,
+     292.53188976377953,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Standard Penetration Test",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     111.11637795275591,
+     2.0,
+     152.66496062992127,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     344.70606299212596,
+     149.75818897637797,
+     28.191653543307087,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Standard Penetration Test, SPT N [-]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      106.81511811023623,
+      33.09,
+      152.13,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.2,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_VaneTestDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     36.61417322834646,
+     66.49330708661417,
+     290.2518897637795,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Vane test results",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     137.4963779527559,
+     2.0,
+     99.90496062992126,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     344.70606299212596,
+     149.75818897637797,
+     28.191653543307087,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 4.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Undisturbed Vane Shear Strength (kPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      99.20511811023621,
+      33.09,
+      165.07,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.2,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_MoistContSoilDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     287.97188976377953,
+     301.1838582677165
+    ],
+    "fill": "#FFFFFF",
+    "line": null
+   },
+   "title": {
+    "text": "Moisture content of soil",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     116.51385826771653,
+     2.0,
+     141.87,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     344.70606299212596,
+     141.32062992125984,
+     28.191653543307087,
+     118.12582677165355
+    ],
+    "entries": 7
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": 50.0,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 2.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      138.90259842519686,
+      33.09,
+      92.51503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.4,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_USCvsBulkDen": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.5,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     45.73417322834646,
+     33.09,
+     251.74582677165355,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "UCS vs Bulk Density",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     128.68102362204723,
+     2.0,
+     117.31503937007874,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 10.0,
+     "bold": false,
+     "colour": "#000000"
+    },
+    "box": [
+     314.16251968503934,
+     55.720236220472444,
+     58.51464566929134,
+     289.32661417322834
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.1,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Bulk Density (Mg/m3",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      125.74708661417324,
+      352.472125984252,
+      91.72,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Unconfined Compressive Strength (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      97.89188976377953,
+      15.20503937007874,
+      171.58
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_USCvsLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     257.10259842519685,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "UCS vs Level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     147.8767716535433,
+     2.0,
+     76.1,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     316.59181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "UCS (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      147.89795275590552,
+      33.09,
+      49.16503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_USCvsMoisCont": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     45.73417322834646,
+     33.09,
+     255.29771653543307,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "UCS vs Moisture Content",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     112.32433070866142,
+     2.0,
+     147.20503937007874,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     316.59188976377953,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      127.12551181102361,
+      352.472125984252,
+      92.51496062992126,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Unconfined Compressive Strength (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      97.89188976377953,
+      15.20503937007874,
+      171.58
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RUCS_MoistRockLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     274.0927559055118,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Moisture content of rock (RUCS)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     91.4067716535433,
+     2.0,
+     189.04,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     333.581968503937,
+     149.75818897637797,
+     36.27165354330709,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      134.71811023622047,
+      33.09,
+      92.51496062992126,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_IDEN_DensRockLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     276.9162992125984,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock - Geophysical",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     101.09606299212598,
+     2.0,
+     172.48496062992126,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     336.40551181102364,
+     149.75818897637797,
+     36.27165354330709,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      146.03732283464566,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_BrazileVsLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     258.3200787401575,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Brazilian Tensile Strength vs Level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     88.41181102362205,
+     2.0,
+     195.03,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.93181102362206,
+     82.25771653543308,
+     50.92181102362205,
+     236.2516535433071
+    ],
+    "entries": 14
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.1,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Brazile tensile strength (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      110.13173228346457,
+      33.09,
+      125.91496062992125,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 10.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_BrazileVsMoisCont": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     47.9792125984252,
+     66.49330708661417,
+     258.21614173228346,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Brazilian Tensile Strength vs Moisture content",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     55.101023622047244,
+     2.0,
+     264.4750393700787,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     321.75535433070866,
+     82.25771653543308,
+     50.92181102362205,
+     236.2516535433071
+    ],
+    "entries": 14
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      130.82976377952755,
+      33.09,
+      92.51503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Brazilian tensile strength (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      150.4451968503937,
+      15.20503937007874,
+      133.28
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 10.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EndPlates": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     54.854173228346454,
+     66.49330708661417,
+     248.4576377952756,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     59.49425196850394,
+     2.0,
+     252.86503937007873,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     316.59181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Axial strain (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      145.92795275590552,
+      33.09,
+      66.31,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 400.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      158.60023622047245,
+      15.20503937007874,
+      116.97
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 12000.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EndPlatesLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.92897637795276,
+     66.49330708661417,
+     250.2628346456693,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     59.49425196850394,
+     2.0,
+     252.86503937007873,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     316.59181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 400.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      110.57535433070866,
+      33.09,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_StrainsLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929055118110234,
+     66.49330708661417,
+     252.51275590551182,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     52.30433070866142,
+     2.0,
+     269.49496062992125,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.84181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1000.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      111.7003937007874,
+      33.09,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_Strain": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     54.854173228346454,
+     66.49330708661417,
+     250.7076377952756,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     52.30433070866142,
+     2.0,
+     269.49496062992125,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.84181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Axial strain (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      147.05299212598425,
+      33.09,
+      66.31,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 400.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      158.60023622047245,
+      15.20503937007874,
+      116.97
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 18000.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EP_StrainLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.5,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929055118110234,
+     83.58330708661417,
+     185.8831496062992,
+     284.09385826771654
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates /Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     42.246062992125985,
+     2.0,
+     290.18496062992125,
+     37.18
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 10.0,
+     "bold": false,
+     "colour": "#000000"
+    },
+    "box": [
+     252.21220472440945,
+     55.22377952755905,
+     120.46496062992126,
+     307.4095275590551
+    ],
+    "entries": 32
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1000.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      78.3855905511811,
+      50.18,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      189.1651968503937,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RQDvsLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     271.81275590551184,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "RQD vs Level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     146.5667716535433,
+     2.0,
+     78.72,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     333.581968503937,
+     158.19574803149607,
+     36.27165354330709,
+     84.3755905511811
+    ],
+    "entries": 5
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 4.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "(%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      170.23055118110236,
+      33.09,
+      19.21,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EndPlatesStrain": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.5,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     54.854173228346454,
+     83.58330708661417,
+     184.078031496063,
+     284.09385826771654
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates / Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     40.66354330708661,
+     2.0,
+     293.35,
+     37.18
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 10.0,
+     "bold": false,
+     "colour": "#000000"
+    },
+    "box": [
+     252.21220472440945,
+     55.22377952755905,
+     120.46496062992126,
+     307.4095275590551
+    ],
+    "entries": 32
+   },
+   "x_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Axial strain (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      113.73818897637796,
+      50.18,
+      66.31,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 400.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      167.1451968503937,
+      15.20503937007874,
+      116.97
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 18000.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RDEN_DensRockLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     251.4875590551181,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock (RDEN)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     117.2467716535433,
+     2.0,
+     137.36,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     310.9767716535433,
+     116.0079527559055,
+     58.876850393700785,
+     168.7511811023622
+    ],
+    "entries": 10
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      133.32299212598426,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RWCO_MoistRockLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     279.25629921259844,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Moisture content of rock (RWCO)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     89.86354330708662,
+     2.0,
+     194.95,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     338.7455118110236,
+     166.63330708661417,
+     33.931653543307085,
+     67.50047244094488
+    ],
+    "entries": 4
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      137.29984251968503,
+      33.09,
+      92.51503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RUCS_DensRockLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     251.4875590551181,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock (RUCS)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     118.04929133858268,
+     2.0,
+     135.75496062992127,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     310.9767716535433,
+     99.13283464566929,
+     58.876850393700785,
+     202.50141732283464
+    ],
+    "entries": 12
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      133.32299212598426,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_BrazileVsBulkDens": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     47.9792125984252,
+     66.49330708661417,
+     255.39267716535434,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Brazilian Tensile Strength vs Bulk density",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     68.43433070866142,
+     2.0,
+     234.98503937007874,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.9318897637795,
+     82.25771653543308,
+     50.92181102362205,
+     236.2516535433071
+    ],
+    "entries": 14
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Bulk density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      129.8755118110236,
+      33.09,
+      91.6,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": true,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 10.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Brazilian tensile strength (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      150.4451968503937,
+      15.20503937007874,
+      133.28
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 10.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_USCvsDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     262.1076377952756,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "UCS vs Depth",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     146.1167716535433,
+     2.0,
+     81.87,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.84181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "UCS (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      147.64543307086615,
+      33.09,
+      49.16503937007874,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RUCS_MoistRockDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     279.09779527559056,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Moisture content of rock (RUCS)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     92.53181102362204,
+     2.0,
+     189.04,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     335.831968503937,
+     149.75818897637797,
+     36.27165354330709,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      134.4655905511811,
+      33.09,
+      92.51496062992126,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RWCO_MoistRockDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     279.18787401574804,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Moisture content of rock (RWCO)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     88.45181102362204,
+     2.0,
+     194.95,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     335.9220472440945,
+     166.63330708661417,
+     33.931653543307085,
+     67.50047244094488
+    ],
+    "entries": 4
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Moisture content (%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      134.51062992125983,
+      33.09,
+      92.51496062992126,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RDEN_DensRockDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     256.49259842519683,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock (RDEN)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     118.37181102362204,
+     2.0,
+     137.36,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     313.2267716535433,
+     116.0079527559055,
+     58.876850393700785,
+     168.7511811023622
+    ],
+    "entries": 10
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      133.07047244094488,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_IDEN_DensRockDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     276.847874015748,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock - Geophysical",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     99.68433070866142,
+     2.0,
+     172.48503937007874,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     333.5820472440945,
+     149.75818897637797,
+     36.27165354330709,
+     101.25070866141732
+    ],
+    "entries": 6
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      143.24811023622047,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RUCS_DensRockDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     256.49259842519683,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Density of Rock (RUCS)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     119.17433070866142,
+     2.0,
+     135.75496062992127,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     313.2267716535433,
+     99.13283464566929,
+     58.876850393700785,
+     202.50141732283464
+    ],
+    "entries": 12
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Density (kN/m3)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      133.07047244094488,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_BrazileVsDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     263.32511811023625,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Brazilian Tensile Strength vs Depth",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     86.65181102362205,
+     2.0,
+     200.8,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     321.18181102362206,
+     82.25771653543308,
+     50.92181102362205,
+     236.2516535433071
+    ],
+    "entries": 14
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.1,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Brazile tensile strength (MPa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      109.8792125984252,
+      33.09,
+      125.91496062992125,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_RQDvsDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     66.49330708661417,
+     276.8177952755905,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "RQD vs Depth",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     144.8067716535433,
+     2.0,
+     84.49,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     335.831968503937,
+     158.19574803149607,
+     36.27165354330709,
+     84.3755905511811
+    ],
+    "entries": 5
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 4.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "(%)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      169.97803149606298,
+      33.09,
+      19.21,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EndPlatesDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.17393700787402,
+     66.49330708661417,
+     253.01787401574802,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     59.49425196850394,
+     2.0,
+     252.86503937007873,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     316.59181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 400.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      109.19787401574803,
+      33.09,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_StrainsDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.17401574803149,
+     66.49330708661417,
+     255.26779527559054,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     52.30433070866142,
+     2.0,
+     269.49496062992125,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     318.84181102362203,
+     65.38259842519685,
+     53.261811023622045,
+     270.0018897637795
+    ],
+    "entries": 16
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1000.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      110.32291338582677,
+      33.09,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      184.80275590551182,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart_YngVsAxial_EP_StrainDepth": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.5,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.17401574803149,
+     83.58330708661417,
+     188.63818897637796,
+     284.09385826771654
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Youngs modulus vs. Axial strain (End plates /Strain gauges)",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     42.246062992125985,
+     2.0,
+     290.18496062992125,
+     37.18
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 10.0,
+     "bold": false,
+     "colour": "#000000"
+    },
+    "box": [
+     252.21220472440945,
+     55.22377952755905,
+     120.46496062992126,
+     307.4095275590551
+    ],
+    "entries": 32
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1000.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": {
+     "colour": "#F2F2F2",
+     "width": 0.75,
+     "dashes": null
+    },
+    "title": {
+     "text": "Youngs modulus E50 (Mpa)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      77.00811023622047,
+      50.18,
+      116.97,
+      15.20503937007874
+     ]
+    },
+    "crosses": "value",
+    "crosses_at": 0.010000000000000002
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": true,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Depth (m b.g.)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      193.34771653543308,
+      15.20503937007874,
+      64.56496062992126
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 150
+  },
+  "Chart 5": {
+   "size_pt": [
+    395.9999084472656,
+    223.8750457763672
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     33.09,
+     339.82574803149606,
+     163.5867716535433
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration Distribution - BZ",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     113.74496062992127,
+     2.0,
+     160.51,
+     20.09
+    ]
+   },
+   "legend": null,
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "0",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Unit Thickness Percentage [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      50.61834645669291,
+      15.20503937007874,
+      128.53
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 219,
+   "bars": [
+    {
+     "name": "Series1",
+     "colour": "#4472C4"
+    }
+   ]
+  },
+  "Chart 6": {
+   "size_pt": [
+    395.9999084472656,
+    223.8750457763672
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     41.174173228346454,
+     33.09,
+     339.82574803149606,
+     163.5867716535433
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration Distribution - BZ / CR / FLINT / KSK1",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     58.78244094488189,
+     2.0,
+     270.43503937007875,
+     20.09
+    ]
+   },
+   "legend": null,
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "0",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Unit Thickness Percentage [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      50.61834645669291,
+      15.20503937007874,
+      128.53
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 219,
+   "bars": [
+    {
+     "name": "Series1",
+     "colour": "#4472C4"
+    }
+   ]
+  },
+  "Chart 14": {
+   "size_pt": [
+    397.1250305175781,
+    448.1250305175781
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     45.15417322834646,
+     37.97503937007874,
+     294.86181102362207,
+     382.9517322834646
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration distribution vs. level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     78.00251968503937,
+     2.0,
+     233.12,
+     24.97503937007874
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     361.07346456692915,
+     193.36220472440945,
+     26.051574803149606,
+     84.3755905511811
+    ],
+    "entries": 5
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": "outside",
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 11.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      189.63590551181102,
+      16.43,
+      79.63
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.04,
+    "number_format": "0%",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 0,
+   "bars": [
+    {
+     "name": "H1",
+     "colour": "#4472C4"
+    },
+    {
+     "name": "H2",
+     "colour": "#ED7D31"
+    },
+    {
+     "name": "H3",
+     "colour": "#A5A5A5"
+    },
+    {
+     "name": "H4",
+     "colour": "#FFC000"
+    },
+    {
+     "name": "H5",
+     "colour": "#5B9BD5"
+    }
+   ]
+  },
+  "Chart 15": {
+   "size_pt": [
+    422.25,
+    223.8750457763672
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.4192125984252,
+     33.09,
+     363.8307874015748,
+     163.5867716535433
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration Distribution - BZ",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     126.87,
+     2.0,
+     160.51,
+     20.09
+    ]
+   },
+   "legend": null,
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.04,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Unit Thickness Percentage [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      50.61834645669291,
+      15.20503937007874,
+      128.53
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 219,
+   "bars": [
+    {
+     "name": "Series1",
+     "colour": "#4472C4"
+    }
+   ]
+  },
+  "Chart 16": {
+   "size_pt": [
+    422.2499084472656,
+    223.8750457763672
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     36.61417322834646,
+     33.09,
+     370.63574803149606,
+     163.5867716535433
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration Distribution - BZ / CR / FLINT / KSK1",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     71.90740157480315,
+     2.0,
+     270.43503937007875,
+     20.09
+    ]
+   },
+   "legend": null,
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 1.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.04,
+    "number_format": "0",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Unit Thickness Percentage [%]",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      50.61834645669291,
+      15.20503937007874,
+      128.53
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 219,
+   "bars": [
+    {
+     "name": "Series1",
+     "colour": "#4472C4"
+    }
+   ]
+  },
+  "Chart 17": {
+   "size_pt": [
+    420.75,
+    462.3750305175781
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     49.04976377952756,
+     45.51779527559055,
+     297.22031496062993,
+     389.2765354330709
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration distribution vs. level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     89.81496062992126,
+     2.0,
+     233.12,
+     24.97503937007874
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     404.75,
+     241.17503937007874,
+     6.0,
+     3.0
+    ],
+    "entries": 0
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": "outside",
+    "minor_tick": null,
+    "minor_unit": null,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": null,
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      19.435590551181104,
+      203.69102362204725,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 0.04,
+    "number_format": "0%",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": null,
+    "major_grid": {
+     "colour": "#000000",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": null,
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "decorations": [],
+   "gap_width": 0,
+   "bars": [
+    {
+     "name": "H0",
+     "colour": "#4472C4"
+    },
+    {
+     "name": "H1",
+     "colour": "#ED7D31"
+    },
+    {
+     "name": "H2",
+     "colour": "#A5A5A5"
+    },
+    {
+     "name": "H3",
+     "colour": "#FFC000"
+    },
+    {
+     "name": "H4",
+     "colour": "#5B9BD5"
+    },
+    {
+     "name": "H5",
+     "colour": "#70AD47"
+    }
+   ]
+  }
+ }
+}

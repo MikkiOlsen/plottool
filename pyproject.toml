@@ -1,0 +1,38 @@
+[project]
+name = "plottool"
+version = "0.1.0"
+description = "Geotechnical figures and tables for reports, generated from the gINT SQL database"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.1",
+    "fastexcel>=0.22.0",
+    "jinja2>=3.1.6",
+    "matplotlib>=3.11.2",
+    "polars>=2.2.0",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.55.0",
+    "xlsxwriter>=3.3.5",
+]
+
+[project.scripts]
+plottool = "plottool.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+link-mode = "copy"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "hypothesis>=6.170.32",
+    "psutil>=7.2.2",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

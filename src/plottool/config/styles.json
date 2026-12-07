@@ -1,0 +1,2235 @@
+{
+ "_source": "Converted from the Settings sheet of gINT_Plotting_Tool_v3.11.xlsm",
+ "GEOL_LEG_C": {
+  "FBE": {
+   "fill": "#FFFFFF",
+   "edge": "#000000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 1,
+   "name": "Belægning",
+   "group": "FYLD (Fy)"
+  },
+  "FA": {
+   "fill": "#FFFFFF",
+   "edge": "#000000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 2,
+   "name": "Asfalt",
+   "group": "FYLD (Fy)"
+  },
+  "FBT": {
+   "fill": "#FFFFFF",
+   "edge": "#000000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 3,
+   "name": "Beton",
+   "group": "FYLD (Fy)"
+  },
+  "FYM": {
+   "fill": "#FFFFFF",
+   "edge": "#757171",
+   "marker": "x",
+   "size": 7.0,
+   "order": 4,
+   "name": "Fyld, muld",
+   "group": "FYLD (Fy)"
+  },
+  "FYML": {
+   "fill": "#FFFFFF",
+   "edge": "#757171",
+   "marker": "x",
+   "size": 7.0,
+   "order": 5,
+   "name": "Fyld, muld, ler",
+   "group": "FYLD (Fy)"
+  },
+  "FYMI": {
+   "fill": "#FFFFFF",
+   "edge": "#757171",
+   "marker": "x",
+   "size": 7.0,
+   "order": 6,
+   "name": "Fyld, muld, silt",
+   "group": "FYLD (Fy)"
+  },
+  "FYMS": {
+   "fill": "#FFFFFF",
+   "edge": "#757171",
+   "marker": "x",
+   "size": 7.0,
+   "order": 7,
+   "name": "Fyld, muld, sand",
+   "group": "FYLD (Fy)"
+  },
+  "FYFA": {
+   "fill": "#FFFFFF",
+   "edge": "#A50021",
+   "marker": "x",
+   "size": 7.0,
+   "order": 8,
+   "name": "Fyld, flyveaske",
+   "group": "FYLD (Fy)"
+  },
+  "FYSL": {
+   "fill": "#FFFFFF",
+   "edge": "#800000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 9,
+   "name": "Fyld, slagger",
+   "group": "FYLD (Fy)"
+  },
+  "FYX": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 10,
+   "name": "Fyld, sten",
+   "group": "FYLD (Fy)"
+  },
+  "FYG": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "x",
+   "size": 7.0,
+   "order": 11,
+   "name": "Fyld, grus",
+   "group": "FYLD (Fy)"
+  },
+  "FYS": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFF00",
+   "marker": "x",
+   "size": 7.0,
+   "order": 12,
+   "name": "Fyld, sand",
+   "group": "FYLD (Fy)"
+  },
+  "FYI": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": "x",
+   "size": 7.0,
+   "order": 13,
+   "name": "Fyld, silt",
+   "group": "FYLD (Fy)"
+  },
+  "FYL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "x",
+   "size": 7.0,
+   "order": 14,
+   "name": "Fyld, ler",
+   "group": "FYLD (Fy)"
+  },
+  "FYGY": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "x",
+   "size": 7.0,
+   "order": 15,
+   "name": "Fyld, gytje",
+   "group": "FYLD (Fy)"
+  },
+  "FYT": {
+   "fill": "#FFFFFF",
+   "edge": "#92D050",
+   "marker": "x",
+   "size": 7.0,
+   "order": 16,
+   "name": "Fyld, tørv",
+   "group": "FYLD (Fy)"
+  },
+  "PG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 17,
+   "name": "Postglacialt grus",
+   "group": "Postglacialt (Pg)"
+  },
+  "PS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 18,
+   "name": "Postglacialt sand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 19,
+   "name": "Postglacialt silt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PL": {
+   "fill": "#0070C0",
+   "edge": "#A9D08E",
+   "marker": "o",
+   "size": 6.0,
+   "order": 20,
+   "name": "Postglacialt ler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFS": {
+   "fill": "#FFFF00",
+   "edge": "#FF0000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 21,
+   "name": "Postglacialt flydesand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFI": {
+   "fill": "#00B0F0",
+   "edge": "#FF0000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 22,
+   "name": "Postglacialt flydesilt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFL": {
+   "fill": "#0070C0",
+   "edge": "#FF0000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 23,
+   "name": "Postglacialt flydeler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PGY": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0,
+   "order": 24,
+   "name": "Postglacialt ferksvandsgytje",
+   "group": "Postglacialt (Pg)"
+  },
+  "PT": {
+   "fill": "#92D050",
+   "edge": "#92D050",
+   "marker": "o",
+   "size": 6.0,
+   "order": 25,
+   "name": "Postglacialt ferskvandstørv",
+   "group": "Postglacialt (Pg)"
+  },
+  "PTGY": {
+   "fill": "#B6DF89",
+   "edge": "#B6DF89",
+   "marker": "o",
+   "size": 6.0,
+   "order": 26,
+   "name": "Postglacialt ferskvandstørvegytje",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSKL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 27,
+   "name": "Postglacialt skredler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSKI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 28,
+   "name": "Postglacialt skredsilt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSKS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 29,
+   "name": "Postglacialt skredsand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSKG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 30,
+   "name": "Postglacialt skredgrus",
+   "group": "Postglacialt (Pg)"
+  },
+  "PNEL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 31,
+   "name": "Postglacialt nedskylsler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PNEI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 32,
+   "name": "Postglacialt nedskylssilt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PNES": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 33,
+   "name": "Postglacialt nedskylssand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PNEG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 34,
+   "name": "Postglacialt nedskylsgrus",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFEL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 35,
+   "name": "Postglacialt ferksvandsler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFEI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 36,
+   "name": "Postglacialt ferksvandssilt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFEG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 37,
+   "name": "Postglacialt ferksvandsgrus",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFES": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 38,
+   "name": "Postglacialt ferksvandssand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 39,
+   "name": "Postglacialt saltvandsler",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "o",
+   "size": 6.0,
+   "order": 40,
+   "name": "Postglacialt saltvandssilt",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 41,
+   "name": "Postglacialt saltvandssand",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "o",
+   "size": 6.0,
+   "order": 42,
+   "name": "Postglacialt saltvandsgrus",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAT": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0,
+   "order": 43,
+   "name": "Postglacialt saltvandtørv",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSGY": {
+   "fill": "#92D050",
+   "edge": "#92D050",
+   "marker": "o",
+   "size": 6.0,
+   "order": 44,
+   "name": "Postglacialt saltvandsgytje",
+   "group": "Postglacialt (Pg)"
+  },
+  "PSAØ": {
+   "fill": "#B6DF89",
+   "edge": "#B6DF89",
+   "marker": "o",
+   "size": 6.0,
+   "order": 45,
+   "name": "Postglacialt saltvandstørvegytje",
+   "group": "Postglacialt (Pg)"
+  },
+  "PFLS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 6.0,
+   "order": 46,
+   "name": "Postglacilt flyvesand",
+   "group": "Postglacialt (Pg)"
+  },
+  "MU": {
+   "fill": "#B36E35",
+   "edge": "#B36E35",
+   "marker": "o",
+   "size": 6.0,
+   "order": 47,
+   "name": "Muld",
+   "group": "Postglacialt (Pg)"
+  },
+  "MUL": {
+   "fill": "#B36E35",
+   "edge": "#B36E35",
+   "marker": "o",
+   "size": 6.0,
+   "order": 48,
+   "name": "Muld, ler",
+   "group": "Postglacialt (Pg)"
+  },
+  "MUI": {
+   "fill": "#B36E35",
+   "edge": "#B36E35",
+   "marker": "o",
+   "size": 6.0,
+   "order": 49,
+   "name": "Muld, silt",
+   "group": "Postglacialt (Pg)"
+  },
+  "MUS": {
+   "fill": "#B36E35",
+   "edge": "#B36E35",
+   "marker": "o",
+   "size": 6.0,
+   "order": 50,
+   "name": "Muld, sand",
+   "group": "Postglacialt (Pg)"
+  },
+  "MUT": {
+   "fill": "#B36E35",
+   "edge": "#B36E35",
+   "marker": "o",
+   "size": 6.0,
+   "order": 51,
+   "name": "Muld, tørv",
+   "group": "Postglacialt (Pg)"
+  },
+  "TL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0,
+   "order": 52,
+   "name": "Senglacialt smeltevandsler",
+   "group": "Senglacialt (Sg)"
+  },
+  "TL1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 53,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TL2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 54,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "^",
+   "size": 6.0,
+   "order": 55,
+   "name": "Senglacialt smeltevandssilt",
+   "group": "Senglacialt (Sg)"
+  },
+  "TI1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 56,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TI2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 57,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "^",
+   "size": 6.0,
+   "order": 58,
+   "name": "Senglacialt smeltevandssand",
+   "group": "Senglacialt (Sg)"
+  },
+  "TS1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 59,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TS2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 60,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "^",
+   "size": 6.0,
+   "order": 61,
+   "name": "Senglacialt smeltevandsgrus",
+   "group": "Senglacialt (Sg)"
+  },
+  "TG1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 62,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "TG2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 63,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLG": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 64,
+   "name": "Senglacialt flydegrus",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLS": {
+   "fill": "#FFFF00",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0,
+   "order": 65,
+   "name": "Senglacialt flydesand",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLS1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 66,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLS2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 67,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLI": {
+   "fill": "#00B0F0",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0,
+   "order": 68,
+   "name": "Senglacialt flydesilt",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLI1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 69,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLI2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 70,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLL": {
+   "fill": "#0070C0",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0,
+   "order": 71,
+   "name": "Senglacialt flydeler",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLL1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 72,
+   "name": "Øvre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SFLL2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "^",
+   "size": 6.0,
+   "order": 73,
+   "name": "Nedre",
+   "group": "Senglacialt (Sg)"
+  },
+  "SSKL": {
+   "fill": "#0070C0",
+   "edge": "#9BC2E6",
+   "marker": "^",
+   "size": 6.0,
+   "order": 74,
+   "name": "Senglacialt skredler",
+   "group": "Senglacialt (Sg)"
+  },
+  "SSKI": {
+   "fill": "#00B0F0",
+   "edge": "#9BC2E6",
+   "marker": "^",
+   "size": 6.0,
+   "order": 75,
+   "name": "Senglacialt skredsilt",
+   "group": "Senglacialt (Sg)"
+  },
+  "SSKS": {
+   "fill": "#FFFF00",
+   "edge": "#9BC2E6",
+   "marker": "^",
+   "size": 6.0,
+   "order": 76,
+   "name": "Senglacialt skredsand",
+   "group": "Senglacialt (Sg)"
+  },
+  "SSKG": {
+   "fill": "#FFC000",
+   "edge": "#9BC2E6",
+   "marker": "^",
+   "size": 6.0,
+   "order": 77,
+   "name": "Senglacialt skredgrus",
+   "group": "Senglacialt (Sg)"
+  },
+  "SNEL": {
+   "fill": "#0070C0",
+   "edge": "#2F75B5",
+   "marker": "^",
+   "size": 6.0,
+   "order": 78,
+   "name": "Senglacialt nedskylsler",
+   "group": "Senglacialt (Sg)"
+  },
+  "SNEI": {
+   "fill": "#00B0F0",
+   "edge": "#2F75B5",
+   "marker": "^",
+   "size": 6.0,
+   "order": 79,
+   "name": "Senglacialt nedskylssilt",
+   "group": "Senglacialt (Sg)"
+  },
+  "SNES": {
+   "fill": "#FFFF00",
+   "edge": "#2F75B5",
+   "marker": "^",
+   "size": 6.0,
+   "order": 80,
+   "name": "Senglacialt nedskylssand",
+   "group": "Senglacialt (Sg)"
+  },
+  "SNEG": {
+   "fill": "#FFC000",
+   "edge": "#2F75B5",
+   "marker": "^",
+   "size": 6.0,
+   "order": 81,
+   "name": "Senglacialt nedskylsgrus",
+   "group": "Senglacialt (Sg)"
+  },
+  "DL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "s",
+   "size": 6.0,
+   "order": 82,
+   "name": "Glacialt smeltevandsler",
+   "group": "Glacialt (Gc)"
+  },
+  "DL1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 83,
+   "name": "Øvre",
+   "group": "Glacialt (Gc)"
+  },
+  "DL2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 84,
+   "name": "Nedre",
+   "group": "Glacialt (Gc)"
+  },
+  "DI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "s",
+   "size": 6.0,
+   "order": 85,
+   "name": "Glacialt smeltevandssilt",
+   "group": "Glacialt (Gc)"
+  },
+  "DI1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 86,
+   "name": "Øvre",
+   "group": "Glacialt (Gc)"
+  },
+  "DI2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 87,
+   "name": "Nedre",
+   "group": "Glacialt (Gc)"
+  },
+  "DS": {
+   "fill": "#FFFF00",
+   "edge": "#808080",
+   "marker": "s",
+   "size": 6.0,
+   "order": 88,
+   "name": "Glacialt smeltevandssand",
+   "group": "Glacialt (Gc)"
+  },
+  "DS1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 89,
+   "name": "Øvre",
+   "group": "Glacialt (Gc)"
+  },
+  "DS2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 90,
+   "name": "Nedre",
+   "group": "Glacialt (Gc)"
+  },
+  "DG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "s",
+   "size": 6.0,
+   "order": 91,
+   "name": "Glacialt smeltevandsgrus",
+   "group": "Glacialt (Gc)"
+  },
+  "DG1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 92,
+   "name": "Øvre",
+   "group": "Glacialt (Gc)"
+  },
+  "DG2": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 93,
+   "name": "Nedre",
+   "group": "Glacialt (Gc)"
+  },
+  "MST": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0,
+   "order": 94,
+   "name": "Morænesten",
+   "group": "Moræne (Gc)"
+  },
+  "MG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "D",
+   "size": 6.0,
+   "order": 95,
+   "name": "Morænegrus",
+   "group": "Moræne (Gc)"
+  },
+  "MG1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "D",
+   "size": 6.0,
+   "order": 96,
+   "name": "Øvre",
+   "group": "Moræne (Gc)"
+  },
+  "MG2": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "D",
+   "size": 6.0,
+   "order": 97,
+   "name": "Nedre",
+   "group": "Moræne (Gc)"
+  },
+  "MS": {
+   "fill": "#FFFF00",
+   "edge": "#FFFF00",
+   "marker": "D",
+   "size": 6.0,
+   "order": 98,
+   "name": "Morænesand",
+   "group": "Moræne (Gc)"
+  },
+  "MS1": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFF00",
+   "marker": "D",
+   "size": 6.0,
+   "order": 99,
+   "name": "Øvre",
+   "group": "Moræne (Gc)"
+  },
+  "MS2": {
+   "fill": "#FFFF00",
+   "edge": "#FFFF00",
+   "marker": "D",
+   "size": 6.0,
+   "order": 100,
+   "name": "Nedre",
+   "group": "Moræne (Gc)"
+  },
+  "MI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 101,
+   "name": "Morænesilt",
+   "group": "Moræne (Gc)"
+  },
+  "MI1": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 102,
+   "name": "Øvre",
+   "group": "Moræne (Gc)"
+  },
+  "MI2": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 103,
+   "name": "Nedre",
+   "group": "Moræne (Gc)"
+  },
+  "ML": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 104,
+   "name": "Moræneler",
+   "group": "Moræne (Gc)"
+  },
+  "ML1": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 105,
+   "name": "Øvre",
+   "group": "Moræne (Gc)"
+  },
+  "ML2": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0,
+   "order": 106,
+   "name": "Nedre",
+   "group": "Moræne (Gc)"
+  },
+  "MK": {
+   "fill": "#FFFFFF",
+   "edge": "#375623",
+   "marker": "D",
+   "size": 6.0,
+   "order": 107,
+   "name": "Kalk, lokalmoræne",
+   "group": "Moræne (Gc)"
+  },
+  "IG": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "*",
+   "size": 6.0,
+   "order": 108,
+   "name": "Interglacialt Grus",
+   "group": "Interglacial"
+  },
+  "IS": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFF00",
+   "marker": "*",
+   "size": 6.0,
+   "order": 109,
+   "name": "Interglacialt Sand",
+   "group": "Interglacial"
+  },
+  "II": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": "*",
+   "size": 6.0,
+   "order": 110,
+   "name": "Interglacialt Silt",
+   "group": "Interglacial"
+  },
+  "IL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "*",
+   "size": 6.0,
+   "order": 111,
+   "name": "Interglacialt Ler",
+   "group": "Interglacial"
+  },
+  "IGY": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "*",
+   "size": 6.0,
+   "order": 112,
+   "name": "Interglacialt Gytje",
+   "group": "Interglacial"
+  },
+  "IT": {
+   "fill": "#FFFFFF",
+   "edge": "#92D050",
+   "marker": "*",
+   "size": 6.0,
+   "order": 113,
+   "name": "Interglacialt Tørv",
+   "group": "Interglacial"
+  },
+  "ITGY": {
+   "fill": "#FFFFFF",
+   "edge": "#B6DF89",
+   "marker": "*",
+   "size": 6.0,
+   "order": 114,
+   "name": "Interglacialt Tørvegytje",
+   "group": "Interglacial"
+  },
+  "GS": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFF00",
+   "marker": "+",
+   "size": 6.0,
+   "order": 115,
+   "name": "Grønsandssand",
+   "group": "Prækvartær (Selandien)"
+  },
+  "GL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "+",
+   "size": 6.0,
+   "order": 116,
+   "name": "Grønsandsler",
+   "group": "Prækvartær (Selandien)"
+  },
+  "PAG": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": ".",
+   "size": 15.0,
+   "order": 117,
+   "name": "Palæogent Grus",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PAS": {
+   "fill": "#FFFF00",
+   "edge": "#FFFF00",
+   "marker": ".",
+   "size": 15.0,
+   "order": 118,
+   "name": "Palæogent Sand",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PAI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 119,
+   "name": "Palæogent Silt",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PAL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 120,
+   "name": "Palæogent Ler",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PAFI": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 121,
+   "name": "Palæogent flage Silt ",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PAFL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 122,
+   "name": "Palæogent flage Ler",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "EOI": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": ".",
+   "size": 7.0,
+   "order": 123,
+   "name": "Eocæn Silt",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "EOL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": ".",
+   "size": 7.0,
+   "order": 124,
+   "name": "Eocæn Ler",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PEOI": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 125,
+   "name": "Paleocen Silt",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "PEOL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": ".",
+   "size": 15.0,
+   "order": 126,
+   "name": "Paleocen Ler",
+   "group": "Prækvartær (Palæogen)"
+  },
+  "MIG": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "_",
+   "size": 10.0,
+   "order": 127,
+   "name": "Miocænt Grus",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MIS": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFF00",
+   "marker": "_",
+   "size": 10.0,
+   "order": 128,
+   "name": "Miocænt Sand",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MII": {
+   "fill": "#FFFFFF",
+   "edge": "#00B0F0",
+   "marker": "_",
+   "size": 10.0,
+   "order": 129,
+   "name": "Miocænt Silt",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MIL": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "_",
+   "size": 10.0,
+   "order": 130,
+   "name": "Miocænt Ler",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MIKG": {
+   "fill": "#FFFFFF",
+   "edge": "#BF8F00",
+   "marker": "_",
+   "size": 10.0,
+   "order": 131,
+   "name": "Miocænt Kvartsgrus",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MIKS": {
+   "fill": "#FFFFFF",
+   "edge": "#FFD966",
+   "marker": "_",
+   "size": 10.0,
+   "order": 132,
+   "name": "Miocænt Kvartssand",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "MIBK": {
+   "fill": "#FFFFFF",
+   "edge": "#806000",
+   "marker": "_",
+   "size": 10.0,
+   "order": 133,
+   "name": "Miocænt Brunkul",
+   "group": "Prækvartær (Miocæn)"
+  },
+  "JUS": {
+   "fill": "#FFFF00",
+   "edge": "#FFFF00",
+   "marker": "+",
+   "size": 6.0,
+   "order": 134,
+   "name": "Jura sand",
+   "group": "Prækvartær (Jura)"
+  },
+  "JUI": {
+   "fill": "#00B0F0",
+   "edge": "#00B0F0",
+   "marker": "+",
+   "size": 6.0,
+   "order": 135,
+   "name": "Jura silt",
+   "group": "Prækvartær (Jura)"
+  },
+  "JUL": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "+",
+   "size": 6.0,
+   "order": 136,
+   "name": "Jura ler",
+   "group": "Prækvartær (Jura)"
+  },
+  "K": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 137,
+   "name": "Kalk",
+   "group": "Kalk"
+  },
+  "KSK": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 138,
+   "name": "Kalksandskalk",
+   "group": "Kalk"
+  },
+  "KKO": {
+   "fill": "#FFFFFF",
+   "edge": "#FFFFFF",
+   "marker": "s",
+   "size": 6.0,
+   "order": 139,
+   "name": "Koralkalk",
+   "group": "Kalk"
+  },
+  "KBZ": {
+   "fill": "#92D050",
+   "edge": "#92D050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 140,
+   "name": "Bryozokalk",
+   "group": "Kalk"
+  },
+  "KSR": {
+   "fill": "#A9D08E",
+   "edge": "#A9D08E",
+   "marker": "s",
+   "size": 6.0,
+   "order": 141,
+   "name": "Skrivekridt",
+   "group": "Kalk"
+  },
+  "KOG": {
+   "fill": "#A9D08E",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 142,
+   "name": "Overgangskalk",
+   "group": "Kalk"
+  },
+  "KSL": {
+   "fill": "#0070C0",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 143,
+   "name": "Slamkalk",
+   "group": "Kalk"
+  },
+  "KGR": {
+   "fill": "#FFC000",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 144,
+   "name": "Kalkgrus",
+   "group": "Kalk"
+  },
+  "KFL": {
+   "fill": "#808080",
+   "edge": "#808080",
+   "marker": "s",
+   "size": 6.0,
+   "order": 145,
+   "name": "Flint",
+   "group": "Kalk"
+  },
+  "KFK": {
+   "fill": "#808080",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 146,
+   "name": "Flint (Kalksandskalk)",
+   "group": "Kalk"
+  },
+  "KFB": {
+   "fill": "#808080",
+   "edge": "#92D050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 147,
+   "name": "Flint (Bryozokalk)",
+   "group": "Kalk"
+  },
+  "KFS": {
+   "fill": "#808080",
+   "edge": "#A9D08E",
+   "marker": "s",
+   "size": 6.0,
+   "order": 148,
+   "name": "Flint (Skrivekridt)",
+   "group": "Kalk"
+  },
+  "KFOV": {
+   "fill": "#FFFFFF",
+   "edge": "#808080",
+   "marker": "s",
+   "size": 6.0,
+   "order": 149,
+   "name": "Flint (Overgangskalk)",
+   "group": "Kalk"
+  },
+  "KT": {
+   "fill": "#FFFFFF",
+   "edge": "#0D0D0D",
+   "marker": "s",
+   "size": 6.0,
+   "order": 150,
+   "name": "Kernetab",
+   "group": "Kalk"
+  },
+  "KG": {
+   "fill": "#FFFF00",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0,
+   "order": 151,
+   "name": "Grønsandskalk",
+   "group": "Kalk"
+  }
+ },
+ "WETH_GEOL": {
+  "H1 - KSK1": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H1 - KSK2": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H1 - KG": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H1 - KOG": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H1 - MK": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H1 - KFL": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H2 - KSK1": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - KSK2": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - KG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - KOG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - MK": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - KFL": {
+   "fill": "#757171",
+   "edge": "#757171",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H3 - KSK1": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - KSK2": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - KG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H3 - KOG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H3 - MK": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - KFL": {
+   "fill": "#757171",
+   "edge": "#757171",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H4 - KSK1": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - KSK2": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - KG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H4 - KOG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H4 - MK": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H4 - KFL": {
+   "fill": "#757171",
+   "edge": "#757171",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H5 - KSK1": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - KSK2": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - KG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - KOG": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - MK": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H5 - KFL": {
+   "fill": "#757171",
+   "edge": "#757171",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - KSK": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - KBZ": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - KSR": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - KOG": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - MK": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - KFL": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  }
+ },
+ "LEGEND": {
+  "BZ - Bulk": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0
+  },
+  "BZ - Dry": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0
+  },
+  "CR - Bulk": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0
+  },
+  "CR - Dry": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0
+  },
+  "FLINT (BZ) - Bulk": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "FLINT (CR) - Dry": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "TL - Bulk": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "TL - Dry": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - BZ - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - BZ - Strain gauges": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - CR - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H2 - CR - Strain gauges": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "H3 - BZ - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - BZ - Strain gauges": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - CR - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H3 - CR - Strain gauges": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "D",
+   "size": 6.0
+  },
+  "H4 - BZ - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - BZ - Strain gauges": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - CR - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - CR - Strain gauges": {
+   "fill": "#FF0000",
+   "edge": "#FF0000",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - TL - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#FFC000",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H4 - TL - Strain gauges": {
+   "fill": "#FFC000",
+   "edge": "#FFC000",
+   "marker": "^",
+   "size": 6.0
+  },
+  "H5 - BZ - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - BZ - Strain gauges": {
+   "fill": "#0070C0",
+   "edge": "#0070C0",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - FLINT (BZ) - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H5 - FLINT (BZ) - Strain gauges": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "NA - BZ - End plates": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "NA - BZ - Strain gauges": {
+   "fill": "#000000",
+   "edge": "#000000",
+   "marker": "s",
+   "size": 6.0
+  },
+  "IDEN_BUW": {
+   "fill": "#808080",
+   "edge": "#808080",
+   "marker": "o",
+   "size": 2.0
+  },
+  "FLINT (CR) - Bulk": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "FLINT (BZ) - Dry": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H2 - FLINT (BZ) - End plates": {
+   "fill": "#FFFFFF",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  },
+  "H2 - FLINT (BZ) - Strain gauges": {
+   "fill": "#00B050",
+   "edge": "#00B050",
+   "marker": "o",
+   "size": 6.0
+  }
+ },
+ "PSD": {
+  "FYG": {
+   "colour": "#FFC000",
+   "dashes": [
+    4,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "FYS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    4,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "FYI": {
+   "colour": "#00B0F0",
+   "dashes": [
+    4,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "FYL": {
+   "colour": "#0070C0",
+   "dashes": [
+    4,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "PG": {
+   "colour": "#FFC000",
+   "dashes": null,
+   "cap": "butt",
+   "width": 1.0
+  },
+  "PS": {
+   "colour": "#FFFF00",
+   "dashes": null,
+   "cap": "butt",
+   "width": 1.0
+  },
+  "PI": {
+   "colour": "#00B0F0",
+   "dashes": null,
+   "cap": "butt",
+   "width": 1.0
+  },
+  "PL": {
+   "colour": "#0070C0",
+   "dashes": null,
+   "cap": "butt",
+   "width": 1.0
+  },
+  "DG": {
+   "colour": "#FFC000",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DG1": {
+   "colour": "#FFC000",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DG2": {
+   "colour": "#FFC000",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DS1": {
+   "colour": "#FFFF00",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DS2": {
+   "colour": "#FFFF00",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DI": {
+   "colour": "#00B0F0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DI1": {
+   "colour": "#00B0F0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DI2": {
+   "colour": "#00B0F0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DL": {
+   "colour": "#0070C0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DL1": {
+   "colour": "#0070C0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "DL2": {
+   "colour": "#0070C0",
+   "dashes": [
+    0.001,
+    2
+   ],
+   "cap": "round",
+   "width": 2.0
+  },
+  "MG": {
+   "colour": "#FFC000",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MG1": {
+   "colour": "#FFC000",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MG2": {
+   "colour": "#FFC000",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MS1": {
+   "colour": "#FFFF00",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MS2": {
+   "colour": "#FFFF00",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MI": {
+   "colour": "#00B0F0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MI1": {
+   "colour": "#00B0F0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MI2": {
+   "colour": "#00B0F0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "ML": {
+   "colour": "#0070C0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "ML1": {
+   "colour": "#0070C0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "ML2": {
+   "colour": "#0070C0",
+   "dashes": [
+    4,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "IG": {
+   "colour": "#FFC000",
+   "dashes": [
+    8,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "IS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    8,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "II": {
+   "colour": "#00B0F0",
+   "dashes": [
+    8,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "IL": {
+   "colour": "#0070C0",
+   "dashes": [
+    8,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "GS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    8,
+    3,
+    1,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "GL": {
+   "colour": "#0070C0",
+   "dashes": [
+    8,
+    3,
+    1,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "PAG": {
+   "colour": "#FFC000",
+   "dashes": [
+    8,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "PAS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    8,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "PAI": {
+   "colour": "#00B0F0",
+   "dashes": [
+    8,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "PAL": {
+   "colour": "#0070C0",
+   "dashes": [
+    8,
+    3,
+    1,
+    3
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MIG": {
+   "colour": "#FFC000",
+   "dashes": [
+    1,
+    1
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MIS": {
+   "colour": "#FFFF00",
+   "dashes": [
+    1,
+    1
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MII": {
+   "colour": "#00B0F0",
+   "dashes": [
+    1,
+    1
+   ],
+   "cap": "butt",
+   "width": 1.4
+  },
+  "MIL": {
+   "colour": "#0070C0",
+   "dashes": [
+    1,
+    1
+   ],
+   "cap": "butt",
+   "width": 1.4
+  }
+ },
+ "point_cloud": "#D9D9D9",
+ "range_percentiles": [
+  5.0,
+  40.0,
+  95.0
+ ],
+ "level_categories": {
+  "RUCS": [
+   -3.0,
+   -6.0,
+   -16.0,
+   -28.0,
+   -40.0
+  ],
+  "IVAN": [
+   6.0,
+   4.0,
+   2.0,
+   0.0,
+   -2.0,
+   -4.0,
+   -6.0
+  ]
+ },
+ "flint_description": "FLINT"
+}
