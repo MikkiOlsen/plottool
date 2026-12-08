@@ -1,4 +1,6 @@
+import io
 import re
+import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -44,7 +46,12 @@ def test_full_flow(client):
 
     run_id = figures[0].split("/")[2]
     assert client.get(f"/tables/{run_id}.xlsx").content.startswith(b"PK")
-    assert client.get(f"/download/{run_id}.zip").content.startswith(b"PK")
+    archive = client.get(f"/download/{run_id}.zip")
+    with zipfile.ZipFile(io.BytesIO(archive.content)) as zf:
+        names = set(zf.namelist())
+        assert names == {f"{fmt}/{f.split('/')[3].removesuffix('.svg')}.{fmt}"
+                         for f in figures for fmt in ("svg", "png", "pdf")} | {"tables.xlsx"}
+        assert zf.read(figures[0].replace("/fig/" + run_id, "svg").lstrip("/")) == svg.content  # same render
 
 
 def test_unknown_run_is_404(client):

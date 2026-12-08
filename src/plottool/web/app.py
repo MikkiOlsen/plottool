@@ -63,7 +63,8 @@ def _static(name: str) -> str:
 templates.env.filters["dk"] = _dk
 templates.env.globals["static"] = _static
 
-# run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt): bytes}, "tables": [(title, df)]}
+# run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt): Future of report.render},
+#            "tables": [(title, df)]}
 runs: OrderedDict[str, dict] = OrderedDict()
 pool: ProcessPoolExecutor | None = None
 
@@ -169,22 +170,32 @@ def _get_run(run_id: str) -> dict:
     return run
 
 
-async def _render(run_id: str, name: str, fmt: str) -> bytes:
+async def _render(run_id: str, name: str, fmts: tuple[str, ...]) -> dict[str, bytes]:
+    """The figure in each format. The formats not yet asked for are drawn in one worker call (the
+    figure is built once), and a render in progress is shared by everyone who asks for it."""
     run = _get_run(run_id)
     job = run["jobs"].get(name)
-    if job is None or fmt not in MEDIA_TYPES:
+    if job is None or not all(fmt in MEDIA_TYPES for fmt in fmts):
         raise HTTPException(404)
-    key = (name, fmt)
-    if key not in run["cache"]:
-        loop = asyncio.get_running_loop()
-        _, files = await loop.run_in_executor(pool, report.render, job, (fmt,))
-        run["cache"][key] = files[fmt]
-    return run["cache"][key]
+    cache = run["cache"]
+    missing = tuple(fmt for fmt in fmts if (name, fmt) not in cache)
+    if missing:
+        future = asyncio.get_running_loop().run_in_executor(pool, report.render, job, missing)
+        for fmt in missing:
+            cache[(name, fmt)] = future
+    try:
+        return {fmt: (await cache[(name, fmt)])[1][fmt] for fmt in fmts}
+    except Exception:
+        for fmt in fmts:  # a failed render isn't kept, so asking again tries again
+            f = cache.get((name, fmt))
+            if f is not None and f.done() and (f.cancelled() or f.exception() is not None):
+                del cache[(name, fmt)]
+        raise
 
 
 @app.get("/fig/{run_id}/{name}.{fmt}")
 async def figure(run_id: str, name: str, fmt: str, download: bool = False):
-    content = await _render(run_id, name, fmt)
+    content = (await _render(run_id, name, (fmt,)))[fmt]
     headers = {"Content-Disposition": f'attachment; filename="{name}.{fmt}"'} if download else {}
     return Response(content, media_type=MEDIA_TYPES[fmt], headers=headers)
 
@@ -205,12 +216,13 @@ def tables_xlsx(run_id: str):
 @app.get("/download/{run_id}.zip")
 async def download(run_id: str):
     run = _get_run(run_id)
-    files = [(name, fmt) for name in run["jobs"] for fmt in ("svg", "png", "pdf")]
-    contents = await asyncio.gather(*(_render(run_id, name, fmt) for name, fmt in files))
+    fmts = ("svg", "png", "pdf")
+    contents = await asyncio.gather(*(_render(run_id, name, fmts) for name in run["jobs"]))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for (name, fmt), content in zip(files, contents):
-            zf.writestr(f"{fmt}/{name}.{fmt}", content)
+        for fmt in fmts:
+            for name, files in zip(run["jobs"], contents):
+                zf.writestr(f"{fmt}/{name}.{fmt}", files[fmt])
         if run["tables"]:
             zf.writestr("tables.xlsx", to_xlsx(run["tables"], TABLE_NOTE))
     return _attachment(buf.getvalue(), "application/zip", f"{run['project']}_figures.zip")

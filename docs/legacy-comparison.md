@@ -109,9 +109,10 @@ Side-by-side images of all 43 charts:
 `uv run python tools/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare`
 (`out/compare/index.html`).
 
-Axis limits Excel chooses by itself are reproduced by a rule fitted to 724 axes from 11 runs of
-the legacy tool: all 76 log axes and 615 of 648 linear axes (95 %) identical; the rest are one
-step off (Excel measures its own label text, e.g. 0-200 by 50 where Excel has 0-180 by 20).
+Axis limits Excel chooses by itself were reproduced by a rule fitted to 724 axes from 11 runs of
+the legacy tool: all 76 log axes and 615 of 648 linear axes (95 %) identical; the rest one
+step off. Decided 2026-12-08: the scales don't have to copy Excel; where the legacy chart has no
+fixed min / max / major unit, matplotlib now chooses the ticks (limits rounded out to a tick).
 
 Not copied (legacy bugs): the phantom legend entries "H - NA" / "NA" (bug 8 below), the missing
 H1 bar in Chart 5/6 (bug 9). Chart 5 / 15 show one geology unit, as in the legacy tool: the new

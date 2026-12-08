@@ -7,9 +7,8 @@ format), the chart and axis titles, and the fixed decorations (plasticity chart 
 the fraction table under the grain size curves). Markers and colours come from styles.json.
 Fonts, gridlines, sizes and the legend are the tool's own.
 
-Axis limits Excel chooses by itself are reproduced by excel_limits, a rule fitted to 724 axes
-from 11 runs of the legacy tool: all log axes and 95 % of the linear ones identical, the rest
-one major unit off (Excel measures its own label text).
+Where the legacy chart lets Excel choose an axis scale itself, matplotlib chooses it here
+(axis_scale): its own tick steps, with the limits rounded out to the nearest tick.
 """
 
 import json
@@ -18,21 +17,14 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from matplotlib.backends.backend_agg import RendererAgg
-from matplotlib.font_manager import FontProperties, fontManager
-from matplotlib.ticker import FixedLocator, FuncFormatter, LogLocator, NullFormatter
+from matplotlib import rc_context
+from matplotlib.ticker import FixedLocator, FuncFormatter, LogLocator, MaxNLocator, MultipleLocator, NullFormatter
 
 from . import style
 
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "chart_formats.json"
-NICE = sorted({m * 10**e for e in range(-6, 9) for m in (1, 2, 5)})
-X_LABEL_GAP = 19.0     # pt between horizontal tick labels Excel insists on (fitted)
-Y_MAX_INTERVALS = 10   # vertical axes: at most this many major intervals (fitted)
+STEPS = [1, 2, 2.5, 5, 10]  # matplotlib's default tick steps
 LEGEND_MARKER_MAX = 6  # pt: legend symbols no bigger than this
-_RENDERER = RendererAgg(10, 10, 72)  # 72 dpi: text sizes in points
-# the legacy charts' tick labels: Calibri 9 pt (or Carlito, its metric twin, on Linux)
-_EXCEL_TICK_FONT = FontProperties(size=9, family=[f for f in ("Calibri", "Carlito") if f in {
-    font.name for font in fontManager.ttflist}] + ["DejaVu Sans"])
 
 
 @cache
@@ -42,11 +34,6 @@ def formats() -> dict:
 
 def chart_format(legacy_name: str) -> dict:
     return formats()["charts"][legacy_name]
-
-
-def _excel_label_width(text: str) -> float:
-    """Width of a tick label in the legacy chart: used only to choose the axis limits as Excel does."""
-    return _RENDERER.get_text_width_height_descent(text, _EXCEL_TICK_FONT, ismath=False)[0]
 
 
 def excel_number(v: float, number_format: str = "General") -> str:
@@ -66,31 +53,13 @@ def excel_number(v: float, number_format: str = "General") -> str:
 class Scale:
     lo: float
     hi: float
-    unit: float | None  # major unit (None on a log axis)
     log: bool
-
-    def ticks(self) -> list[float]:
-        if self.log:
-            out, v = [], self.lo
-            while v <= self.hi * 1.0001:
-                out.append(v)
-                v *= 10
-            return out
-        n = round((self.hi - self.lo) / self.unit)
-        return [round(self.lo + i * self.unit, 10) for i in range(n + 1)]
+    ticks: list[float]  # major ticks
 
 
-def _limits(lo, hi, unit, zero_lo, zero_hi, pad=0.05):
-    span = hi - lo
-    top = hi if zero_hi else hi + pad * span
-    bottom = lo if zero_lo else lo - pad * span
-    return (0.0 if zero_lo else math.floor(round(bottom / unit, 9)) * unit,
-            0.0 if zero_hi else math.ceil(round(top / unit, 9)) * unit)
-
-
-def excel_limits(values, axis_fmt: dict, horizontal: bool, length_pt: float, keep_fixed: bool = False) -> Scale:
-    """Excel's automatic axis scale, with the legacy chart's fixed min / max / unit where it has them.
-    length_pt: the axis length in the legacy chart (Excel fits the tick labels into it).
+def axis_scale(values, axis_fmt: dict, axis, keep_fixed: bool = False) -> Scale:
+    """Limits and major ticks of `axis`: the legacy chart's fixed min / max / major unit where it has
+    them, otherwise matplotlib's choice (log axes: whole decades).
     keep_fixed: keep fixed limits even if they cut data off (charts drawn up to them)."""
     vals = [float(v) for v in values if v is not None and not math.isnan(v)]
     fixed_lo, fixed_hi = axis_fmt.get("min"), axis_fmt.get("max")
@@ -103,31 +72,25 @@ def excel_limits(values, axis_fmt: dict, horizontal: bool, length_pt: float, kee
         vals = [v for v in vals if v > 0] or [1.0]
         lo = fixed_lo or 10 ** math.floor(math.log10(min(vals)))
         hi = fixed_hi or 10 ** math.ceil(math.log10(max(vals)))
-        return Scale(lo, hi if hi > lo else lo * 10, None, True)
+        hi = hi if hi > lo else lo * 10
+        ticks, v = [], lo
+        while v <= hi * 1.0001:
+            ticks.append(v)
+            v *= 10
+        return Scale(lo, hi, True, ticks)
+    unit = axis_fmt.get("major_unit")
+    locator = MultipleLocator(unit) if unit else MaxNLocator(nbins="auto", steps=STEPS)
+    locator.set_axis(axis)  # nbins="auto": as many ticks as the axis length has room for
     dmin, dmax = (min(vals), max(vals)) if vals else (0.0, 1.0)
-    if dmin == dmax:
-        dmin, dmax = (0.0, dmax) if dmax > 0 else ((dmin, 0.0) if dmin < 0 else (0.0, 1.0))
-    zero_lo = dmin >= 0 and dmin < 5 / 6 * dmax
-    zero_hi = dmax <= 0 and dmax > 5 / 6 * dmin
-    lo, hi = (0.0 if zero_lo else dmin), (0.0 if zero_hi else dmax)
-    units = [axis_fmt["major_unit"]] if axis_fmt.get("major_unit") else NICE
-    for unit in units:
-        a, b = _limits(lo, hi, unit, zero_lo, zero_hi)
-        a = fixed_lo if fixed_lo is not None else a
-        b = fixed_hi if fixed_hi is not None else b
-        if b <= a:  # a fixed limit beyond the data: the axis still spans at least one step
-            b, a = (a + unit, a) if fixed_lo is not None else (b, b - unit)
-        n = round((b - a) / unit)
-        if n > 500:
-            continue
-        if horizontal:
-            w = max(_excel_label_width(excel_number(a + i * unit, axis_fmt.get("number_format", "General")))
-                    for i in range(n + 1))
-            if (n + 1) * (w + X_LABEL_GAP) <= length_pt + w:
-                return Scale(a, b, unit, False)
-        elif n <= Y_MAX_INTERVALS:
-            return Scale(a, b, unit, False)
-    return Scale(a, b, units[-1], False)
+    with rc_context({"axes.autolimit_mode": "round_numbers"}):  # limits on a tick
+        lo, hi = locator.view_limits(dmin, dmax)
+    lo = fixed_lo if fixed_lo is not None else lo
+    hi = fixed_hi if fixed_hi is not None else hi
+    if hi <= lo:  # a fixed limit at the edge of the data
+        hi, lo = (lo + 1, lo) if fixed_lo is not None else (hi, hi - 1)
+    eps = 1e-9 * (hi - lo)
+    ticks = [round(t, 10) for t in locator.tick_values(lo, hi) if lo - eps <= t <= hi + eps]
+    return Scale(lo, hi, False, ticks)
 
 
 def _crossing(scale: Scale, crosses: str, crosses_at, reversed_: bool) -> tuple[float, str]:
@@ -160,14 +123,10 @@ class ExcelChart:
         # plasticity zones and the PSD fraction table are drawn up to the fixed limits: keep them
         self.keep_fixed = bool(self.fmt.get("decorations"))
 
-    def _excel_length(self, horizontal: bool) -> float:
-        inside = self.fmt["plot_area"]["inside"]
-        return inside[2] if horizontal else inside[3]
-
     def setup_axes(self, xvalues, yvalues):
         xf, yf = self.fmt["x_axis"], self.fmt["y_axis"]
-        self.xscale = excel_limits(xvalues, xf, True, self._excel_length(True), self.keep_fixed)
-        self.yscale = excel_limits(yvalues, yf, False, self._excel_length(False), self.keep_fixed)
+        self.xscale = axis_scale(xvalues, xf, self.ax.xaxis, self.keep_fixed)
+        self.yscale = axis_scale(yvalues, yf, self.ax.yaxis, self.keep_fixed)
         self._value_axis(self.ax.xaxis, xf, self.xscale, horizontal=True)
         self._value_axis(self.ax.yaxis, yf, self.yscale, horizontal=False)
         # each axis sits where the other one says it crosses (level/depth charts: x axis at the top)
@@ -187,7 +146,7 @@ class ExcelChart:
             ax.set_yscale("log" if scale.log else "linear")
             ax.set_ylim(*limits)
         nf = f.get("number_format", "General")
-        ticks = scale.ticks()
+        ticks = scale.ticks
         if nf.startswith("#") and "[White]" in nf:  # hidden negative labels: no gridlines there either
             ticks = [t for t in ticks if t >= 0]
         axis.set_major_locator(FixedLocator(ticks))
@@ -228,10 +187,11 @@ class ExcelChart:
         """Column chart (bars_horizontal=False) or bar chart. Excel's x axis is the category axis and
         its y axis the value axis, whichever way they run; the first category is nearest the origin."""
         cf, vf = self.fmt["x_axis"], self.fmt["y_axis"]
-        vs = Scale(0.0, 1.0, 0.2, False) if stacked100 else excel_limits(
-            values, vf, bars_horizontal, self._excel_length(bars_horizontal))
-        self.vscale = vs
         value_axis, cat_axis = (self.ax.xaxis, self.ax.yaxis) if bars_horizontal else (self.ax.yaxis, self.ax.xaxis)
+        # bars start at 0, so the value axis always includes it
+        vs = Scale(0.0, 1.0, False, [i / 5 for i in range(6)]) if stacked100 else axis_scale(
+            [0.0, *values], vf, value_axis)
+        self.vscale = vs
         self._value_axis(value_axis, vf, vs, horizontal=bars_horizontal)
         n = max(len(categories), 1)
         (self.ax.set_ylim if bars_horizontal else self.ax.set_xlim)(-0.5, n - 0.5)
