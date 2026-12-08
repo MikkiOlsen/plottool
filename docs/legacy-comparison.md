@@ -99,8 +99,10 @@ Every figure shows what its legacy chart shows, in the tool's own matplotlib loo
 they sit on, number format), the chart and axis titles, the bar colours and the fixed
 decorations (plasticity chart zones and lines, the fraction table under the grain size curves).
 A fixed limit that would cut data off is dropped and the axis scales to the data instead: the
-legacy vane chart (fixed 8-20 m) hid 22 of its 28 points on the synthetic data.
-Titles are centred over the plot and the legend sits centred to the right of it.
+legacy vane chart (fixed 8-20 m) hid 22 of its 28 points on the synthetic data. Charts drawn up
+to their fixed limits (plasticity zones, PSD fraction table) keep them.
+Titles are centred over the plot and the legend sits centred to the right of it. The grain size
+chart is 24 x 12 cm (2:1, as the legacy chart), with its y axis title centred on 0-100 %.
 Marker shapes, sizes and colours come from `styles.json` (the legacy Settings sheet); marker
 sizes are converted so they draw as large as Excel's (measured on the legacy chart images).
 Side-by-side images of all 43 charts:

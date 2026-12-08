@@ -17,7 +17,7 @@ LABELS = {"H0": "Core Loss"}  # the legacy pivots call class 0 "Core Loss"
 def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", **_unused) -> Figure:
     """One curve per sample (LEGEND = geology#sample), line style per geology code (legacy tblPSD),
     the fraction table under the curves (decorations of the legacy chart), one legend entry per code."""
-    chart = ExcelChart(legacy, height_cm=11.0)
+    chart = ExcelChart(legacy, width_cm=24.0, height_cm=12.0)  # 2:1, as the legacy chart
     data = df.drop_nulls(["GRAT_SIZE", "GRAT_PERP"]).filter(pl.col("GRAT_SIZE") > 0).sort("LEGEND", "GRAT_SIZE")
     codes = styles.order_categories("GEOL_LEG_C", data["GEOL_LEG_C"].unique().to_list())
     looks = styles.psd_styles(codes)

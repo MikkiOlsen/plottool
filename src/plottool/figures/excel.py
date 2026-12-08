@@ -88,15 +88,16 @@ def _limits(lo, hi, unit, zero_lo, zero_hi, pad=0.05):
             0.0 if zero_hi else math.ceil(round(top / unit, 9)) * unit)
 
 
-def excel_limits(values, axis_fmt: dict, horizontal: bool, length_pt: float) -> Scale:
+def excel_limits(values, axis_fmt: dict, horizontal: bool, length_pt: float, keep_fixed: bool = False) -> Scale:
     """Excel's automatic axis scale, with the legacy chart's fixed min / max / unit where it has them.
-    length_pt: the axis length in the legacy chart (Excel fits the tick labels into it)."""
+    length_pt: the axis length in the legacy chart (Excel fits the tick labels into it).
+    keep_fixed: keep fixed limits even if they cut data off (charts drawn up to them)."""
     vals = [float(v) for v in values if v is not None and not math.isnan(v)]
     fixed_lo, fixed_hi = axis_fmt.get("min"), axis_fmt.get("max")
     # a fixed limit that would cut data off is dropped (Excel hides those points; we show them)
-    if vals and fixed_lo is not None and min(vals) < fixed_lo:
+    if vals and fixed_lo is not None and min(vals) < fixed_lo and not keep_fixed:
         fixed_lo = None
-    if vals and fixed_hi is not None and max(vals) > fixed_hi:
+    if vals and fixed_hi is not None and max(vals) > fixed_hi and not keep_fixed:
         fixed_hi = None
     if axis_fmt.get("log"):
         vals = [v for v in vals if v > 0] or [1.0]
@@ -156,6 +157,8 @@ class ExcelChart:
         self.fmt = chart_format(legacy_name)
         self.fig, self.ax = style.new_figure(width_cm, height_cm)
         self.title = title if title is not None else (self.fmt.get("title") or {}).get("text")
+        # plasticity zones and the PSD fraction table are drawn up to the fixed limits: keep them
+        self.keep_fixed = bool(self.fmt.get("decorations"))
 
     def _excel_length(self, horizontal: bool) -> float:
         inside = self.fmt["plot_area"]["inside"]
@@ -163,8 +166,8 @@ class ExcelChart:
 
     def setup_axes(self, xvalues, yvalues):
         xf, yf = self.fmt["x_axis"], self.fmt["y_axis"]
-        self.xscale = excel_limits(xvalues, xf, True, self._excel_length(True))
-        self.yscale = excel_limits(yvalues, yf, False, self._excel_length(False))
+        self.xscale = excel_limits(xvalues, xf, True, self._excel_length(True), self.keep_fixed)
+        self.yscale = excel_limits(yvalues, yf, False, self._excel_length(False), self.keep_fixed)
         self._value_axis(self.ax.xaxis, xf, self.xscale, horizontal=True)
         self._value_axis(self.ax.yaxis, yf, self.yscale, horizontal=False)
         # each axis sits where the other one says it crosses (level/depth charts: x axis at the top)
@@ -203,6 +206,9 @@ class ExcelChart:
                 ax.spines["bottom"].set_position(("data", value))
                 axis.set_label_coords(0.5, -0.03)  # the axis title stays under the plot, as in Excel
                 axis.label.set_verticalalignment("top")
+                # the y axis title centred on the part above the x axis, not on the table below it
+                at = ax.transAxes.inverted().transform(ax.transData.transform((ax.get_xlim()[0], value)))[1]
+                ax.yaxis.label.set_y((at + 1) / 2)
         else:
             if side == "high":
                 axis.set_label_position("right")

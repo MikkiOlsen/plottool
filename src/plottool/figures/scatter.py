@@ -83,8 +83,8 @@ def category_scatter(
         s = looks[cat]
         kw = dict(linestyle="none", marker=s.marker, markerfacecolor=s.fill, markeredgecolor=s.edge,
                   markeredgewidth=MARKER_EDGE_WIDTH, markersize=marker_size(s.marker, s.size))
-        # clip_on=False: markers on the edge are drawn whole, as in Excel
-        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False, **kw)
+        # clip_on=False: markers on the edge are drawn whole, as in Excel (unless fixed limits cut data off)
+        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=chart.keep_fixed, **kw)
         handles.append(Line2D([], [], **kw))
         labels.append(str(cat))
     if not data.height:
