@@ -12,7 +12,9 @@ dimGEOL query); all other tables order geology alphabetically, NA last. Level ba
 high to low.
 """
 
+import math
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 
 import polars as pl
 
@@ -88,13 +90,26 @@ TABLES: list[TableSpec] = [
 
 BY_ID = {t.id: t for t in TABLES}
 SECTIONS = ["Soil", "Rock", "Weathering"]
+NOTE = ("P5 / P40 / P95 = 5th / 40th / 95th percentile (the legacy 'Range, Min' / "
+        "'Conservative Mean' / 'Range, Max'); St. Dev = sample standard deviation.")
+
+
+def _excel_round_value(v: float | None, step: Decimal) -> float | None:
+    if v is None or not math.isfinite(v):
+        return v
+    shown = Decimal(f"{v:.15g}")
+    return float(shown.copy_abs().quantize(step, rounding=ROUND_HALF_UP).copy_sign(shown))
 
 
 def excel_round(expr: pl.Expr, decimals: int) -> pl.Expr:
-    """Round like Excel/DAX ROUND: halves away from zero, on the decimal value as written.
-    (14.85 is stored as 14.8499999... in binary; Excel still rounds it to 14.9.)"""
-    nudged = expr + expr.sign() * expr.abs() * 1e-12
-    return nudged.round(decimals, mode="half_away_from_zero")
+    """Round like Excel/DAX ROUND: halves away from zero, on the number as Excel shows it (15
+    significant digits). 14.85 is stored as 14.8499999... in binary and Excel still rounds it to
+    14.9; 5701.4999999999945 shows as 5701.49999999999 and rounds to 5701. In decimal arithmetic:
+    float arithmetic can't get every case right. Element-wise; not for use inside an aggregation."""
+    step = Decimal(1).scaleb(-decimals)
+    return expr.map_batches(lambda s: pl.Series(s.name, [_excel_round_value(v, step) for v in s.to_list()],
+                                                dtype=pl.Float64),
+                            return_dtype=pl.Float64, is_elementwise=True)
 
 
 def percentiles() -> list[float]:
@@ -223,17 +238,20 @@ def averages_table(data: dict[str, pl.DataFrame]) -> pl.DataFrame:
     w_c = thickness of class c in the unit / thickness of the unit (WETH). Only classes with
     both tests and thickness count; a unit where none has both is left out."""
     weights = data["WETH"].group_by("GEOL_LEG_C", "WETH_WETH_C").agg(pl.col("Layer_Thickness").sum().alias("t"))
-    weights = weights.with_columns((pl.col("t") / pl.col("t").sum().over("GEOL_LEG_C")).alias("w"))
+    # classes without thickness dropped first: in a unit with none, w would be 0 / 0 = NaN, and NaN > 0 in polars
+    weights = weights.filter(pl.col("t") > 0).with_columns((pl.col("t") / pl.col("t").sum().over("GEOL_LEG_C")).alias("w"))
 
     def weighted(df: pl.DataFrame, value: str, name: str, harmonic: bool) -> pl.DataFrame:
         means = df.filter(pl.col(value).is_not_null()).group_by("GEOL_LEG_C", "WETH_WETH_C").agg(
             pl.col(value).mean().alias("m"))
-        terms = means.join(weights, on=["GEOL_LEG_C", "WETH_WETH_C"]).filter(pl.col("w") > 0)
+        terms = means.join(weights, on=["GEOL_LEG_C", "WETH_WETH_C"])
         if harmonic:
-            agg = excel_round(1 / (pl.col("w") / pl.col("m")).sum(), 0)
+            agg, decimals = 1 / (pl.col("w") / pl.col("m")).sum(), 0
         else:
-            agg = excel_round((excel_round(pl.col("m"), 1) * pl.col("w")).sum(), 1)
-        return terms.group_by("GEOL_LEG_C").agg(agg.alias(name))
+            terms = terms.with_columns(excel_round(pl.col("m"), 1))
+            agg, decimals = (pl.col("m") * pl.col("w")).sum(), 1
+        out = terms.group_by("GEOL_LEG_C").agg(agg.alias(name))
+        return out.with_columns(excel_round(pl.col(name), decimals))  # rounded after the aggregation
 
     yng = data["RUCS_YNG"]
     parts = [

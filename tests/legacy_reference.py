@@ -71,6 +71,8 @@ def enrich(group, rows, tables):
         r["WETH_GEOL"] = f"{r['WETH_WETH_C']} - {r['GEOL_LEG_C']}"
         bands = CONFIG["level_categories"].get(group)
         r["LVL_CAT"] = level_band(r["Level"], bands) if bands and r["Level"] is not None else None
+        r["Level_ID"] = None if r["Level"] is None else math.floor(r["Level"])  # VBA Int()
+        r["Depth_ID"] = None if d is None else math.floor(d)
         out.append(r)
     return out
 
@@ -101,6 +103,24 @@ def datasets(tables):
                 rows.append({**r, "TYPE": kind, "DUW_BUW": r[col], "LEGEND": f"{r['GEOL_LEG_C']} - {kind}"})
         ds[name] = rows
     return ds
+
+
+# ---------------------------------------------------------------- filter (proApplyFilters)
+
+# Settings tblSoilType: which slicers filter which data sheet
+SHEET_KIND = {**dict.fromkeys(("LNMC", "LLPL", "GRAG", "GRAT", "ISPT", "IVAN"), "Soil"),
+              **dict.fromkeys(("RUCS_WETH", "RUCS_GEO", "RUCS_YNG", "RUCS_DEN", "RWCO", "RDEN", "RDEN_DEN",
+                               "RTEN", "IDEN", "CORE", "FRAC"), "Rock"),
+              "WETH": "Other", "WETH_CL": "Other"}
+
+
+def after_apply_filter(name, rows):
+    """"Apply filter" with nothing deselected: each sheet is AutoFiltered to the slicer items (the
+    codes in GEOL / WETH), which never include "NA"; Soil sheets ignore the weathering slicer,
+    "Other" sheets both. Charts skip the hidden rows."""
+    kind = SHEET_KIND[name]
+    return [r for r in rows if kind == "Other" or (
+        r["GEOL_LEG_C"] != "NA" and (kind == "Soil" or r["WETH_WETH_C"] != "NA"))]
 
 
 # ---------------------------------------------------------------- figures (proCategorize)
@@ -173,6 +193,17 @@ def band_top(label):
     return math.inf if s.startswith(">") else -math.inf if s.startswith("<") else float(s.split(" to ")[0])
 
 
+# The _Decimal measures of the legacy Data Model, per pivot (docs/legacy-comparison.md)
+DECIMALS = {"t_lnmc": 1, "t_ivan": 0, "t_ivan_lvl": 0, "t_llpl": 1, "t_ispt": 1, "t_rwco": 1, "t_rucs_mc": 1,
+            "t_iden": 1, "t_rden": 1, "t_ucs_weth": 1, "t_ucs_lvl": 1, "t_rten": 1, "t_e50_ep": 0, "t_e50_sg": 0,
+            "t_rqd": 0}
+
+
+def depth_ordered(by):
+    """The pivots with an "Index" column (one row per geology unit) order the units by dimGEOL."""
+    return list(by) == ["GEOL_LEG_C"]
+
+
 def stats_table(rows, value, by, decimals, depth_index=None, where=None):
     groups = {}
     for r in rows:
@@ -197,11 +228,11 @@ def stats_table(rows, value, by, decimals, depth_index=None, where=None):
     return [(k, stats(groups[k], decimals)) for k in sorted(groups, key=key)]
 
 
-def thickness_shares(intervals, cls):
+def thickness_shares(intervals, cls, top="WETH_TOP", base="WETH_BASE"):
     """% of logged thickness per class (base - top of each interval)."""
     total, per = 0.0, {}
     for r in intervals:
-        t = r["WETH_BASE"] - r["WETH_TOP"]
+        t = r[base] - r[top]
         total += t
         per[r[cls]] = per.get(r[cls], 0.0) + t
     return {c: 100 * t / total for c, t in per.items()} if total else {}

@@ -27,7 +27,7 @@ def main(export: Path, legacy_dir: Path, out: Path, ids=None) -> None:
         raw = report.load(conn, "")
     data = report.calculate(raw)
     jobs = {}
-    for j in report.figure_jobs(data, ids):
+    for j in report.figure_jobs(data, ids, legacy_filter=False):  # legacy runs: no "Apply filter" (bug 7)
         jobs.setdefault(j.spec_id, j)  # per-unit charts: compare the first unit (the legacy chart shows one)
     for spec in catalog.FIGURES:
         job, legacy_png = jobs.get(spec.id), legacy_dir / f"{spec.legacy}.png"

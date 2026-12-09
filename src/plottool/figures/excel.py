@@ -7,6 +7,7 @@ format), the chart and axis titles, and the fixed decorations (plasticity chart 
 the fraction table under the grain size curves). Markers and colours come from styles.json.
 Fonts, gridlines, sizes and the legend are the tool's own.
 
+The legacy chart's fixed axis limits are always kept, also where they hide points, as in Excel.
 Where the legacy chart lets Excel choose an axis scale itself, matplotlib chooses it here
 (axis_scale): its own tick steps, with the limits rounded out to the nearest tick.
 """
@@ -17,6 +18,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+import numpy as np
 from matplotlib import rc_context
 from matplotlib.ticker import FixedLocator, FuncFormatter, LogLocator, MaxNLocator, MultipleLocator, NullFormatter
 
@@ -57,17 +59,16 @@ class Scale:
     ticks: list[float]  # major ticks
 
 
-def axis_scale(values, axis_fmt: dict, axis, keep_fixed: bool = False) -> Scale:
+def axis_scale(values, axis_fmt: dict, axis) -> Scale:
     """Limits and major ticks of `axis`: the legacy chart's fixed min / max / major unit where it has
     them, otherwise matplotlib's choice (log axes: whole decades).
-    keep_fixed: keep fixed limits even if they cut data off (charts drawn up to them)."""
-    vals = [float(v) for v in values if v is not None and not math.isnan(v)]
+
+    Fixed limits are always kept, also where they cut data off: Excel hides the points outside them
+    (the scatter charts do too, figures/scatter.py). Where only one limit is fixed, the other is chosen
+    from the points inside it."""
     fixed_lo, fixed_hi = axis_fmt.get("min"), axis_fmt.get("max")
-    # a fixed limit that would cut data off is dropped (Excel hides those points; we show them)
-    if vals and fixed_lo is not None and min(vals) < fixed_lo and not keep_fixed:
-        fixed_lo = None
-    if vals and fixed_hi is not None and max(vals) > fixed_hi and not keep_fixed:
-        fixed_hi = None
+    vals = [float(v) for v in values if v is not None and not math.isnan(v)
+            and (fixed_lo is None or v >= fixed_lo) and (fixed_hi is None or v <= fixed_hi)]
     if axis_fmt.get("log"):
         vals = [v for v in vals if v > 0] or [1.0]
         lo = fixed_lo or 10 ** math.floor(math.log10(min(vals)))
@@ -81,7 +82,11 @@ def axis_scale(values, axis_fmt: dict, axis, keep_fixed: bool = False) -> Scale:
     unit = axis_fmt.get("major_unit")
     locator = MultipleLocator(unit) if unit else MaxNLocator(nbins="auto", steps=STEPS)
     locator.set_axis(axis)  # nbins="auto": as many ticks as the axis length has room for
-    dmin, dmax = (min(vals), max(vals)) if vals else (0.0, 1.0)
+    if vals:
+        dmin, dmax = min(vals), max(vals)
+    else:  # nothing inside the fixed limits
+        dmin = fixed_lo if fixed_lo is not None else (fixed_hi - 1 if fixed_hi is not None else 0.0)
+        dmax = fixed_hi if fixed_hi is not None else dmin + 1
     with rc_context({"axes.autolimit_mode": "round_numbers"}):  # limits on a tick
         lo, hi = locator.view_limits(dmin, dmax)
     lo = fixed_lo if fixed_lo is not None else lo
@@ -120,13 +125,11 @@ class ExcelChart:
         self.fmt = chart_format(legacy_name)
         self.fig, self.ax = style.new_figure(width_cm, height_cm)
         self.title = title if title is not None else (self.fmt.get("title") or {}).get("text")
-        # plasticity zones and the PSD fraction table are drawn up to the fixed limits: keep them
-        self.keep_fixed = bool(self.fmt.get("decorations"))
 
     def setup_axes(self, xvalues, yvalues):
         xf, yf = self.fmt["x_axis"], self.fmt["y_axis"]
-        self.xscale = axis_scale(xvalues, xf, self.ax.xaxis, self.keep_fixed)
-        self.yscale = axis_scale(yvalues, yf, self.ax.yaxis, self.keep_fixed)
+        self.xscale = axis_scale(xvalues, xf, self.ax.xaxis)
+        self.yscale = axis_scale(yvalues, yf, self.ax.yaxis)
         self._value_axis(self.ax.xaxis, xf, self.xscale, horizontal=True)
         self._value_axis(self.ax.yaxis, yf, self.yscale, horizontal=False)
         # each axis sits where the other one says it crosses (level/depth charts: x axis at the top)
@@ -135,6 +138,13 @@ class ExcelChart:
         self._place(self.ax.yaxis, *_crossing(self.xscale, xf.get("crosses", "auto"), xf.get("crosses_at"),
                                               xf.get("reversed", False)), horizontal=False)
         self._titles(xf, yf)
+
+    def inside(self, xs, ys) -> np.ndarray:
+        """Which points lie within the axis limits (Excel draws only those)."""
+        xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+        eps = lambda s: 1e-9 * (s.hi - s.lo)  # noqa: E731
+        return ((xs >= self.xscale.lo - eps(self.xscale)) & (xs <= self.xscale.hi + eps(self.xscale))
+                & (ys >= self.yscale.lo - eps(self.yscale)) & (ys <= self.yscale.hi + eps(self.yscale)))
 
     def _value_axis(self, axis, f: dict, scale: Scale, horizontal: bool):
         ax = self.ax

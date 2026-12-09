@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Data and outputs never go in git (client confidentiality)
-data/
+/data/
 out/
 *.sqlite
 *.xlsx

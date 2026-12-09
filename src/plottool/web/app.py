@@ -2,6 +2,11 @@
 
     uv run plottool serve        -> http://127.0.0.1:8000
 
+Data comes from an uploaded AGS export workbook (the .xlsx the conversion tool makes, which the
+legacy tool imports) or, when PLOTTOOL_DB is set, from the database. Until the tool runs on the
+server, the uploaded file is the main way in. POST /upload keeps the file in a temp folder under a
+source id; every later request names it with the form field `source` ("" = the database).
+
 How a run works:
   1. POST /run queries the database, does the calculations and filtering, builds the
      tables and stores the figure jobs under a run id. It returns HTML with one <img>
@@ -15,6 +20,8 @@ import asyncio
 import io
 import math
 import os
+import shutil
+import tempfile
 import time
 import uuid
 import zipfile
@@ -23,7 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -31,18 +38,20 @@ from fastapi.templating import Jinja2Templates
 from .. import __version__, report
 from ..data import queries
 from ..data.db import connection
+from ..data.xlsx import AgsWorkbook
 from ..figures import catalog
 from ..figures.style import dk_number
 from ..tables import stats
 from ..tables.export import to_xlsx
 
 HERE = Path(__file__).parent
-DB_URL = os.environ.get("PLOTTOOL_DB", "sqlite:///data/demo.sqlite")
+DB_URL = os.environ.get("PLOTTOOL_DB") or None  # None: uploaded files only (until the server)
 WORKERS = int(os.environ.get("PLOTTOOL_WORKERS", "2"))
 MAX_RUNS = 10  # finished runs kept in memory; the oldest is dropped first
+MAX_SOURCES = 10  # uploaded files kept; the oldest is deleted first
+MAX_UPLOAD_MB = 50
 MEDIA_TYPES = {"svg": "image/svg+xml", "png": "image/png", "pdf": "application/pdf"}
-TABLE_NOTE = ("P5 / P40 / P95 = 5th / 40th / 95th percentile (the legacy 'Range, Min' / "
-              "'Conservative Mean' / 'Range, Max'); St. Dev = sample standard deviation.")
+TABLE_NOTE = stats.NOTE
 
 templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -66,6 +75,9 @@ templates.env.globals["static"] = _static
 # run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt): Future of report.render},
 #            "tables": [(title, df)]}
 runs: OrderedDict[str, dict] = OrderedDict()
+# source id -> {"path", "filename", "check"}. Uploads are project data: they only live in a temp
+# folder, which is deleted when the source is dropped or the app stops.
+sources: OrderedDict[str, dict] = OrderedDict()
 pool: ProcessPoolExecutor | None = None
 
 
@@ -76,6 +88,8 @@ async def lifespan(_app: FastAPI):
     pool = ProcessPoolExecutor(max_workers=WORKERS, max_tasks_per_child=50)
     yield
     pool.shutdown(cancel_futures=True)
+    while sources:
+        _drop_source(next(iter(sources)))
 
 
 app = FastAPI(lifespan=lifespan)
@@ -86,22 +100,85 @@ def _sections(items, sections):
     return [(s, [i for i in items if i.section == s]) for s in sections]
 
 
+def _drop_source(source_id: str) -> None:
+    shutil.rmtree(Path(sources.pop(source_id)["path"]).parent, ignore_errors=True)
+
+
+def _connection(source: str):
+    """The database for source "", otherwise the uploaded file with that id."""
+    if not source:
+        if DB_URL is None:
+            raise HTTPException(404, "No database is set up. Upload an export file.")
+        return connection(DB_URL)
+    if source not in sources:
+        raise HTTPException(404, "The uploaded file has expired. Upload it again.")
+    sources.move_to_end(source)
+    return connection(f"xlsx:///{sources[source]['path']}")
+
+
+def _source_context(source: str) -> dict:
+    with _connection(source) as conn:
+        projects = queries.projects(conn).to_dicts()
+    info = sources.get(source, {})
+    return {"source": source, "projects": projects, "filename": info.get("filename"),
+            "check": info.get("check"), "db": DB_URL is not None}
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    with connection(DB_URL) as conn:
-        projects = queries.projects(conn).to_dicts()
     return templates.TemplateResponse(request, "index.html", {
-        "projects": projects,
+        **(_source_context("") if DB_URL else {"source": None, "db": False}),
         "figure_sections": _sections(catalog.FIGURES, catalog.SECTIONS),
         "table_sections": _sections(stats.TABLES, stats.SECTIONS),
         "db_url": DB_URL,
+        "max_upload_mb": MAX_UPLOAD_MB,
         "version": __version__,
     })
 
 
+@app.get("/source", response_class=HTMLResponse)
+def database_source(request: Request):
+    """Back to the database after an upload."""
+    return templates.TemplateResponse(request, "_source.html", _source_context(""))
+
+
+@app.post("/upload", response_class=HTMLResponse)
+def upload(request: Request, file: UploadFile = File()):
+    """Keep an uploaded export workbook as a new source, check it, and show its projects."""
+    def error(message: str):
+        return templates.TemplateResponse(request, "_source.html", {"error": message, "db": DB_URL is not None})
+
+    filename = Path(file.filename or "").name
+    if not filename.lower().endswith(".xlsx"):
+        return error("Choose an .xlsx file: the export from the conversion tool.")
+    folder = Path(tempfile.mkdtemp(prefix="plottool-"))
+    path = folder / "export.xlsx"
+    with path.open("wb") as out:
+        shutil.copyfileobj(file.file, out)
+    if path.stat().st_size > MAX_UPLOAD_MB * 1024 * 1024:
+        shutil.rmtree(folder, ignore_errors=True)
+        return error(f"The file is larger than {MAX_UPLOAD_MB} MB.")
+    try:
+        workbook = AgsWorkbook(path)
+        if "LOCA" not in workbook.sheets:
+            raise ValueError("no LOCA sheet")
+        check = workbook.check(queries.GROUPS)
+    except Exception:
+        shutil.rmtree(folder, ignore_errors=True)
+        return error(f"{filename} isn't an AGS export workbook (no LOCA sheet, or it can't be read).")
+
+    source = uuid.uuid4().hex
+    sources[source] = {"path": str(path), "filename": filename, "check": {
+        "groups": len(check), "rows": sum(c["rows"] for c in check.values()),
+        "problems": AgsWorkbook.remarks(check)}}
+    while len(sources) > MAX_SOURCES:
+        _drop_source(next(iter(sources)))
+    return templates.TemplateResponse(request, "_source.html", _source_context(source))
+
+
 @app.get("/filters", response_class=HTMLResponse)
-def filters(request: Request, project: str):
-    with connection(DB_URL) as conn:
+def filters(request: Request, project: str, source: str = ""):
+    with _connection(source) as conn:
         locs = queries.locations(conn, project).to_dicts()
         geology = queries.geology_codes(conn, project)
         weathering = queries.weathering_classes(conn, project)
@@ -112,7 +189,8 @@ def filters(request: Request, project: str):
 @app.post("/run", response_class=HTMLResponse)
 def run(
     request: Request,
-    project: str = Form(),
+    project: str = Form(default=""),
+    source: str = Form(default=""),
     locations: list[str] = Form(default=[]),
     geology: list[str] = Form(default=[]),
     weathering: list[str] = Form(default=[]),
@@ -120,11 +198,17 @@ def run(
     tables: list[str] = Form(default=[]),
     background: bool = Form(default=False),
 ):
+    def message(text: str):
+        return templates.TemplateResponse(request, "_message.html", {"message": text})
+
+    if not project:
+        return message("Upload an export file first.")
+    if source and source not in sources:
+        return message("The uploaded file has expired. Upload it again.")
     if not locations or not (figures or tables):
-        return templates.TemplateResponse(request, "_message.html", {
-            "message": "Select at least one location and at least one figure or table."})
+        return message("Select at least one location and at least one figure or table.")
     t = time.perf_counter()
-    with connection(DB_URL) as conn:
+    with _connection(source) as conn:
         raw = report.load(conn, project)
         all_geology = queries.geology_codes(conn, project)
         all_weathering = queries.weathering_classes(conn, project)
@@ -147,10 +231,15 @@ def run(
     while len(runs) > MAX_RUNS:
         runs.popitem(last=False)
 
+    # figures asked for that have nothing to show with this data and these filters
+    no_data = [spec.title for spec in catalog.FIGURES if spec.id in figures
+               and not any(job.spec_id == spec.id and job.df.height for job in jobs)]
     return templates.TemplateResponse(request, "_results.html", {
         "run_id": run_id,
         "project": project,
         "project_name": names.get(project),
+        "filename": sources[source]["filename"] if source else None,
+        "no_data": no_data,
         # one catalog entry can give several figures (e.g. one per geology unit)
         "figure_sections": [(s, [job for f in specs for job in jobs if job.spec_id == f.id])
                             for s, specs in _sections(catalog.FIGURES, catalog.SECTIONS)],

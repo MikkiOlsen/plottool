@@ -8,6 +8,7 @@ name, order, every point, marker, size, fill and edge colour (PSD: line colour, 
 Tables: every legacy pivot against the matching table, cell by cell.
 """
 
+import functools
 import json
 import math
 import sys
@@ -21,7 +22,7 @@ matplotlib.use("Agg")
 
 from plottool import report  # noqa: E402
 from plottool.data.db import connection  # noqa: E402
-from plottool.figures import catalog  # noqa: E402
+from plottool.figures import catalog, scatter, styles  # noqa: E402
 
 EXCEL_MARKERS = {1: "s", 2: "D", 3: "^", 5: "*", 8: "o", 9: "+", -4168: "x", -4115: "_", -4118: "."}
 # MsoLineDashStyle -> the dash pattern styles.json uses (in line widths)
@@ -52,7 +53,7 @@ def points(xs, ys) -> Counter:
 
 class Report:
     def __init__(self):
-        self.lines, self.failures = [], 0
+        self.lines, self.failures, self.known_bugs = [], 0, 0
 
     def ok(self, what: str):
         self.lines.append(f"  OK    {what}")
@@ -61,6 +62,11 @@ class Report:
         self.failures += 1
         self.lines.append(f"  DIFF  {what}" + (f"\n          {detail}" if detail else ""))
 
+    def known(self, what: str, bug: int, detail: str = ""):
+        """A difference that is a documented legacy bug (docs/legacy-comparison.md), not a new-tool error."""
+        self.known_bugs += 1
+        self.lines.append(f"  KNOWN {what}: legacy bug {bug}" + (f"\n          {detail}" if detail else ""))
+
     def note(self, what: str):
         self.lines.append(f"  NOTE  {what}")
 
@@ -68,9 +74,50 @@ class Report:
         self.lines.append(f"\n{what}")
 
 
-def new_series(spec, data) -> list[dict]:
-    """What the new tool draws, read back from the matplotlib figure."""
-    job = report.figure_jobs(data, [spec.id])[0]
+def out_of_range_band(v) -> bool:
+    """Legacy bug 2: a level outside the Settings limits gets "-6 to NA" / " to NA"; the new tool
+    says "> 6" / "< −6" / "> −3"."""
+    return isinstance(v, str) and (v.endswith(" to NA") or v[:1] in "<>")
+
+
+def band_key(v):
+    return "outside the limits" if out_of_range_band(v) else v
+
+
+def legacy_pivot_order(keys: list[tuple], legacy_label: str | None) -> list[tuple]:
+    """Legacy bug 2: the pivots sort zero-padded band labels as text, ignoring the minus sign,
+    descending ("06 to 04", "-02 to -04", "00 to -02"), and give every level outside the limits one
+    label (legacy_label, e.g. "-6 to NA"). Other columns: alphabetical, NA last."""
+    def text(label):
+        if out_of_range_band(label) and legacy_label:
+            label = legacy_label
+        return " to ".join(f"{abs(float(p)):02g}" if p.lstrip("-").replace(".", "").isdigit() else p
+                           for p in str(label).split(" to "))
+
+    def compare(a: tuple, b: tuple) -> int:
+        for x, y in zip(a, b):
+            if " to " in str(x) or out_of_range_band(x):  # a band column: text, descending
+                x, y = text(y), text(x)
+            else:
+                x, y = (x == "NA", x), (y == "NA", y)
+            if x != y:
+                return -1 if x < y else 1
+        return 0
+
+    return sorted(keys, key=functools.cmp_to_key(compare))
+
+
+def last_category(spec, data) -> str | None:
+    """Legacy bug 1 only touches the alphabetically last category of the chart's data."""
+    values = data[spec.dataset][spec.params["category"]].unique().to_list()
+    cats = styles.order_categories(spec.params["category"], values)
+    return cats[-1] if cats else None
+
+
+def new_series(spec, data) -> tuple[list[dict], list[str]]:
+    """What the new tool draws, read back from the matplotlib figure: the series and the legend."""
+    # the legacy runs don't press "Apply filter" (bug 7), so their charts keep the NA rows too
+    job = report.figure_jobs(data, [spec.id], legacy_filter=False)[0]
     fig = job.make(job.df, **job.kwargs)
     ax = fig.axes[0]
     out = []
@@ -85,31 +132,62 @@ def new_series(spec, data) -> list[dict]:
                     "fill": mpl_colour(line.get_markerfacecolor()), "edge": mpl_colour(line.get_markeredgecolor()),
                     "line_colour": mpl_colour(line.get_color()), "line_weight": line.get_linewidth(),
                     "dashes": tuple(line._unscaled_dash_pattern[1]) if line.get_linestyle() == "--" else None})
-    return out
+    legend = [t.get_text() for t in fig.legends[0].get_texts()] if fig.legends else []
+    return out, [name for name in legend if name != "Background"]
 
 
-def compare_scatter(rep: Report, name: str, legacy: dict, new: list[dict]):
+def compare_legend(rep: Report, name: str, legacy: dict, new_legend: list[str]):
+    """Excel has a legend entry for every series, also one without a plottable point; the legacy
+    tool only deletes its helper series (Keep_, Cloud_) and the PSD's repeated sample names (X9X9)."""
+    old_all = [s for s in sorted(legacy["series"], key=lambda s: s["plot_order"])
+               if s["name"] and not s["name"].startswith(("Keep_", "Cloud_", "Background", "X9X9"))]
+    old = list(dict.fromkeys(s["name"] for s in old_all))
+    if old == new_legend:
+        rep.ok(f"{name}: legend {len(old)} entries, same order")
+        return
+    # bug 8: the phantom empty row gives a legend entry with geology / weathering NA and no points
+    empty = {s["name"] for s in old_all if not points(s["x"], s["y"])}
+    phantom = [n for n in old if n not in new_legend and n in empty and "NA" in n.replace(" ", "").split("-")]
+    detail = f"legacy {old}\n          new    {new_legend}"
+    if phantom and [n for n in old if n not in phantom] == new_legend:
+        rep.known(f"{name}: legend {phantom}", 8, detail)
+    else:
+        rep.diff(f"{name}: legend", detail)
+
+
+def compare_scatter(rep: Report, name: str, legacy: dict, new: list[dict], last: str | None):
+    """last: the alphabetically last category of the chart's data (legacy bug 1 only touches that one)."""
     old = [s for s in legacy["series"] if not s["name"].startswith(("Keep_", "Cloud_", "Background"))]
     old = [s for s in old if points(s["x"], s["y"])]  # a series with no plottable point draws nothing
     old_names = [s["name"] for s in sorted(old, key=lambda s: s["plot_order"])]
     new_names = [s["name"] for s in new]
     if old_names != new_names:
-        rep.diff(f"{name}: series", f"legacy {old_names}\n          new    {new_names}")
+        # bug 1: the last category, without a plottable point of its own, borrows the row above
+        if old_names == new_names + [last] or new_names == old_names + [last]:
+            rep.known(f"{name}: series {last!r}", 1, f"legacy {old_names}\n          new    {new_names}")
+        else:
+            rep.diff(f"{name}: series", f"legacy {old_names}\n          new    {new_names}")
         return
-    bad = []
+    bad, bug1 = [], []
     for o, n in zip(sorted(old, key=lambda s: s["plot_order"]), new):
         po, pn = points(o["x"], o["y"]), points(n["x"], n["y"])
         if po != pn:
-            bad.append(f"{o['name']}: points legacy-only {sorted((po - pn).elements())[:4]} "
-                       f"new-only {sorted((pn - po).elements())[:4]}")
-        look_o = (EXCEL_MARKERS.get(o["marker"], o["marker"]), float(o["size"]), excel_colour(o["fill"]),
-                  excel_colour(o["edge"]))
-        look_n = (n["marker"], float(n["size"]), n["fill"], n["edge"])
+            # bug 1: one point too many (borrowed from the row above) or too few (the table's last row)
+            (bug1 if o["name"] == last and sum(((po - pn) + (pn - po)).values()) == 1 else bad).append(
+                f"{o['name']}: points legacy-only {sorted((po - pn).elements())[:4]} "
+                f"new-only {sorted((pn - po).elements())[:4]}")
+        marker = EXCEL_MARKERS.get(o["marker"], o["marker"])
+        # the new tool draws Excel's size N with the matplotlib size that looks as large (figures/scatter.py)
+        size_o = round(scatter.marker_size(marker, float(o["size"])), 6)
+        look_o = (marker, size_o, excel_colour(o["fill"]), excel_colour(o["edge"]))
+        look_n = (n["marker"], round(float(n["size"]), 6), n["fill"], n["edge"])
         if look_o != look_n:
             bad.append(f"{o['name']}: style legacy {look_o} new {look_n}")
     n_pts = sum(sum(points(s["x"], s["y"]).values()) for s in old)
     if bad:
-        rep.diff(f"{name}: {len(old)} series", "\n          ".join(bad))
+        rep.diff(f"{name}: {len(old)} series", "\n          ".join(bad + bug1))
+    elif bug1:
+        rep.known(f"{name}: points of {last!r}", 1, "\n          ".join(bug1))
     else:
         rep.ok(f"{name}: {len(old)} series, {n_pts} points, same order, markers and colours")
 
@@ -120,8 +198,16 @@ def compare_psd(rep: Report, name: str, legacy: dict, new: list[dict]):
     new_curves = Counter(frozenset(points(s["x"], s["y"]).items()) for s in new)
     if old_curves != new_curves:
         missing = [dict(c) for c in old_curves - new_curves]
-        rep.diff(f"{name}: curves", f"legacy {len(old)} curves, new {len(new)}; legacy curves not in new: "
-                 + "; ".join(f"{len(c)} points" for c in missing))
+        detail = (f"legacy {len(old)} curves, new {len(new)}; legacy curves not in new: "
+                  + "; ".join(f"{len(c)} points" for c in missing))
+        # bug 1: the last curve (last sample in the table) lacks its last point (largest sieve size)
+        last = points(new[-1]["x"], new[-1]["y"]) if new else Counter()
+        cut = Counter(dict(sorted(last.items())[:-1]))
+        if old_curves - new_curves == Counter([frozenset(cut.items())]) and \
+                new_curves - old_curves == Counter([frozenset(last.items())]):
+            rep.known(f"{name}: last curve", 1, detail)
+        else:
+            rep.diff(f"{name}: curves", detail)
     by_points = {frozenset(points(s["x"], s["y"]).items()): s for s in new}
     bad, matched = [], 0
     for o in old:
@@ -139,6 +225,52 @@ def compare_psd(rep: Report, name: str, legacy: dict, new: list[dict]):
         rep.ok(f"{name}: {matched} matching curves have the same line colour, weight and dash")
 
 
+def compare_bars(rep: Report, spec, legacy: dict, data: dict):
+    """The induration bar charts (legacy pivot charts): % per class (Chart 5 / 6 / 15 / 16, Chart 5 / 15
+    for the one geology unit in their title), or % per class and 1 m level band (Chart 14 / 17)."""
+    name = f"{spec.id} ({spec.legacy})"
+    old = {}  # (category, series) -> %
+    for s in legacy["series"]:
+        xs = s["x"] if isinstance(s["x"], list) else [s["x"]]
+        ys = s["y"] if isinstance(s["y"], list) else [s["y"]]
+        for x, y in zip(xs, ys):
+            if num(y):  # an empty pivot cell is no bar
+                old[(str(x), s["name"] if spec.kind == "class_vs_level" else "")] = num(y)
+    jobs = report.figure_jobs(data, [spec.id])
+    if spec.params.get("by_geology"):  # the legacy chart shows the unit in its title
+        unit = (legacy.get("title") or "").rsplit(" - ", 1)[-1]
+        jobs = [j for j in jobs if j.kwargs.get("unit") == unit]
+    if not jobs:
+        rep.diff(f"{name}: no new figure", f"legacy title {legacy.get('title')!r}")
+        return
+    job = jobs[0]
+    ax = job.make(job.df, **job.kwargs).axes[0]
+    new = {}
+    if spec.kind == "class_vs_level":
+        bands = ax.yaxis.get_major_formatter()
+        for container in ax.containers:
+            for i, bar in enumerate(container.patches):
+                if bar.get_width():
+                    new[(bands(i, None), container.get_label())] = round(100 * bar.get_width(), 9)
+    else:
+        classes = ax.xaxis.get_major_formatter()
+        for i, bar in enumerate(ax.containers[0].patches if ax.containers else []):
+            new[(classes(i, None), "")] = round(bar.get_height(), 9)
+    if not old and new and "_cl" in spec.id:  # bug 4: the legacy WETH_CL import fails on an AGS export
+        rep.known(f"{name}: legacy chart is empty", 4, f"new figure has {len(new)} bars")
+        return
+    if set(old) != set(new) or not all(close(old[k], new[k]) for k in old):
+        legacy_only = {k: v for k, v in old.items() if k not in new or not close(v, new[k])}
+        new_only = {k: v for k, v in new.items() if k not in old or not close(v, old[k])}
+        # bug 9: Chart 5 / 6 drop H1 (their data range starts one column into the pivot)
+        if not legacy_only and list(new_only) == [("H1", "")] and spec.legacy in ("Chart 5", "Chart 6"):
+            rep.known(f"{name}: bar H1", 9, f"new {new_only}")
+        else:
+            rep.diff(f"{name}: bars", f"legacy-only {legacy_only}\n          new-only    {new_only}")
+    else:
+        rep.ok(f"{name}: {len(old)} bars, same values")
+
+
 def compare_figures(rep: Report, charts: dict, data: dict):
     rep.head("FIGURES")
     for spec in catalog.FIGURES:
@@ -147,12 +279,14 @@ def compare_figures(rep: Report, charts: dict, data: dict):
             rep.note(f"{spec.id}: no legacy chart named {spec.legacy!r}")
             continue
         if spec.kind in ("class_distribution", "class_vs_level"):
-            continue  # compared with the tables (they are pivot charts in the legacy tool)
-        new = new_series(spec, data)
+            compare_bars(rep, spec, legacy, data)
+            continue
+        new, legend = new_series(spec, data)
+        compare_legend(rep, f"{spec.id} ({spec.legacy})", legacy, legend)
         if spec.kind == "grain_size":
             compare_psd(rep, f"{spec.id} ({spec.legacy})", legacy, new)
         else:
-            compare_scatter(rep, f"{spec.id} ({spec.legacy})", legacy, new)
+            compare_scatter(rep, f"{spec.id} ({spec.legacy})", legacy, new, last_category(spec, data))
 
 
 # new table id -> legacy pivot (Tables_Soil / Tables_Rock)
@@ -225,24 +359,53 @@ def compare_stats(rep: Report, tid: str, pivot: dict, df: pl.DataFrame):
     new_keys = [tuple(norm_key(v) for v in row) for row in df.select(key_cols).rows()]
     new_stats = [{new_stat_cols[c]: v for c, v in row.items() if c in new_stat_cols}
                  for row in df.select(list(new_stat_cols)).to_dicts()]
+    clean = True
     if set(keys) != set(new_keys):
-        rep.diff(f"{tid}: groups", f"legacy-only {sorted(set(keys) - set(new_keys))} "
-                 f"new-only {sorted(set(new_keys) - set(keys))}")
-    by_key = dict(zip(new_keys, new_stats))
-    bad = []
+        clean = False
+        detail = f"legacy-only {sorted(set(keys) - set(new_keys))} new-only {sorted(set(new_keys) - set(keys))}"
+        # bug 2: the band of levels outside the Settings limits has another label
+        if {tuple(map(band_key, k)) for k in keys} == {tuple(map(band_key, k)) for k in new_keys}:
+            rep.known(f"{tid}: groups outside the level band limits", 2, detail)
+        else:
+            rep.diff(f"{tid}: groups", detail)
+    by_key = {tuple(map(band_key, k)): s for k, s in zip(new_keys, new_stats)}
+    # bug 2: levels above and below the limits are one legacy row, two new rows: not comparable
+    merged = {k for k, c in Counter(tuple(map(band_key, k)) for k in new_keys).items() if c > 1}
+    if merged:
+        rep.known(f"{tid}: values of {sorted(merged)}", 2, "levels above and below the band limits are one "
+                  "legacy group (one label), two new groups")
+    bad, swapped = [], []
     for k, s in zip(keys, stats):
-        if k not in by_key:
+        n = by_key.get(tuple(map(band_key, k)))
+        if n is None or tuple(map(band_key, k)) in merged:
             continue
         for name in names:
-            if not close(s[name], by_key[k].get(name)):
-                bad.append(f"{k} {name}: legacy {s[name]} new {by_key[k].get(name)}")
-    if bad:
+            if not close(s[name], n.get(name)):
+                bad.append(f"{k} {name}: legacy {s[name]} new {n.get(name)}")
+                # bug 3: the IDEN pivot shows P95 as "Range, Min" and P5 as "Range, Max"
+                other = {"p_lo": "p_hi", "p_hi": "p_lo"}.get(name)
+                if other and close(s[name], n.get(other)):
+                    swapped.append(bad[-1])
+    if bad and len(swapped) == len(bad):
+        rep.known(f"{tid}: P5 / P95", 3, "\n          ".join(swapped[:4]))
+    elif bad:
+        clean = False
         rep.diff(f"{tid}: values", "\n          ".join(bad[:8]))
-    common = [k for k in keys if k in by_key]
-    new_order = [k for k in new_keys if k in set(keys)]
+    keyed = [tuple(map(band_key, k)) for k in keys]
+    common = [k for k in keyed if k in by_key]
+    new_order = [k for k in map(lambda k: tuple(map(band_key, k)), new_keys) if k in set(keyed)]
     if common != new_order:
-        rep.diff(f"{tid}: row order", f"legacy {common}\n          new    {new_order}")
-    if not bad and set(keys) == set(new_keys) and common == new_order:
+        clean = False
+        detail = f"legacy {common}\n          new    {new_order}"
+        legacy_label = next((v for k in keys for v in k if out_of_range_band(v)), None)
+        wanted = set(keyed)
+        expected = [tuple(map(band_key, k)) for k in legacy_pivot_order(new_keys, legacy_label)
+                    if tuple(map(band_key, k)) in wanted]
+        if common == list(dict.fromkeys(expected)):  # out-of-range bands of one unit are one legacy row
+            rep.known(f"{tid}: row order (band labels sorted as text)", 2, detail)
+        else:
+            rep.diff(f"{tid}: row order", detail)
+    if clean and not bad:
         rep.ok(f"{tid}: {len(keys)} rows x {len(names)} statistics, same values and order")
 
 
@@ -263,7 +426,10 @@ def pivot_matrix(pivot: dict, columns: dict[str, str], key_col: int | None = 0) 
 
 def compare_matrix(rep: Report, tid: str, legacy: dict, df: pl.DataFrame, key: str, skip_keys=("NA",)):
     if not legacy:
-        rep.diff(f"{tid}: legacy pivot is empty", f"new tool has {df.height} rows")
+        if tid.startswith("t_weth_cl"):  # bug 4: the legacy WETH_CL import fails on an AGS export
+            rep.known(f"{tid}: legacy pivot is empty", 4, f"new tool has {df.height} rows")
+        else:
+            rep.diff(f"{tid}: legacy pivot is empty", f"new tool has {df.height} rows")
         return
     new = {norm_key(r[key]): r for r in df.to_dicts()}
     lk = [k for k in legacy if k not in skip_keys]
@@ -338,17 +504,78 @@ def compare_tables(rep: Report, pivots: dict, data, raw):
     compare_matrix(rep, "t_averages (PivotTable2)", averages, results["t_averages"], "Geology")
 
 
+def cell(v, column: str = ""):
+    """One value of a data row, comparable between the legacy tables and the new datasets: Excel
+    stores "2" as the number 2 and an error (#N/A) as a negative code; level bands are zero-padded."""
+    if column == "LVL_CAT" and v is not None:
+        return norm_key(v)
+    if isinstance(v, str):
+        try:
+            v = float(v)
+        except ValueError:
+            return None if v == "" else v
+    if v is None or isinstance(v, bool) or (isinstance(v, float) and math.isnan(v)):
+        return v if isinstance(v, bool) else None
+    if -2146826300 < v < -2146826200:  # #NULL!, #DIV/0!, #VALUE!, #REF!, #NAME?, #NUM!, #N/A
+        return None
+    return round(float(v), 6)
+
+
+def compare_datasets(rep: Report, tables: dict, data: dict):
+    """The legacy tool's imported tables (with its derived columns: Level, geology and weathering at
+    each depth, level category, legend, layer thickness ...) row by row against the new datasets."""
+    rep.head("DATASETS (the legacy import rules)")
+    for name, rows in tables.items():
+        if name not in data or name == "WETH_CL" or not isinstance(rows, list) or not rows:
+            continue  # WETH_CL: the legacy import fails on an AGS export (legacy bug 4)
+        header = [str(h) for h in rows[0]]
+        if "PointID" not in header:
+            continue
+        new = data[name].rename({"LOCA_ID": "PointID"}) if "LOCA_ID" in data[name].columns else data[name]
+        cols = [c for c in header if c in new.columns]
+        idx = [header.index(c) for c in cols]
+        # dropped: the template's "temp" row and the empty last row (legacy bug 8)
+        body = [r for r in rows[1:] if r[header.index("PointID")] not in (None, "", "temp")]
+        old = Counter(tuple(cell(r[i], c) for i, c in zip(idx, cols)) for r in body)
+        got = Counter(tuple(cell(v, c) for v, c in zip(row, cols)) for row in new.select(cols).rows())
+        if old == got:
+            rep.ok(f"{name}: {len(body)} rows x {len(cols)} columns, same values")
+            continue
+        if "LVL_CAT" in cols:  # bug 2: levels outside the band limits have another label
+            i = cols.index("LVL_CAT")
+
+            def relax(rows: Counter) -> Counter:
+                return Counter(r[:i] + (band_key(r[i]),) + r[i + 1:] for r in rows.elements())
+
+            if relax(old) == relax(got):
+                rep.known(f"{name}: LVL_CAT of levels outside the band limits", 2)
+                continue
+        legacy_only, new_only = sorted((old - got).elements(), key=str), sorted((got - old).elements(), key=str)
+        # name the columns that differ, for the first row pair with the same point and depth
+        detail = f"legacy {len(body)} rows, new {new.height}; {len(legacy_only)} legacy-only, {len(new_only)} new-only"
+        keys = [cols.index(c) for c in ("PointID", "Depth") if c in cols]
+        for o in legacy_only:
+            n = next((n for n in new_only if all(n[k] == o[k] for k in keys)), None)
+            if n is not None:
+                diffs = [f"{c}: legacy {a!r} new {b!r}" for c, a, b in zip(cols, o, n) if a != b]
+                detail += f"\n          e.g. {o[keys[0]]} at {o[keys[-1]]}: " + "; ".join(diffs[:6])
+                break
+        rep.diff(f"{name}: rows", detail)
+
+
 def main(export: Path, legacy_dir: Path) -> int:
     charts = json.loads((legacy_dir / "charts.json").read_text(encoding="utf-8"))
     pivots = json.loads((legacy_dir / "pivots.json").read_text(encoding="utf-8"))
+    tables = json.loads((legacy_dir / "tables.json").read_text(encoding="utf-8"))
     with connection(f"xlsx:///{export}") as conn:
         raw = report.load(conn, "")
     data = report.calculate(raw)
     rep = Report()
+    compare_datasets(rep, tables, data)
     compare_figures(rep, charts, data)
     compare_tables(rep, pivots, data, raw)
     print("\n".join(rep.lines))
-    print(f"\n{rep.failures} difference(s)")
+    print(f"\n{rep.failures} unexplained difference(s), {rep.known_bugs} known legacy bug(s)")
     return 1 if rep.failures else 0
 
 

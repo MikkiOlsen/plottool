@@ -38,12 +38,18 @@ def test_interval_lookup():
 def test_flint_gets_next_code():
     out = ds.fix_flint(GEOL, "FLINT", "GEOL_LEG_C")
     assert out["GEOL_LEG_C"].to_list() == ["ML", "FLINT (BZ)", "BZ", "PS"]
+    # several flint layers in a row all get the next non-flint code; one at the bottom keeps "FLINT";
+    # codes sorting before and after "FLINT" (BZ, PS) are both non-flint
+    geol = pl.DataFrame({"LOCA_ID": ["B1"] * 4 + ["B2"] * 2, "GEOL_TOP": [0.0, 1.0, 2.0, 3.0, 0.0, 1.0],
+                         "GEOL_GEOL": ["FLINT", "FLINT", "PS", "FLINT", "BZ", "PS"]})
+    out = ds.fix_flint(geol, "FLINT")
+    assert out["GEOL_GEOL"].to_list() == ["FLINT (PS)", "FLINT (PS)", "PS", "FLINT", "BZ", "PS"]
 
 
 def test_level_category():
-    df = pl.DataFrame({"Level": [7.0, 5.0, 4.0, -10.0]})
+    df = pl.DataFrame({"Level": [7.0, 6.0, 5.0, 4.0, 2.0, -10.0]})
     out = df.select(ds.level_category(pl.col("Level"), [6, 4, 2]))
-    assert out.to_series().to_list() == ["> 6", "6 to 4", "4 to 2", "< 2"]  # legacy: hi >= level > lo
+    assert out.to_series().to_list() == ["> 6", "6 to 4", "6 to 4", "4 to 2", "< 2", "< 2"]  # legacy: hi >= level > lo
 
 
 def test_core_loss_and_slices():
@@ -54,6 +60,9 @@ def test_core_loss_and_slices():
     sliced = ds.slice_intervals(cl, "WETH_TOP", "WETH_BASE")
     thickness = (sliced["WETH_BASE"] - sliced["WETH_TOP"]).sum()
     assert sliced.height == 10 + 10 + 3 and thickness == pytest.approx(1.12)
+    touching = pl.DataFrame({"LOCA_ID": ["B1", "B1"], "WETH_TOP": [0.0, 0.5], "WETH_BASE": [0.5, 1.0],
+                             "WETH_WETH": [3, 4]})
+    assert ds.with_core_loss(touching)["WETH_WETH"].to_list() == [3, 4]  # no gap, no core loss
 
 
 def test_stacked_datasets(conn):
@@ -99,6 +108,16 @@ def test_table_row_order_like_legacy():
         ["> 6", "6 to 4", "2 to 0", "0 to −2", "< −6"]
 
 
+@pytest.mark.parametrize("value, decimals, expected", [
+    (14.85, 1, 14.9), (-14.85, 1, -14.9), (0.285, 2, 0.29), (2.675, 2, 2.68), (-0.5, 0, -1.0),
+    (5701.4999999999945, 0, 5701.0), (0.0, 1, 0.0), (1234.5, 3, 1234.5), (0.004, 2, 0.0), (99.95, 1, 100.0),
+])
+def test_excel_round(value, decimals, expected):
+    # halves away from zero, also where the binary value is just below the half (0.285 is 0.28499...),
+    # but on 15 significant digits, as Excel shows the number (5701.49999999999 is not a half)
+    assert pl.select(stats.excel_round(pl.lit(value), decimals)).item() == expected
+
+
 def test_rounding_is_per_measure():
     # legacy: SPT N to 1 decimal, RQD % to 0 (other % to 1)
     assert stats.BY_ID["t_ispt"].params["decimals"] == 1
@@ -114,6 +133,40 @@ def test_filters_follow_legacy_rules(conn):
     assert set(f["RUCS_WETH"]["WETH_WETH_C"]) == {"H2"}
     assert f["LNMC"].height == 0          # soil: geology filter applies
     assert f["WETH"].height == data["WETH"].height  # 'Other' datasets ignore both
+    only_weathering = report.apply_filters(data, weathering=["H2"])
+    assert only_weathering["LNMC"].height == data["LNMC"].height  # soil ignores the weathering filter
+    assert set(only_weathering["RUCS_WETH"]["WETH_WETH_C"]) == {"H2"}
+
+
+def test_thickness_table_skips_units_without_thickness():
+    df = pl.DataFrame({"GEOL_LEG_C": ["BZ", "CR", "PS"], "WETH_WETH_C": ["H1", "H2", "H3"],
+                       "Layer_Thickness": [1.0, 0.0, 3.0]})
+    out = stats.thickness_table(df, "WETH_WETH_C", ["H1", "H2", "H3"])
+    assert out["Geology"].to_list() == ["All", "BZ", "PS"]
+    assert out["Thickness (m)"].to_list() == [4.0, 1.0, 3.0]
+
+
+def test_points_table():
+    loca = pl.DataFrame({"LOCA_ID": ["B2", "B1"], "LOCA_LOCX": [1.0, 2.0], "LOCA_LOCY": [3.0, 4.0],
+                         "LOCA_LOCZ": [5.0, 6.0], "LOCA_FDEP": [7.0, 8.0]})
+    geol = pl.DataFrame({"LOCA_ID": ["B1", "B1", "B1", "B2"], "GEOL_TOP": [0.0, 2.0, 5.0, 1.0],
+                         "GEOL_BASE": [2.0, 5.0, 6.0, 4.0], "GEOL_LEG": ["ML", "BZ", "BZ", "ML"]})
+    out = stats.points_table(loca, geol, geology=["BZ"])
+    assert out.rows() == [("B1", 2.0, 4.0, 6.0, 8.0, 2.0, 6.0, 4.0), ("B2", 1.0, 3.0, 5.0, 7.0, None, None, None)]
+    assert stats.points_table(loca, geol)["Thickness (m)"].to_list() == [6.0, 3.0]
+
+
+def test_averages_ignore_classes_without_thickness():
+    # CR: the class with tests (H3) has no logged thickness, the class with thickness (H2) no tests;
+    # PS: no logged thickness at all
+    weth = pl.DataFrame({"GEOL_LEG_C": ["BZ", "BZ", "CR", "CR", "PS"], "WETH_WETH_C": ["H2", "H3", "H2", "H3", "H2"],
+                         "Layer_Thickness": [2.0, 0.0, 1.0, 0.0, 0.0]})
+    tests = pl.DataFrame({"GEOL_LEG_C": ["BZ", "BZ", "CR", "PS"], "WETH_WETH_C": ["H2", "H3", "H3", "H2"],
+                          "RTEN_TENS": [2.0, 4.0, 3.0, 1.0], "RUCS_UCS": [20.0, 40.0, 30.0, 10.0],
+                          "RUCS_E50": [2000.0, 4000.0, 3000.0, 1000.0]})
+    yng = pl.concat([tests.with_columns(pl.lit(t).alias("TYPE")) for t in ("End plates", "Strain gauges")])
+    out = stats.averages_table({"WETH": weth, "RTEN": tests, "RUCS_WETH": tests, "RUCS_YNG": yng})
+    assert out.rows() == [("BZ", 2.0, 20.0, 2000.0, 2000.0)]
 
 
 def test_catalog_matches_legacy():
@@ -145,6 +198,49 @@ def test_svg_is_reproducible(conn):
     data = report.calculate(report.load(conn, "DEMO-001"))
     job = report.figure_jobs(data, ["ucs_level"])[0]
     assert to_bytes(job.make(job.df, **job.kwargs), "svg") == to_bytes(job.make(job.df, **job.kwargs), "svg")
+
+
+def test_charts_leave_out_na_like_legacy_apply_filter(conn):
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    assert (data["RWCO"]["GEOL_LEG_C"] == "NA").any()  # the demo data has samples below the logged geology
+    by_id = {job.spec_id: job for job in report.figure_jobs(data, ["rwco_mc_depth", "ucs_depth", "plasticity"])}
+    for job in by_id.values():
+        assert not job.df.is_empty()
+    rwco, ucs = by_id["rwco_mc_depth"].df, by_id["ucs_depth"].df
+    assert "NA" not in rwco["GEOL_LEG_C"].to_list()
+    assert not ucs["WETH_GEOL"].str.contains("NA").any()  # rock: weathering NA left out too
+    # soil sheets ignore the weathering slicer; the pivot tables keep NA ("(blank)" in the legacy pivots)
+    assert ds.legacy_chart_rows("LNMC", data["LNMC"]).height == data["LNMC"].filter(pl.col("GEOL_LEG_C") != "NA").height
+    assert "NA" in report.tables(data, report.load(conn, "DEMO-001"), ["t_rwco"])[0][1]["Geology"].to_list()
+    # comparing with legacy runs made without "Apply filter": the NA rows stay
+    assert (report.figure_jobs(data, ["rwco_mc_depth"], legacy_filter=False)[0].df["GEOL_LEG_C"] == "NA").any()
+
+
+def test_legend_has_categories_without_points_like_legacy():
+    # the legacy charts have a series, and so a legend entry, for every category in their rows
+    from plottool.figures.scatter import category_scatter
+    from plottool.figures.special import grain_size
+    df = pl.DataFrame({"LNMC_MC": [12.0, None], "Depth": [1.0, 2.0], "GEOL_LEG_C": ["ML", "FYM"]})
+    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth")
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["FYM", "ML"]
+    assert [line.get_label() for line in fig.axes[0].lines if not line.get_label().startswith("_")] == ["ML"]
+    grat = pl.DataFrame({"GEOL_LEG_C": ["FYM", "MS", "MS"], "LEGEND": ["FYM#1", "MS#2", "MS#2"],
+                         "GRAT_SIZE": [0.063, 0.063, 2.0], "GRAT_PERP": [None, 10.0, 90.0]})
+    assert [t.get_text() for t in grain_size(grat).legends[0].get_texts()] == ["FYM", "MS"]
+
+
+def test_fixed_axis_limits_like_legacy():
+    # legacy Chart_MoistContSoilDepth: x axis fixed at max 50 %; a point beyond it is hidden, as in Excel,
+    # but stays in its series
+    from plottool.figures.excel import chart_format
+    from plottool.figures.scatter import category_scatter
+    df = pl.DataFrame({"LNMC_MC": [12.0, 50.0, 600.0], "Depth": [1.0, 2.0, 3.0], "GEOL_LEG_C": ["ML"] * 3})
+    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth")
+    ax = fig.axes[0]
+    assert max(ax.get_xlim()) == chart_format("Chart_MoistContSoilDepth")["x_axis"]["max"] == 50
+    line = next(line for line in ax.lines if line.get_label() == "ML")
+    assert list(line.get_xdata()) == [12.0, 50.0, 600.0]
+    assert [bool(m) for m in line.get_markevery()] == [True, True, False]  # on the limit: drawn
 
 
 def test_slicing_has_no_float_leftovers():

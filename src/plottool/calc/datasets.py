@@ -96,8 +96,9 @@ def enrich(df: pl.DataFrame, depth_col: str, loca: pl.DataFrame, geol: pl.DataFr
     return df.with_columns(
         (pl.col("WETH_WETH_C") + " - " + pl.col("GEOL_LEG_C")).alias("WETH_GEOL"),
         level_category(pl.col("Level"), bands or []).alias("LVL_CAT"),
-        pl.col("Level").cast(pl.Int64, strict=False).alias("Level_ID"),  # truncates towards zero
-        pl.col("Depth").cast(pl.Int64, strict=False).alias("Depth_ID"),
+        # rounded down, as the legacy VBA Int() (−6.3 -> −7), seen in the legacy tool's own tables
+        pl.col("Level").floor().cast(pl.Int64, strict=False).alias("Level_ID"),
+        pl.col("Depth").floor().cast(pl.Int64, strict=False).alias("Depth_ID"),
     )
 
 
@@ -171,6 +172,23 @@ def build(raw: dict[str, pl.DataFrame]) -> dict[str, pl.DataFrame]:
             (pl.col("WETH_BASE") - pl.col("Depth")).alias("Layer_Thickness"))
         out[name] = df.with_columns((pl.col("WETH_WETH_C") + " - " + pl.col("GEOL_LEG_C")).alias("WETH_GEOL"))
     return out
+
+
+def legacy_chart_rows(name: str, df: pl.DataFrame) -> pl.DataFrame:
+    """The rows a legacy chart drawn from a data sheet shows after "Apply filter" (proApplyFilters).
+
+    The slicers filter every data sheet to their items, also with nothing deselected (GetSelected
+    then returns all items, not "All"), and the geology and weathering slicers list only the codes
+    in GEOL and WETH, never "NA". So rows with geology NA (Soil and Rock sheets) or weathering NA
+    (Rock sheets) are hidden, and Excel charts skip hidden rows. The pivot charts and tables come
+    from the Data Model and keep them."""
+    kind = DATASETS[name][2]
+    if kind == "Other":
+        return df
+    cond = pl.col("GEOL_LEG_C") != "NA"
+    if kind == "Rock":
+        cond &= pl.col("WETH_WETH_C") != "NA"
+    return df.filter(cond)
 
 
 def apply_filters(datasets: dict[str, pl.DataFrame], locations=None, geology=None,

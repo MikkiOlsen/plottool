@@ -1,5 +1,19 @@
 # Comparison with the legacy Excel tool
 
+## 2026-12-08: wider comparison, known bugs classified
+
+`tools/legacy_compare.py` now also compares the legacy tool's imported tables (`tables.json`: its
+derived columns Level, Level_ID, Depth_ID, geology / weathering at depth, LVL_CAT, LEGEND, layer
+thickness) row by row with the new datasets, and the induration bar charts (Chart 5/6/14/15/16/17)
+bar by bar. Each documented legacy bug is recognised by its signature and reported as `KNOWN`, so
+the last line counts only unexplained differences. On the eight hypothesis runs of 2026-12-07:
+0 unexplained differences (a deliberate 1 cm error in Level gives 32).
+
+Found by it: **Level_ID / Depth_ID** are rounded down in the legacy tool (VBA `Int`, −6.3 → −7), not
+truncated towards zero as `docs/legacy-inventory.md` said; fixed (no figure or table used them).
+`legacy_compare.py` also compared Excel's marker sizes with the converted matplotlib sizes since
+2026-12-07 (40 false differences per export); fixed.
+
 ## 2026-12-07: synthetic data with every group
 
 Input: `data/demo-export.xlsx` from `uv run plottool demo-export` (4 random boreholes plus one
@@ -81,7 +95,7 @@ under the geology at their top), and keep the new level band labels ("6 to 4", "
 
 - The Level top / base columns of the legacy points table are not in the new tool.
 - Chart axis limits: the legacy charts keep fixed limits from an earlier project; the new tool
-  scales to the data (by design).
+  keeps the same fixed limits (decided 2026-12-09, see below).
 - Run time on this data (5 boreholes), as a user would do it (one import of every dataset except
   WETH_CL, `tools/legacy_run.py ... single`): legacy 189 s from opening the workbook to finished
   charts (167 s import and Data Model refresh, 7 s dashboards). New tool: 0.8 s for the data and
@@ -98,9 +112,28 @@ Every figure shows what its legacy chart shows, in the tool's own matplotlib loo
 `tools/build_chart_formats.py`): the axes (fixed limits, major unit, log, reversed, which side
 they sit on, number format), the chart and axis titles, the bar colours and the fixed
 decorations (plasticity chart zones and lines, the fraction table under the grain size curves).
-A fixed limit that would cut data off is dropped and the axis scales to the data instead: the
-legacy vane chart (fixed 8-20 m) hid 22 of its 28 points on the synthetic data. Charts drawn up
-to their fixed limits (plasticity zones, PSD fraction table) keep them.
+Decided 2026-12-09: every fixed limit of the legacy chart is kept, also where it cuts data off
+(the legacy vane chart, fixed 8-20 m, hid 22 of its 28 points on the synthetic data). As in Excel,
+points outside the limits are hidden and a marker on the limit is drawn whole; where only one
+limit is fixed, the other is chosen from the points inside it. (From 2026-12-07 to 2026-12-09 a
+fixed limit that cut data off was dropped instead.)
+
+Found 2026-12-09 on a real export (same NA rows in both tools: LNMC 29, LLPL 1, IVAN 40; checked
+with `tools/na_diagnose.py`, which prints counts only): the legacy charts never show geology "NA".
+"Apply filter" (`proApplyFilters`) AutoFilters every data sheet to the slicer items, also with
+nothing deselected (`GetSelected` then returns all items, not "All"), and the geology and
+weathering slicers list only the codes in GEOL / WETH. So the charts drawn from data sheets
+(scatter, plasticity, grain size) leave out rows with geology NA (Soil and Rock sheets) and
+weathering NA (Rock sheets); the pivot charts and tables keep them. The new tool does the same
+(`datasets.legacy_chart_rows`). `tools/legacy_compare.py` and `compare_figures.py` compare without
+it, as the automated legacy runs can't press "Apply filter" (bug 7).
+
+Also found 2026-12-09 (a real export: the PSD legend had "FYM, FYS, MS, TS" in the legacy tool,
+"FYS, MS, TS" in the new one): a legacy chart has a series, and so a legend entry, for every
+category in its rows, also one without a plottable point (e.g. samples without percent passing,
+or "H2 - FLINT" on UCS vs bulk density where those tests have no density). The new tool's legends
+now do the same. `tools/legacy_compare.py` used to skip empty legacy series, which hid this; it
+now compares the legends too (bug 8's phantom "H - NA" entries are reported as known).
 Titles are centred over the plot and the legend sits centred to the right of it. The grain size
 chart is 24 x 12 cm (2:1, as the legacy chart), with its y axis title centred on 0-100 %.
 Marker shapes, sizes and colours come from `styles.json` (the legacy Settings sheet); marker

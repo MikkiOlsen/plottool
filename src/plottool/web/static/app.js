@@ -8,6 +8,59 @@ function updateCounts() {
   });
 }
 
+// "Make figures" only works once there is a project (an uploaded file, or the database).
+function updateReady() {
+  const ready = !!document.querySelector('select[name="project"]');
+  document.querySelector(".panel-footer .primary").disabled = !ready;
+}
+
+// Remember the ticked figures, tables and filters per project, in this browser only, so a rerun
+// doesn't mean ticking everything again. A convenience: without storage everything starts ticked.
+const REMEMBERED = ["figures", "tables", "background", "locations", "geology", "weathering"];
+
+function selectionKey() {
+  const project = document.querySelector('select[name="project"]');
+  return project ? `plottool:${project.value}` : null;
+}
+
+function saveSelections() {
+  const key = selectionKey();
+  if (!key) return;
+  const saved = {};
+  REMEMBERED.forEach((name) => {
+    const boxes = [...document.querySelectorAll(`input[name="${name}"]`)];
+    // what was offered too, so a value that is new next time (a new point) stays ticked
+    saved[name] = { offered: boxes.map((b) => b.value), checked: boxes.filter((b) => b.checked).map((b) => b.value) };
+  });
+  try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* storage blocked: not remembered */ }
+}
+
+function restoreSelections() {
+  const key = selectionKey();
+  let saved = null;
+  try { saved = key && JSON.parse(localStorage.getItem(key)); } catch { /* storage blocked or bad value */ }
+  if (!saved) return;
+  REMEMBERED.forEach((name) => {
+    const s = saved[name];
+    if (!s) return;
+    document.querySelectorAll(`input[name="${name}"]`).forEach((box) => {
+      if (s.offered.includes(box.value)) box.checked = s.checked.includes(box.value);
+    });
+  });
+}
+
+function resetSelections() {
+  const key = selectionKey();
+  try { if (key) localStorage.removeItem(key); } catch { /* storage blocked */ }
+  REMEMBERED.forEach((name) => {
+    document.querySelectorAll(`input[name="${name}"]`).forEach((box) => (box.checked = name !== "background"));
+  });
+  updateCounts();
+}
+
+document.querySelector("form.panel").addEventListener("submit", saveSelections);
+updateReady();
+
 // Figure viewer: a click on a figure opens it large in a <dialog>. Ctrl/middle-click still opens
 // the SVG in a new tab, because the figure is a normal link.
 const viewer = document.getElementById("viewer");
@@ -54,6 +107,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   // "All / None" buttons: data-check = checkbox name, optional data-section, data-value = 1/0
+  if (event.target.closest("[data-reset]")) {
+    resetSelections();
+    return;
+  }
   const button = event.target.closest("[data-check]");
   if (button) {
     event.preventDefault();  // the buttons sit inside <summary>; don't open/close the group
@@ -103,9 +160,44 @@ document.addEventListener("change", (event) => {
   if (event.target.matches("input[type=checkbox]")) updateCounts();
 });
 
+// htmx does nothing visible when a request fails, so say so in a banner under the top bar.
+// It goes away again after the next request that works.
+const connection = document.getElementById("connection");
+
+function showConnectionProblem(text) {
+  connection.textContent = text;
+  connection.hidden = false;
+}
+
+document.body.addEventListener("htmx:sendError", () => {
+  showConnectionProblem("Lost the connection to the plot tool server. Check that it is still running, then try again.");
+});
+
+document.body.addEventListener("htmx:responseError", (event) => {
+  const xhr = event.detail.xhr;
+  let detail = "";
+  try { detail = JSON.parse(xhr.responseText).detail || ""; } catch { /* not a JSON error */ }
+  showConnectionProblem(typeof detail === "string" && detail
+    ? detail
+    : `The server ran into an error (${xhr.status}). Try again; if it keeps happening, check the server window.`);
+});
+
+document.body.addEventListener("htmx:afterRequest", (event) => {
+  if (event.detail.successful) connection.hidden = true;
+});
+
 document.body.addEventListener("htmx:afterSwap", (event) => {
   if (event.detail.target.id === "filters") {
+    restoreSelections();
     updateCounts();
+    return;
+  }
+  if (event.detail.target.id === "source") {
+    updateReady();
+    if (!document.querySelector('select[name="project"]')) {  // the upload failed: no data any more
+      document.getElementById("filters").innerHTML =
+        '<p class="muted small">Upload an export file to choose project, points and filters.</p>';
+    }
     return;
   }
   if (event.detail.target.id !== "results") return;

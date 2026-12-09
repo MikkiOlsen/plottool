@@ -1,0 +1,34 @@
+{# The data source and its projects. Swapped in by /upload and /source; the select loads the filters. #}
+{% if error %}
+<p class="error small">{{ error }}</p>
+{% else %}
+<input type="hidden" name="source" value="{{ source }}">
+<p class="small source-line">
+  {% if filename %}<span class="muted">File:</span> <strong title="{{ filename }}">{{ filename }}</strong>
+  {% else %}<span class="muted">Database</span>{% endif %}
+  {% if db and filename %}· <button type="button" class="link" hx-get="/source" hx-target="#source">Use the database</button>{% endif %}
+</p>
+{% if check %}
+<details class="data-check{% if check.problems %} has-problems{% endif %}" {% if check.problems %}open{% endif %}>
+  <summary class="small">Data check: {{ check.rows | dk }} rows in {{ check.groups }} AGS groups{% if check.problems %},
+    {{ check.problems | length }} with remarks{% else %}, all read{% endif %}</summary>
+  {% if check.problems %}
+  <ul class="small">
+    {% for group, notes in check.problems %}
+    <li><strong>{{ group }}</strong>: {{ notes | join("; ") }}</li>
+    {% endfor %}
+  </ul>
+  <p class="muted small hint">Figures and tables that use these groups may be empty or incomplete.</p>
+  {% endif %}
+</details>
+{% endif %}
+<section class="project">
+  <label class="field-label" for="project">Project</label>
+  <select id="project" name="project" hx-get="/filters" hx-target="#filters" hx-trigger="load, change"
+          hx-include="[name=source]">
+    {% for p in projects %}
+    <option value="{{ p.PROJ_ID }}">{{ p.PROJ_ID }} · {{ p.PROJ_NAME }}</option>
+    {% endfor %}
+  </select>
+</section>
+{% endif %}

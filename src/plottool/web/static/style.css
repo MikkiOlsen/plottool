@@ -76,6 +76,14 @@ a { color: var(--ink); }
 .logo { height: 24px; width: auto; display: block; position: relative; top: 1px; }
 .version { font-size: 12px; color: var(--muted); cursor: help; }
 
+/* Banner under the top bar when a request fails: server gone, or an error the page can't show */
+.connection {
+  padding: 8px 20px;
+  background: var(--danger); color: var(--brand-text);
+  font-weight: 600;
+}
+.connection[hidden] { display: none; }
+
 /* Layout: settings panel left, results right */
 .layout {
   flex: 1; min-height: 0;
@@ -104,6 +112,19 @@ a { color: var(--ink); }
 /* Everything else in the panel depends on the project, so it gets the heavier treatment */
 .project select { padding: 9px 10px; font-size: 15px; font-weight: 600; }
 
+/* Data source: the upload, the loaded file and its data check */
+.upload input[type=file] { max-width: 100%; font: inherit; font-size: 13px; }
+.upload .spinner { vertical-align: middle; margin-left: 4px; }
+#source { display: flex; flex-direction: column; gap: 8px; }
+#source:empty { display: none; }
+.source-line { margin: 0; overflow-wrap: anywhere; }
+.error { margin: 0; color: var(--danger); }
+.data-check { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.data-check.has-problems { border-color: var(--danger); }
+.data-check summary { cursor: pointer; }
+.data-check ul { margin: 6px 0 0; padding-left: 18px; max-height: 160px; overflow-y: auto; }
+.no-data { margin: 12px 0 0; }
+
 /* The run button stays at the bottom of the panel however far it is scrolled */
 .panel-footer {
   position: sticky; bottom: 0;
@@ -113,6 +134,7 @@ a { color: var(--ink); }
   border-top: 1px solid var(--border);
 }
 .panel-footer .primary { width: 100%; }
+.panel-footer .reset { margin: 8px 0 0; text-align: center; }
 .row-between { display: flex; justify-content: space-between; align-items: baseline; }
 
 select {

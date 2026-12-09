@@ -66,7 +66,8 @@ def category_scatter(
             bg = bg.filter(pl.col(y) > 0)
         size = marker_size("s", min((looks[c].size for c in cats), default=5))
         kw = dict(linestyle="none", marker="s", markersize=size, color=styles.config()["point_cloud"])
-        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label="Background", **kw)
+        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label="Background", clip_on=False,
+                markevery=list(chart.inside(bg[x], bg[y])), **kw)[0].set_in_layout(False)
         handles.append(Line2D([], [], **kw))
         labels.append("Background")
 
@@ -77,14 +78,18 @@ def category_scatter(
         data = data.filter(pl.col(y) > 0)
     parts = data.partition_by(category, as_dict=True)
     for cat in cats:
-        part = parts.get((cat,))
-        if part is None:
-            continue  # no point to plot: no legend entry either
         s = looks[cat]
         kw = dict(linestyle="none", marker=s.marker, markerfacecolor=s.fill, markeredgecolor=s.edge,
                   markeredgewidth=MARKER_EDGE_WIDTH, markersize=marker_size(s.marker, s.size))
-        # clip_on=False: markers on the edge are drawn whole, as in Excel (unless fixed limits cut data off)
-        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=chart.keep_fixed, **kw)
+        part = parts.get((cat,))
+        if part is not None:
+            # as in Excel: points outside the axis limits are hidden (markevery), markers on the edge are
+            # drawn whole (clip_on=False); the series keeps all its points, but not in the layout (hidden
+            # points far outside would squeeze the plot)
+            ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False,
+                    markevery=list(chart.inside(part[x], part[y])), **kw)[0].set_in_layout(False)
+        # in the legend also without a plottable point: the legacy chart has a series (and so a legend
+        # entry) for every category in its rows
         handles.append(Line2D([], [], **kw))
         labels.append(str(cat))
     if not data.height:

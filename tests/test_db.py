@@ -70,3 +70,43 @@ def test_demo_export_reads_like_the_legacy_input(tmp_path):
     edge = data["RUCS_WETH"].filter(pl.col("LOCA_ID") == "E001").sort("Depth")
     assert edge["GEOL_LEG_C"].to_list() == ["BZ", "BZ", "BZ", "KSK1", "KSK1", "ZZ", "NA"]
     assert edge["WETH_WETH_C"].to_list() == ["H2", "H2", "NA", "H4", "H4", "NA", "NA"]
+
+
+def test_export_check_reports_what_did_not_read(tmp_path):
+    import xlsxwriter
+
+    from plottool.data.xlsx import AgsWorkbook
+
+    path = tmp_path / "export.xlsx"
+    with xlsxwriter.Workbook(path) as wb:
+        loca = wb.add_worksheet("LOCA")
+        for r, row in enumerate([["LOCA_ID", "LOCA_FDEP", "LOCA_LOCZ"], ["B1", 10, 5.5], ["", 12, 4], ["B2", "deep", 3]]):
+            loca.write_row(r, 0, row)
+        geol = wb.add_worksheet("GEOL")  # no GEOL_DESC column
+        for r, row in enumerate([["LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "LOCA_STAR"],
+                                 ["B1", 0, "1,5", "ML", "", "", ""]]):
+            geol.write_row(r, 0, row)
+        wb.add_worksheet("LNMC").write_row(0, 0, queries.GROUPS["LNMC"])  # header only
+    check = AgsWorkbook(path).check(queries.GROUPS)
+
+    assert check["LOCA"]["rows"] == 2 and check["LOCA"]["no_loca_id"] == 1
+    assert check["LOCA"]["not_numbers"] == {"LOCA_FDEP": 1}  # "deep"; empty cells are not counted
+    assert check["LOCA"]["missing_columns"] == ["LOCA_STAR", "LOCA_LOCX", "LOCA_LOCY"]
+    assert check["GEOL"]["missing_columns"] == ["GEOL_DESC"] and check["GEOL"]["not_numbers"] == {}  # "1,5" reads
+    assert check["WETH"]["missing_sheet"] and check["WETH"]["missing_columns"] == []
+    assert check["LNMC"] == {"missing_sheet": False, "missing_columns": [], "not_numbers": {},
+                             "no_loca_id": 0, "rows": 0}
+    remarks = dict(AgsWorkbook.remarks(check))
+    assert remarks["WETH"] == ["no sheet"] and remarks["LNMC"] == ["no rows"]
+    assert "1 rows without LOCA_ID (skipped)" in remarks["LOCA"]
+
+
+def test_render_from_export_file(tmp_path, capsys):
+    from plottool.cli import main
+    from plottool.demo_data import make_demo_export
+
+    path = make_demo_export(tmp_path / "export.xlsx", boreholes=2)
+    main(["render", "--file", str(path), "--out", str(tmp_path / "out"), "--formats", "svg", "--workers", "1"])
+    out = tmp_path / "out" / "DEMO-CMP"
+    assert (out / "tables.xlsx").read_bytes().startswith(b"PK") and len(list(out.glob("*.svg"))) > 40
+    assert "Read" in capsys.readouterr().out

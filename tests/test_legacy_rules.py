@@ -21,7 +21,8 @@ from plottool.tables import stats
 from strategies import ags_export
 
 matplotlib.use("Agg")
-SETTINGS = settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+# max_examples comes from the hypothesis profile (tests/conftest.py)
+SETTINGS = settings(deadline=None, suppress_health_check=[HealthCheck.too_slow])
 
 
 def run_tool(tables):
@@ -56,7 +57,7 @@ def drawn_series(spec, data):
 def test_derived_columns_follow_legacy_import(tables):
     _, data = run_tool(tables)
     expected = ref.datasets(tables)
-    cols = ["LOCA_ID", "Depth", "Level", "GEOL_LEG_C", "WETH_WETH_C", "WETH_GEOL", "LVL_CAT"]
+    cols = ["LOCA_ID", "Depth", "Level", "GEOL_LEG_C", "WETH_WETH_C", "WETH_GEOL", "LVL_CAT", "Level_ID", "Depth_ID"]
     for name, rows in expected.items():
         extra = [c for c in ("TYPE", "LEGEND", "DUW_BUW", "RUCS_E50", "RUCS_STR") if c in data[name].columns
                  and rows and c in rows[0]]
@@ -67,7 +68,7 @@ def test_derived_columns_follow_legacy_import(tables):
 
 
 @given(ags_export())
-@settings(SETTINGS, max_examples=25)
+@settings(SETTINGS, max_examples=min(25, SETTINGS.max_examples))
 def test_every_scatter_series_like_legacy(tables):
     _, data = run_tool(tables)
     expected = ref.datasets(tables)
@@ -75,7 +76,8 @@ def test_every_scatter_series_like_legacy(tables):
         if spec.kind not in ("scatter", "plasticity"):
             continue
         p = spec.params
-        want = ref.series(expected[spec.dataset], p["x"], p["y"], p["category"], p.get("xlog"), p.get("ylog"))
+        rows = ref.after_apply_filter(spec.dataset, expected[spec.dataset])
+        want = ref.series(rows, p["x"], p["y"], p["category"], p.get("xlog"), p.get("ylog"))
         got = drawn_series(spec, data)
         assert list(got) == list(want), f"{spec.id}: series order"
         for cat, pts in want.items():
@@ -97,9 +99,8 @@ def test_every_statistics_table_like_legacy(tables):
         if spec.kind != "stats":
             continue
         p = spec.params
-        decimals = p.get("decimals", stats.DECIMALS.get(p["unit"]))
-        want = ref.stats_table(expected[spec.dataset], p["value"], p["by"], decimals,
-                               depth_index if p.get("geology_order") == "depth" else None, p.get("where"))
+        want = ref.stats_table(expected[spec.dataset], p["value"], p["by"], ref.DECIMALS[spec.id],
+                               depth_index if ref.depth_ordered(p["by"]) else None, p.get("where"))
         df = results[spec.id]
         key_cols = [stats.GROUP_LABELS.get(b, b) for b in p["by"]]
         assert [tuple(r) for r in df.select(key_cols).rows()] == [k for k, _ in want], f"{spec.id}: rows"
@@ -116,14 +117,19 @@ def test_every_statistics_table_like_legacy(tables):
 @SETTINGS
 def test_weathering_distribution_like_legacy(tables):
     raw, data = run_tool(tables)
-    results = {spec.id: df for spec, df in report.tables(data, raw, ["t_weth", "t_weth_cl"])}
-    for tid, intervals in (("t_weth", tables["WETH"]), ("t_weth_cl", ref.with_core_loss(tables["WETH"]))):
+    results = {spec.id: df for spec, df in report.tables(data, raw, ["t_weth", "t_weth_cl", "t_frac"])}
+    weth = lambda rows: [{**r, "cls": f"H{r['WETH_WETH']}"} for r in rows]  # noqa: E731
+    for tid, intervals, top, base in (
+            ("t_weth", weth(tables["WETH"]), "WETH_TOP", "WETH_BASE"),
+            ("t_weth_cl", weth(ref.with_core_loss(tables["WETH"])), "WETH_TOP", "WETH_BASE"),
+            ("t_frac", [{**r, "cls": f"FI{r['FRAC_FI']}"} for r in tables["FRAC"]], "FRAC_FROM", "FRAC_TO")):
         df = results[tid]
-        want = ref.thickness_shares([{**r, "cls": f"H{r['WETH_WETH']}"} for r in intervals], "cls")
+        want = ref.thickness_shares(intervals, "cls", top, base)
         if not want:
             continue
         overall = df.row(0, named=True)
         assert overall["Geology"] == "All"
+        assert overall["Thickness (m)"] == pytest.approx(sum(r[base] - r[top] for r in intervals)), tid
         for c, share in want.items():
             assert overall[f"{c} (%)"] == pytest.approx(share, abs=1e-9), tid
     # per geology unit (without core loss): whole intervals under the geology at their top
@@ -132,6 +138,7 @@ def test_weathering_distribution_like_legacy(tables):
         total = sum(classes.values())
         if not total:
             continue
+        assert per_unit[unit]["Thickness (m)"] == pytest.approx(total), unit
         for c, t in classes.items():
             assert per_unit[unit][f"{c} (%)"] == pytest.approx(100 * t / total, abs=1e-9), unit
 

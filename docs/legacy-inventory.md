@@ -17,7 +17,7 @@ Extracted on 2026-12-04 from workbook structure and VBA only. No cell values wer
    | `WETH_WETH_C` | `"H" & WETH_WETH` of the `WETH` layer containing the depth; `NA` if none |
    | `WETH_GEOL` | `WETH_WETH_C & " - " & GEOL_LEG_C` |
    | `LVL_CAT` | level band from `Settings.tblLvlCat` (only RUCS and IVAN), e.g. `"10 to 05"` |
-   | `Level_ID`, `Depth_ID` | Level/Depth truncated towards zero |
+   | `Level_ID`, `Depth_ID` | Level/Depth rounded down (VBA `Int`: −6.3 → −7; seen in the legacy tool's tables) |
    | `LEGEND` | per-sheet formula from `Settings.tblSoilType` |
 
    Depth column per group: `SAMP, ISPT, CORE, WETH, GEOL` → `<GROUP>_TOP`;

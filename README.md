@@ -14,6 +14,22 @@ uv run plottool render       # figures -> out/DEMO-001/
 uv run pytest                # run the tests
 ```
 
+## Working from export files (first step, before the server)
+
+Until the tool runs on the server against the gINT database, it reads the AGS export workbook
+(.xlsx, one sheet per AGS group) that the conversion tool makes, the same file the legacy tool imports:
+
+```
+uv run plottool serve                                # web app: upload the export .xlsx in the side panel
+uv run plottool render --file path\to\export.xlsx    # figures + tables.xlsx -> out/<project>/
+```
+
+Without `--db`, the web app works on uploaded files only; with `--db` it offers both. Each upload is
+checked (missing sheets/columns, cells that aren't numbers, rows without LOCA_ID) and the result is
+shown before you make figures. Uploads are kept in a temp folder only, deleted when they expire
+(10 newest kept) or the app stops. The web app remembers the ticked figures, tables and filters per
+project in the browser.
+
 Benchmark (times each stage and logs memory):
 
 ```
@@ -45,6 +61,25 @@ uv run --with pywin32 python tools/legacy_batch.py path\to\gINT_Plotting_Tool_v3
 ```
 
 Each export gets `out/legacy-<name>/comparison.txt`; the summary is in `out/legacy-batch-summary.txt`.
+The batch can be stopped (or the computer shut down) at any time: run the same command again and it
+goes on with the exports Excel hasn't finished. Every comparison is done again with the current code
+(`--compare-only` does just that, without Excel). The comparison checks the legacy tool's imported
+tables (its derived columns), every chart (incl. the induration bar charts) and every pivot, and
+reports each documented legacy bug as `KNOWN`; the last line counts the unexplained differences.
+
+## Mutation testing
+
+The calculations and tables (`calc/datasets.py`, `tables/stats.py`) are mutation tested with
+[cosmic-ray](https://cosmic-ray.readthedocs.io), against the unit tests and the legacy-rule property tests:
+
+```
+uv run python tools/mutation.py init --workers 4   # once (again with --fresh after code changes)
+uv run python tools/mutation.py run                # run / resume; Ctrl+C or shut down any time
+uv run python tools/mutation.py report             # summary; surviving mutants in out/mutation/report.html
+```
+
+It works in copies of the code under `out/mutation/`, so this repo is never mutated, and `run` resumes
+where it stopped.
 
 The figures show the legacy charts' axes, titles and decorations from `config/chart_formats.json`
 (read from the workbook with `tools/legacy_chart_format.py` + `tools/build_chart_formats.py`),

@@ -13,22 +13,33 @@
     <div class="brand">
       <img class="logo" src="/static/niras.png" alt="NIRAS" width="207" height="67">
       <h1>Plot tool</h1>
-      <span class="version" title="Database: {{ db_url }}">v{{ version }}</span>
+      <span class="version" title="Database: {{ db_url or 'none (uploaded files)' }}">v{{ version }}</span>
     </div>
   </header>
+  <div id="connection" class="connection" role="alert" hidden></div>
 
   <main class="layout">
-    <form class="panel" hx-post="/run" hx-target="#results" hx-indicator="#busy" hx-disabled-elt="find button[type=submit]">
-      <section class="project">
-        <label class="field-label" for="project">Project</label>
-        <select id="project" name="project" hx-get="/filters" hx-target="#filters" hx-trigger="load, change">
-          {% for p in projects %}
-          <option value="{{ p.PROJ_ID }}">{{ p.PROJ_ID }} · {{ p.PROJ_NAME }}</option>
-          {% endfor %}
-        </select>
+    <form class="panel" hx-post="/run" hx-target="#results" hx-indicator="#busy" hx-disabled-elt="find button[type=submit]"
+          hx-params="not file">
+      <section class="upload">
+        <label class="field-label" for="file">Data</label>
+        {# Only the file is sent to /upload; the rest of the form stays out of it #}
+        <input type="file" id="file" name="file" accept=".xlsx"
+               hx-post="/upload" hx-encoding="multipart/form-data" hx-params="file" hx-trigger="change"
+               hx-target="#source" hx-indicator="#uploading" hx-disabled-elt="this">
+        <p class="muted small hint">
+          The export .xlsx from the conversion tool (the file the legacy tool imports), max. {{ max_upload_mb }} MB.
+          <span id="uploading" class="spinner htmx-indicator" aria-label="Reading the file"></span>
+        </p>
       </section>
 
-      <div id="filters"><p class="muted small">Loading…</p></div>
+      <div id="source">
+        {% if source is not none %}{% include "_source.html" %}{% endif %}
+      </div>
+
+      <div id="filters">
+        <p class="muted small">{% if source is none %}Upload an export file to choose project, points and filters.{% else %}Loading…{% endif %}</p>
+      </div>
 
       <details class="group" open>
         <summary class="field-label">Figures</summary>
@@ -80,12 +91,14 @@
           Make figures and tables
           <span id="busy" class="spinner htmx-indicator" aria-label="Working"></span>
         </button>
+        <p class="small muted reset">Your choices are remembered per project in this browser ·
+          <button type="button" class="link" data-reset title="Tick every figure, table and filter again">Reset</button></p>
       </div>
     </form>
 
     <section id="results" class="results">
       <div class="empty">
-        <p><strong>Choose a project and press "Make figures and tables".</strong></p>
+        <p><strong>{% if source is none %}Upload an export file, then press{% else %}Choose a project and press{% endif %} "Make figures and tables".</strong></p>
         <p class="muted">Figures appear as they finish. Click a figure to see it large.</p>
       </div>
     </section>

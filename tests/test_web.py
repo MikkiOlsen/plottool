@@ -62,3 +62,100 @@ def test_unknown_run_is_404(client):
 def test_nothing_selected_gives_message(client):
     result = client.post("/run", data={"project": "DEMO-001", "figures": ["psd"]})
     assert "Select at least one location" in result.text
+
+
+@pytest.fixture(scope="module")
+def export_bytes(tmp_path_factory):
+    from plottool.demo_data import make_demo_export
+
+    return make_demo_export(tmp_path_factory.mktemp("export") / "export.xlsx", boreholes=2).read_bytes()
+
+
+@pytest.fixture
+def file_client(monkeypatch):
+    """The app as it runs until the server: no database, uploaded export files only."""
+    monkeypatch.setattr(web, "DB_URL", None)
+    with TestClient(web.app) as c:
+        yield c
+
+
+def _upload(client, content, name="export.xlsx"):
+    page = client.post("/upload", files={"file": (name, content)})
+    match = re.search(r'name="source" value="([0-9a-f]+)"', page.text)
+    return page, match and match.group(1)
+
+
+def test_upload_flow(file_client, export_bytes):
+    page = file_client.get("/")
+    assert page.status_code == 200 and "Upload an export file" in page.text and 'name="project"' not in page.text
+
+    upload, source = _upload(file_client, export_bytes, "My export.xlsx")
+    assert source and "DEMO-CMP" in upload.text and "My export.xlsx" in upload.text
+    assert "Data check" in upload.text and "all read" in upload.text
+
+    filters = file_client.get("/filters", params={"project": "DEMO-CMP", "source": source})
+    assert "B001" in filters.text and "E001" in filters.text
+
+    result = file_client.post("/run", data={
+        "project": "DEMO-CMP", "source": source, "locations": ["B001", "B002", "E001"],
+        "figures": ["soil_mc_level", "ucs_level"], "tables": ["t_lnmc"]})
+    figures = re.findall(r'<img src="(/fig/[^"]+\.svg)"', result.text)
+    assert len(figures) == 2 and "My export.xlsx" in result.text
+    assert file_client.get(figures[0]).headers["content-type"].startswith("image/svg+xml")
+
+
+def test_figures_without_data_are_listed(file_client, export_bytes):
+    _, source = _upload(file_client, export_bytes)
+    result = file_client.post("/run", data={
+        "project": "DEMO-CMP", "source": source, "locations": ["no-such-point"], "figures": ["ucs_level"]})
+    assert "No data for these figures" in result.text
+
+
+def test_upload_rejects_wrong_files(file_client, monkeypatch, export_bytes):
+    page, source = _upload(file_client, b"LOCA_ID;LOCA_FDEP", "export.csv")
+    assert source is None and "Choose an .xlsx file" in page.text
+    page, source = _upload(file_client, b"not a workbook")
+    assert source is None and "AGS export workbook" in page.text
+
+    import xlsxwriter
+    buf = io.BytesIO()
+    with xlsxwriter.Workbook(buf) as wb:
+        wb.add_worksheet("GEOL").write_row(0, 0, ["LOCA_ID", "GEOL_TOP"])
+    page, source = _upload(file_client, buf.getvalue())
+    assert source is None and "AGS export workbook" in page.text
+
+    monkeypatch.setattr(web, "MAX_UPLOAD_MB", 0)
+    page, source = _upload(file_client, export_bytes)
+    assert source is None and "larger than 0 MB" in page.text
+    assert not web.sources
+
+
+def test_expired_and_evicted_sources(file_client, monkeypatch, export_bytes):
+    assert "Upload an export file first" in file_client.post("/run", data={"figures": ["psd"]}).text
+    assert "has expired" in file_client.post("/run", data={
+        "project": "DEMO-CMP", "source": "gone", "locations": ["B001"], "figures": ["psd"]}).text
+    assert file_client.get("/filters", params={"project": "DEMO-CMP", "source": "gone"}).status_code == 404
+
+    monkeypatch.setattr(web, "MAX_SOURCES", 1)
+    _, first = _upload(file_client, export_bytes)
+    folder = web.Path(web.sources[first]["path"]).parent
+    _, second = _upload(file_client, export_bytes)
+    assert first not in web.sources and second in web.sources and not folder.exists()
+
+
+def test_uploads_are_deleted_when_the_app_stops(monkeypatch, export_bytes):
+    monkeypatch.setattr(web, "DB_URL", None)
+    with TestClient(web.app) as c:
+        _, source = _upload(c, export_bytes)
+        folder = web.Path(web.sources[source]["path"]).parent
+        assert folder.exists()
+    assert not folder.exists() and not web.sources
+
+
+def test_database_and_upload_side_by_side(client, export_bytes):
+    _, source = _upload(client, export_bytes)
+    page = client.get("/")
+    assert "DEMO-001" in page.text  # the database is still the default
+    upload, _ = _upload(client, export_bytes)
+    assert "Use the database" in upload.text
+    assert "DEMO-001" in client.get("/source").text

@@ -42,6 +42,9 @@ class FigureJob:
     spec_id: str = ""  # the catalog entry (one entry can give several figures, e.g. one per geology unit)
 
 
+# legacy charts drawn from the data sheets (the others are pivot charts on the Data Model)
+SHEET_CHARTS = ("scatter", "plasticity", "grain_size")
+
 MAKERS = {
     "scatter": scatter.category_scatter,
     "plasticity": scatter.category_scatter,
@@ -62,16 +65,22 @@ def _columns(spec: catalog.FigureSpec) -> list[str] | None:
 
 
 def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
-                background: dict[str, pl.DataFrame] | None = None) -> list[FigureJob]:
+                background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True) -> list[FigureJob]:
     """figure_ids: ids from figures.catalog (None = all). background: unfiltered datasets
-    to show as a grey point cloud behind scatter plots (the legacy 'Show background data')."""
+    to show as a grey point cloud behind scatter plots (the legacy 'Show background data').
+    legacy_filter: the charts drawn from data sheets leave out geology / weathering NA, as the
+    legacy charts do after "Apply filter" (datasets.legacy_chart_rows); False only to compare with
+    legacy runs made without it (tools/legacy_compare.py)."""
     wanted = set(figure_ids) if figure_ids is not None else None
     jobs = []
     for spec in catalog.FIGURES:
         if wanted is not None and spec.id not in wanted:
             continue
         cols = _columns(spec)
-        df = filtered[spec.dataset].select(cols)
+        df = filtered[spec.dataset]
+        if legacy_filter and spec.kind in SHEET_CHARTS:
+            df = ds.legacy_chart_rows(spec.dataset, df)
+        df = df.select(cols)
         kwargs = dict(spec.params, title=spec.title, legacy=spec.legacy)
         if background is not None and spec.kind == "scatter":
             kwargs["background"] = background[spec.dataset].select(spec.params["x"], spec.params["y"])

@@ -19,7 +19,9 @@ def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", 
     the fraction table under the curves (decorations of the legacy chart), one legend entry per code."""
     chart = ExcelChart(legacy, width_cm=24.0, height_cm=12.0)  # 2:1, as the legacy chart
     data = df.drop_nulls(["GRAT_SIZE", "GRAT_PERP"]).filter(pl.col("GRAT_SIZE") > 0).sort("LEGEND", "GRAT_SIZE")
-    codes = styles.order_categories("GEOL_LEG_C", data["GEOL_LEG_C"].unique().to_list())
+    # the legend has every code in the rows, also one whose samples have no curve to draw: the legacy
+    # chart has a series per sample, renamed to its code, whatever it holds
+    codes = styles.order_categories("GEOL_LEG_C", df["GEOL_LEG_C"].unique().to_list())
     looks = styles.psd_styles(codes)
     chart.setup_axes(data["GRAT_SIZE"].to_list(), data["GRAT_PERP"].to_list())
     chart.decorations()
@@ -83,9 +85,10 @@ def class_vs_level(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: st
     handles = []
     width = 1 / (1 + (chart.fmt.get("gap_width") or 0) / 100)
     lookup = {(b, c): p for b, c, p in zip(share["band"].to_list(), share[cls].to_list(), share["percent"].to_list())}
-    for c in present:
+    for c, label in zip(present, labels):
         vals = np.array([lookup.get((b, c), 0.0) / 100 for b in bands])
-        bar = chart.ax.barh(np.arange(len(bands)), vals, height=width, left=left, color=colours.get(c), zorder=3)
+        bar = chart.ax.barh(np.arange(len(bands)), vals, height=width, left=left, color=colours.get(c), zorder=3,
+                            label=label)
         left += vals
         handles.append(bar.patches[0] if bar.patches else bar)
     chart.legend(handles, labels, title="Class")
