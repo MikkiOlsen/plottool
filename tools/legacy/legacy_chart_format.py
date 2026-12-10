@@ -1,9 +1,9 @@
 """Export every legacy chart as a PNG and dump its formatting (fonts, axes, gridlines, legend,
 plot area, number formats) to JSON, so the new figures can be made to look the same.
 
-    uv run --with pywin32 python tools/legacy_chart_format.py out/legacy-single/legacy_run.xlsm out/legacy-format
+    uv run --with pywin32 python tools/legacy/legacy_chart_format.py out/legacy-single/legacy_run.xlsm out/legacy-format
 
-Opens the workbook read-only in its own Excel instance (use a workbook from tools/legacy_run.py,
+Opens the workbook read-only in its own Excel instance (use a workbook from tools/legacy/legacy_run.py,
 which has the charts filled in). Writes <chart name>.png and format.json to the output folder.
 """
 
@@ -24,7 +24,7 @@ def get(obj, *path):
         if isinstance(obj, (str, int, float, bool)) or obj is None:
             return obj
         return str(obj)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -53,7 +53,7 @@ def fill(fmt) -> dict:
 def axis(ch, kind) -> dict:
     try:
         ax = ch.Axes(kind)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {}
     out = {k: get(ax, p) for k, p in [
         ("min", "MinimumScale"), ("max", "MaximumScale"), ("min_auto", "MinimumScaleIsAuto"),
@@ -107,7 +107,8 @@ def chart_format(co) -> dict:
                       "font": {"name": get(sh, "TextFrame2", "TextRange", "Font", "Name"),
                                "size": get(sh, "TextFrame2", "TextRange", "Font", "Size"),
                                "bold": get(sh, "TextFrame2", "TextRange", "Font", "Bold"),
-                               "colour": colour(get(sh, "TextFrame2", "TextRange", "Font", "Fill", "ForeColor", "RGB"))},
+                               "colour": colour(get(sh, "TextFrame2", "TextRange", "Font", "Fill", "ForeColor",
+                                                    "RGB"))},
                       "line": line(sh), "fill": fill(sh)} for sh in ch.Shapes]
     return out
 
@@ -115,7 +116,7 @@ def chart_format(co) -> dict:
 def get_gap(ch):
     try:
         return [get(g, "GapWidth") for g in ch.ChartGroups()]
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -130,18 +131,19 @@ def series(s) -> dict:
         try:
             out["x"] = list(s.XValues)
             out["y"] = list(s.Values)
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         try:
             out["points"] = [{"fill": colour(get(p, "Format", "Fill", "ForeColor", "RGB"))} for p in s.Points()]
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     if out["has_labels"]:
         labels = []
         for i in range(1, s.Points().Count + 1):
             p = s.Points(i)
             if get(p, "HasDataLabel"):
-                labels.append({"point": i, "text": get(p, "DataLabel", "Text"), "position": get(p, "DataLabel", "Position"),
+                labels.append({"point": i, "text": get(p, "DataLabel", "Text"),
+                               "position": get(p, "DataLabel", "Position"),
                                "font": font(p.DataLabel.Font), "left": get(p, "DataLabel", "Left"),
                                "top": get(p, "DataLabel", "Top")})
         out["labels"] = labels

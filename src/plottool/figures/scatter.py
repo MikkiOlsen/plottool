@@ -10,8 +10,6 @@ from matplotlib.lines import Line2D
 from . import styles
 from .excel import ExcelChart
 
-LEVEL_LABEL = "Level (m DVR90)"
-DEPTH_LABEL = "Depth (m b.g.)"
 MARKER_EDGE_WIDTH = 0.75  # Excel's default marker border, in points
 # Measured: Excel draws a size-N marker N + 0.17 pt across (line markers N + 0.97 pt);
 # matplotlib draws markersize m as SHAPE[m] * m plus the edge width.
@@ -45,12 +43,12 @@ def category_scatter(
     y: str,
     category: str,
     legacy: str,
-    xlog: bool = False,
-    ylog: bool = False,
     background: pl.DataFrame | None = None,
     **_unused,
 ) -> Figure:
     chart = ExcelChart(legacy)
+    # log axes as in the legacy chart; their values <= 0 can't be drawn
+    xlog, ylog = chart.fmt["x_axis"].get("log", False), chart.fmt["y_axis"].get("log", False)
     ax = chart.ax
     cats = styles.order_categories(category, df[category].unique().to_list())
     looks = styles.marker_styles(category, cats)

@@ -1,8 +1,8 @@
 """Run the legacy Excel tool on many AGS exports at the same time, and compare each with this tool.
 
-    uv run --with pywin32 python tools/legacy_batch.py LEGACY.xlsm data/hypothesis/*.xlsx --workers 6
+    uv run --with pywin32 python tools/legacy/legacy_batch.py LEGACY.xlsm data/hypothesis/*.xlsx --workers 6
 
-Each export gets its own Excel process and workbook copy (tools/legacy_run.py, which also answers
+Each export gets its own Excel process and workbook copy (tools/legacy/legacy_run.py, which also answers
 the macros' error dialogs) and its own folder out/legacy-<name>/ with run.log, dialogs.json and
 comparison.txt. A summary is printed and written to out/legacy-batch-summary.txt.
 Each Excel instance needs about 1-1.5 GB of memory.
@@ -57,7 +57,8 @@ def compare(export: Path) -> str:
     text = result.stdout + result.stderr
     (out / "comparison.txt").write_text(text, encoding="utf-8")
     lines = text.splitlines()
-    n_dialogs = (out / "dialogs.json").read_text(encoding="utf-8").count('"title"') if (out / "dialogs.json").exists() else 0
+    dialogs = out / "dialogs.json"
+    n_dialogs = dialogs.read_text(encoding="utf-8").count('"title"') if dialogs.exists() else 0
     return f"{export.stem}: {lines[-1] if lines else 'no comparison output'}; {n_dialogs} dialog(s) answered"
 
 

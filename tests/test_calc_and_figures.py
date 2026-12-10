@@ -1,4 +1,4 @@
-"""Tests for the legacy calculation rules (see docs/legacy-inventory.md) and the figures."""
+"""Tests for the legacy calculation rules (see docs/legacy/rules.md) and the figures."""
 
 import polars as pl
 import pytest

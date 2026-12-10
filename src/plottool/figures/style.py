@@ -46,10 +46,8 @@ mpl.rcParams.update(RC)
 
 def dk_number(x: float, decimals: int | None = None) -> str:
     """Format a number the Danish way: 1.234,5 with decimals given, otherwise 0,25 / 12,5."""
-    if decimals is None:
-        text = f"{x:.6g}"  # no float noise such as 0.30000000000000004
-    else:
-        text = f"{x:,.{decimals}f}"
+    # without decimals: 6 significant digits, so no float noise such as 0.30000000000000004
+    text = f"{x:.6g}" if decimals is None else f"{x:,.{decimals}f}"
     text = text.translate(str.maketrans(",.", ".,"))
     return text.replace("-", "−")  # proper minus sign, as in printed reports
 

@@ -1,0 +1,3 @@
+# LF everywhere, also in the Windows working copy (the repository already stores LF)
+* text=auto eol=lf
+*.png binary

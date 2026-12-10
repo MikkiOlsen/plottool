@@ -8,7 +8,6 @@ Peak memory is the main process only; worker processes are reported separately.
 
 import argparse
 import time
-from concurrent.futures import ProcessPoolExecutor
 
 import psutil
 
@@ -68,7 +67,7 @@ def main() -> None:
         else:
             # Start the pool first so process start-up is timed separately from rendering.
             t = time.perf_counter()
-            with ProcessPoolExecutor(max_workers=workers) as pool:
+            with report.process_pool(workers) as pool:
                 list(pool.map(abs, range(workers)))
                 startup = time.perf_counter() - t
                 figures, s = timed(lambda: dict(pool.map(report.render, jobs, [formats] * len(jobs))))

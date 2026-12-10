@@ -32,7 +32,36 @@ dev = [
     "hypothesis>=6.170.32",
     "psutil>=7.2.2",
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # import order
+    "UP",           # modern Python syntax
+    "B",            # likely bugs
+    "SIM", "C4",    # simpler code, comprehensions
+    "PERF",         # slow patterns
+    "RUF",          # ruff's own checks
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # the Danish and typographic characters (−, –, ø, ×) are deliberate
+    "C408",    # dict(x=...) reads better for parameter sets (figures/catalog.py)
+    "B905",    # zip() without strict=: the lengths are equal by construction
+    "RUF005",  # SAMPLE + [...] reads fine
+    "SIM105",  # try / except: pass, with a comment saying why, over contextlib.suppress
+]
+
+[tool.ruff.lint.per-file-ignores]
+# a deliberately literal transcription of the legacy VBA loops
+"tests/legacy_reference.py" = ["PERF401", "RUF007"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

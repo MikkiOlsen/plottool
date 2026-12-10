@@ -20,8 +20,9 @@ def main(argv=None) -> None:
     demo.add_argument("path", type=Path, nargs="?", default=Path("data/demo.sqlite"))
     demo.add_argument("--size", choices=SIZES, default="small")
 
-    export = sub.add_parser("demo-export", help="create a synthetic AGS export (.xlsx) that both the "
-                                                "legacy Excel tool and this tool can read")
+    export = sub.add_parser("demo-export", help="create a synthetic AGS export (.xlsx), e.g. to try the "
+                                                "upload in the web app (for the legacy Excel tool: "
+                                                "tools/legacy/legacy_export.py)")
     export.add_argument("path", type=Path, nargs="?", default=Path("data/demo-export.xlsx"))
     export.add_argument("--boreholes", type=int, default=4)
     export.add_argument("--seed", type=int, default=7)

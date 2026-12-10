@@ -1,6 +1,6 @@
 """Why do rows get geology "NA" in the new tool, and would the legacy tool give them one?
 
-    uv run python tools/na_diagnose.py path\\to\\export.xlsx
+    uv run python tools/legacy/na_diagnose.py path\\to\\export.xlsx
 
 Prints counts and column headers only, never values from the file, so the output can be shared.
 Per test group: rows, NA in the new tool, NA in the legacy import (modImportData.fncGetData, copied
@@ -14,9 +14,8 @@ from pathlib import Path
 
 import polars as pl
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from plottool.calc.datasets import DATASETS  # noqa: E402
-from plottool.data.xlsx import AgsWorkbook, _number  # noqa: E402
+from plottool.calc.datasets import DATASETS
+from plottool.data.xlsx import AgsWorkbook, parse_numbers
 
 
 def blank(v) -> bool:
@@ -24,7 +23,7 @@ def blank(v) -> bool:
 
 
 def layers_by_point(geol: pl.DataFrame, point: str, top: str, base: str, code: str) -> dict:
-    tops, bases = _number(geol[top]).to_list(), _number(geol[base]).to_list()
+    tops, bases = parse_numbers(geol[top]).to_list(), parse_numbers(geol[base]).to_list()
     out: dict[str, list] = {}
     for p, t, b, c in zip(geol[point].to_list(), tops, bases, geol[code].to_list()):
         out.setdefault(p, []).append((t, b, c))
@@ -46,10 +45,10 @@ def lookup(layers: list, d: float):
 
 def main(path: Path) -> None:
     wb = AgsWorkbook(path)
-    geol = wb._sheet("GEOL")
+    geol = wb.sheet("GEOL")
     cols = geol.columns
     print("GEOL columns:", ", ".join(cols[:8]), "..." if len(cols) > 8 else "")
-    print("LOCA columns:", ", ".join(wb._sheet("LOCA").columns[:8]))
+    print("LOCA columns:", ", ".join(wb.sheet("LOCA").columns[:8]))
     if len(cols) < 5:
         print("GEOL has fewer than 5 columns: the legacy tool can't read it")
         return
@@ -70,10 +69,10 @@ def main(path: Path) -> None:
     for group, depth_col in groups.items():
         if group in ("GEOL",) or group not in wb.sheets:
             continue
-        df = wb._sheet(group)
+        df = wb.sheet(group)
         if "LOCA_ID" not in df.columns or not df.height:
             continue
-        depths = _number(df[depth_col]).to_list() if depth_col in df.columns else [None] * df.height
+        depths = parse_numbers(df[depth_col]).to_list() if depth_col in df.columns else [None] * df.height
         rows = na_new = na_legacy = 0
         why = Counter()
         for p, d in zip(df["LOCA_ID"].to_list(), depths):
@@ -90,7 +89,8 @@ def main(path: Path) -> None:
             if d is None:
                 why["depth empty (legacy: depth 0, top layer)"] += 1
             elif p not in new:
-                why["borehole not in GEOL" + (" (differs in spaces/case)" if str(p).strip().upper() in norm else "")] += 1
+                same_after_trim = str(p).strip().upper() in norm
+                why["borehole not in GEOL" + (" (differs in spaces/case)" if same_after_trim else "")] += 1
             elif lookup(new[p], d) is not None or any(t is not None and b is not None and t <= d <= b
                                                       for t, b, _ in new[p]):
                 why["layer found, GEOL_LEG empty (legacy column 5 has a value)"] += 1

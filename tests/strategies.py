@@ -41,7 +41,8 @@ def borehole(draw, loca: str) -> dict[str, list[dict]]:
     hole_k = tops[-1] + draw(st.integers(0, 20))  # below the logged geology: NA
     elevation = grid(draw(st.integers(-200, 600)))
     out["LOCA"] = [{"LOCA_ID": loca, "LOCA_FDEP": grid(hole_k), "LOCA_STAR": "2026-01-01",
-                    "LOCA_LOCX": 700000.0 + draw(st.integers(0, 2000)), "LOCA_LOCY": 6170000.0 + draw(st.integers(0, 2000)),
+                    "LOCA_LOCX": 700000.0 + draw(st.integers(0, 2000)),
+                    "LOCA_LOCY": 6170000.0 + draw(st.integers(0, 2000)),
                     "LOCA_LOCZ": elevation}]
 
     # weathering: consecutive intervals, some left out (core loss)

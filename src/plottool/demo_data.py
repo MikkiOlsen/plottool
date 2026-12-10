@@ -9,7 +9,8 @@ import random
 import sqlite3
 from pathlib import Path
 
-SAMPLE_COLS = "PROJ_ID TEXT, LOCA_ID TEXT, SAMP_TOP REAL, SAMP_REF TEXT, SAMP_TYPE TEXT, SAMP_ID TEXT, SPEC_REF TEXT, SPEC_DPTH REAL"
+SAMPLE_COLS = ("PROJ_ID TEXT, LOCA_ID TEXT, SAMP_TOP REAL, SAMP_REF TEXT, SAMP_TYPE TEXT, SAMP_ID TEXT, "
+               "SPEC_REF TEXT, SPEC_DPTH REAL")
 
 SCHEMA = f"""
 CREATE TABLE PROJ (PROJ_ID TEXT PRIMARY KEY, PROJ_NAME TEXT);
@@ -73,28 +74,8 @@ def make_demo_db(path: Path, size: str = "small", seed: int = 1) -> Path:
     return path
 
 
-# The legacy import reads a sheet named after each of its datasets, not after the AGS group
-# (modImportData.fncGetgINTData), so these copies must be in the export for those charts to work.
-LEGACY_SHEET_COPIES = {"RUCS_WETH": "RUCS", "RUCS_GEO": "RUCS", "RUCS_YNG": "RUCS", "RUCS_DEN": "RUCS",
-                       "RDEN_DEN": "RDEN", "WETH_CL": "WETH"}
-
-# Columns the export has besides those this tool reads (sheet -> column -> value(row, row number)).
-# The legacy Power Queries fail, leaving their pivot tables empty, if a column they type is
-# missing: the standard AGS ones below, and on the RUCS copies two columns from the old gINT
-# database (a real AGS export never has those, so the legacy RUCS tables are always empty).
-_OLD_GINT = {"GintRecID": lambda row, n: n, "SAMP_Depth": lambda row, n: row.get("SAMP_TOP")}
-EXPORT_EXTRA_COLUMNS = {
-    "GRAG": {"GRAG_VCRE": lambda row, n: None},
-    "FRAC": {"FRAC_REM": lambda row, n: None},
-    "IDEN": {"IDEN_IDEN": lambda row, n: None if row.get("IDEN_BUW") is None else round(row["IDEN_BUW"] / 9.81, 2)},
-    "RTEN": {"Bulk Density": lambda row, n: row.get("RTEN_BDEN")},  # the legacy sheet's name for it
-    **{sheet: _OLD_GINT for sheet in ("RUCS_WETH", "RUCS_GEO", "RUCS_YNG", "RUCS_DEN")},
-}
-
-
-def make_demo_export(path: Path, boreholes: int = 4, seed: int = 7) -> Path:
-    """Synthetic AGS 4.1 export workbook (one sheet per group, like the gINT/GeoGIS export), to
-    run the legacy Excel tool and the new tool on exactly the same input.
+def demo_tables(boreholes: int = 4, seed: int = 7) -> dict[str, list[dict]]:
+    """Synthetic AGS groups (group -> rows as dicts) for an export workbook.
 
     Random boreholes plus one hand-made borehole (E001) with the edge cases: values exactly on
     layer boundaries, a gap in the weathering log (core loss), depths without geology or
@@ -111,7 +92,14 @@ def make_demo_export(path: Path, boreholes: int = 4, seed: int = 7) -> Path:
     tables = {t: [dict(r) for r in con.execute(f"SELECT * FROM {t} ORDER BY rowid")]
               for t in ("PROJ", *_groups())}
     con.close()
-    return write_export(path, tables)
+    return tables
+
+
+def make_demo_export(path: Path, boreholes: int = 4, seed: int = 7) -> Path:
+    """Synthetic AGS 4.1 export workbook (one sheet per group, like the gINT/GeoGIS export), e.g.
+    to try the upload in the web app without real data. For the legacy Excel tool, which needs
+    more sheets and columns, use tools/legacy/legacy_export.py."""
+    return write_export(path, demo_tables(boreholes, seed))
 
 
 def _groups() -> dict[str, list[str]]:
@@ -120,18 +108,23 @@ def _groups() -> dict[str, list[str]]:
     return GROUPS
 
 
-def write_export(path: Path, tables: dict[str, list[dict]]) -> Path:
+def write_export(path: Path, tables: dict[str, list[dict]], copies: dict[str, str] | None = None,
+                 extra_columns: dict[str, dict] | None = None) -> Path:
     """Write AGS groups (group -> rows as dicts) as an export workbook in the gINT/GeoGIS layout:
-    one sheet per group, AGS column order, plus the sheets and columns the legacy tool needs."""
+    one sheet per group, in AGS column order.
+
+    copies: more sheets, each a copy of a group (sheet -> group); extra_columns: more columns
+    (sheet -> column -> value(row, row number)). Only tools/legacy/legacy_export.py needs them."""
     import xlsxwriter
 
+    copies, extra_columns = copies or {}, extra_columns or {}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     sheets = {"PROJ": ["PROJ_ID", "PROJ_NAME"], **_groups()}
     with xlsxwriter.Workbook(path) as wb:
         bold = wb.add_format({"bold": True})
-        for sheet, source in [*((g, g) for g in sheets), *LEGACY_SHEET_COPIES.items()]:
-            extra = EXPORT_EXTRA_COLUMNS.get(sheet, {})
+        for sheet, source in [*((g, g) for g in sheets), *copies.items()]:
+            extra = extra_columns.get(sheet, {})
             cols = [*sheets[source], *extra]
             ws = wb.add_worksheet(sheet)
             ws.write_row(0, 0, cols, bold)

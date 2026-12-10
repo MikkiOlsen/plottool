@@ -1,5 +1,5 @@
 {
- "_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by tools/legacy_chart_format.py and converted by tools/build_chart_formats.py.",
+ "_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by tools/legacy/legacy_chart_format.py and converted by tools/legacy/build_chart_formats.py.",
  "charts": {
   "Chart_StdPenLevel": {
    "size_pt": [

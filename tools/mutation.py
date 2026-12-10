@@ -205,7 +205,8 @@ def run(_args) -> None:
             restore(work_dir(i))
         if n > 1:
             for i in range(n):
-                log = open(OUT / f"worker-{i + 1}.log", "a", encoding="utf-8")
+                # stays open while the worker runs in the background (closed when the process ends)
+                log = open(OUT / f"worker-{i + 1}.log", "a", encoding="utf-8")  # noqa: SIM115
                 servers.append(subprocess.Popen(
                     ["uv", "run", "--project", str(work_dir(i + 1)), "cosmic-ray", "http-worker",
                      "--port", str(FIRST_PORT + i)], cwd=work_dir(i + 1), env=ENV, stdout=log,

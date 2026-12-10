@@ -3,8 +3,10 @@
 This reproduces what the legacy tool's import macro did (modImportData.bas):
 every row gets Depth, Elevation, Level, the geology code and weathering class at its depth,
 WETH_GEOL, a level band (LVL_CAT) and a LEGEND, plus a few group-specific adjustments.
-See docs/legacy-inventory.md.
+See docs/legacy/rules.md.
 """
+
+from itertools import pairwise
 
 import polars as pl
 
@@ -79,7 +81,7 @@ def level_category(level: pl.Expr, bands: list[float]) -> pl.Expr:
         return pl.lit(None, dtype=pl.String)
     fmt = lambda v: f"{v:g}".replace("-", "−")  # noqa: E731
     expr = pl.when(level > bands[0]).then(pl.lit(f"> {fmt(bands[0])}"))
-    for hi, lo in zip(bands, bands[1:]):
+    for hi, lo in pairwise(bands):
         expr = expr.when((level <= hi) & (level > lo)).then(pl.lit(f"{fmt(hi)} to {fmt(lo)}"))
     return expr.otherwise(pl.lit(f"< {fmt(bands[-1])}"))
 

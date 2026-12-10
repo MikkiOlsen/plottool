@@ -1,7 +1,7 @@
 """The content of the legacy Excel charts, in this tool's own look (figures/style.py).
 
 From config/chart_formats.json, which was read from the legacy workbook itself
-(tools/legacy_chart_format.py, tools/build_chart_formats.py), each figure takes what its legacy
+(tools/legacy/legacy_chart_format.py, tools/legacy/build_chart_formats.py), each figure takes what its legacy
 chart shows: the axes (limits, major unit, log, reversed, which side they sit on, number
 format), the chart and axis titles, and the fixed decorations (plasticity chart zones and lines,
 the fraction table under the grain size curves). Markers and colours come from styles.json.
@@ -207,7 +207,7 @@ class ExcelChart:
         (self.ax.set_ylim if bars_horizontal else self.ax.set_xlim)(-0.5, n - 0.5)
         cat_axis.set_major_locator(FixedLocator(range(len(categories))))
         cat_axis.set_major_formatter(FuncFormatter(
-            lambda v, _p: categories[int(round(v))] if 0 <= round(v) < len(categories) else ""))
+            lambda v, _p: categories[round(v)] if 0 <= round(v) < len(categories) else ""))
         cat_axis.grid(False)
         if self.title:
             self.ax.set_title(self.title)

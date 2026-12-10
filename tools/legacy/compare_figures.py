@@ -1,10 +1,10 @@
 """Side-by-side images of every legacy chart (left) and the same figure from this tool (right),
 both drawn from the same AGS export, at the same scale.
 
-    uv run python tools/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare
+    uv run python tools/legacy/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare
 
-out/legacy-format holds the legacy charts as PNG (tools/legacy_chart_format.py on a workbook
-that tools/legacy_run.py filled from the same export).
+out/legacy-format holds the legacy charts as PNG (tools/legacy/legacy_chart_format.py on a workbook
+that tools/legacy/legacy_run.py filled from the same export).
 """
 
 import sys
@@ -16,9 +16,9 @@ from matplotlib.figure import Figure
 
 matplotlib.use("Agg")
 
-from plottool import report  # noqa: E402
-from plottool.data.db import connection  # noqa: E402
-from plottool.figures import catalog  # noqa: E402
+from plottool import report
+from plottool.data.db import connection
+from plottool.figures import catalog
 
 
 def main(export: Path, legacy_dir: Path, out: Path, ids=None) -> None:

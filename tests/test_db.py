@@ -54,15 +54,12 @@ def test_empty_result_keeps_columns(conn):
     assert df.columns == ["LOCA_ID"] and df.height == 0
 
 
-def test_demo_export_reads_like_the_legacy_input(tmp_path):
-    import fastexcel
-
+def test_demo_export_reads(tmp_path):
     from plottool import report
     from plottool.data.db import connection
-    from plottool.demo_data import LEGACY_SHEET_COPIES, make_demo_export
+    from plottool.demo_data import make_demo_export
 
     path = make_demo_export(tmp_path / "export.xlsx", boreholes=2)
-    assert set(LEGACY_SHEET_COPIES) <= set(fastexcel.read_excel(path).sheet_names)
     with connection(f"xlsx:///{path}") as conn:
         raw = report.load(conn, "")
     assert all(df.height for df in raw.values())
@@ -80,11 +77,13 @@ def test_export_check_reports_what_did_not_read(tmp_path):
     path = tmp_path / "export.xlsx"
     with xlsxwriter.Workbook(path) as wb:
         loca = wb.add_worksheet("LOCA")
-        for r, row in enumerate([["LOCA_ID", "LOCA_FDEP", "LOCA_LOCZ"], ["B1", 10, 5.5], ["", 12, 4], ["B2", "deep", 3]]):
+        rows = [["LOCA_ID", "LOCA_FDEP", "LOCA_LOCZ"], ["B1", 10, 5.5], ["", 12, 4], ["B2", "deep", 3]]
+        for r, row in enumerate(rows):
             loca.write_row(r, 0, row)
         geol = wb.add_worksheet("GEOL")  # no GEOL_DESC column
-        for r, row in enumerate([["LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "LOCA_STAR"],
-                                 ["B1", 0, "1,5", "ML", "", "", ""]]):
+        rows = [["LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "LOCA_STAR"],
+                ["B1", 0, "1,5", "ML", "", "", ""]]
+        for r, row in enumerate(rows):
             geol.write_row(r, 0, row)
         wb.add_worksheet("LNMC").write_row(0, 0, queries.GROUPS["LNMC"])  # header only
     check = AgsWorkbook(path).check(queries.GROUPS)

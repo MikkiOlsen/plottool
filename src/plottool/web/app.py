@@ -85,7 +85,7 @@ pool: ProcessPoolExecutor | None = None
 async def lifespan(_app: FastAPI):
     global pool
     # max_tasks_per_child restarts a worker now and then, so memory can't creep up over time.
-    pool = ProcessPoolExecutor(max_workers=WORKERS, max_tasks_per_child=50)
+    pool = report.process_pool(WORKERS, max_tasks_per_child=50)
     yield
     pool.shutdown(cancel_futures=True)
     while sources:

@@ -8,17 +8,18 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+import legacy_reference as ref
 import matplotlib
 import pytest
 from hypothesis import HealthCheck, given, settings
+from strategies import ags_export
 
-import legacy_reference as ref
 from plottool import report
 from plottool.data.db import connection
 from plottool.demo_data import write_export
 from plottool.figures import catalog, scatter
+from plottool.figures.excel import chart_format
 from plottool.tables import stats
-from strategies import ags_export
 
 matplotlib.use("Agg")
 # max_examples comes from the hypothesis profile (tests/conftest.py)
@@ -77,7 +78,8 @@ def test_every_scatter_series_like_legacy(tables):
             continue
         p = spec.params
         rows = ref.after_apply_filter(spec.dataset, expected[spec.dataset])
-        want = ref.series(rows, p["x"], p["y"], p["category"], p.get("xlog"), p.get("ylog"))
+        axes = chart_format(spec.legacy)
+        want = ref.series(rows, p["x"], p["y"], p["category"], axes["x_axis"].get("log"), axes["y_axis"].get("log"))
         got = drawn_series(spec, data)
         assert list(got) == list(want), f"{spec.id}: series order"
         for cat, pts in want.items():
@@ -109,8 +111,8 @@ def test_every_statistics_table_like_legacy(tables):
                  "p_lo": f"P5{u}", "p_mid": f"P40{u}", "p_hi": f"P95{u}"}
         for row, (_, s) in zip(df.to_dicts(), want):
             for key, col in names.items():
-                assert row[col] == pytest.approx(s[key], abs=1e-9, nan_ok=True) or (row[col] is None and s[key] is None), \
-                    f"{spec.id} {row} {key}"
+                same = row[col] == pytest.approx(s[key], abs=1e-9, nan_ok=True)
+                assert same or (row[col] is None and s[key] is None), f"{spec.id} {row} {key}"
 
 
 @given(ags_export())

@@ -1,7 +1,7 @@
 """Write a few random AGS exports from the hypothesis strategy (tests/strategies.py), to run
-through the legacy Excel tool (tools/legacy_run.py) and compare (tools/legacy_compare.py).
+through the legacy Excel tool (tools/legacy/legacy_run.py) and compare (tools/legacy/legacy_compare.py).
 
-    uv run python tools/hypothesis_exports.py data/hypothesis 3 [first seed]
+    uv run python tools/legacy/hypothesis_exports.py data/hypothesis 3 [first seed]
 
 Reproducible: the same seed gives the same files. Only "rich" examples are kept (several
 boreholes, data in every group), so each legacy run exercises every chart and table.
@@ -12,10 +12,9 @@ from pathlib import Path
 
 from hypothesis import HealthCheck, Phase, given, seed, settings
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
-from strategies import ags_export  # noqa: E402
-
-from plottool.demo_data import write_export  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from legacy_export import write_legacy_export
+from strategies import ags_export
 
 NEEDED = ["GEOL", "WETH", "LNMC", "LLPL", "ISPT", "IVAN", "IDEN", "GRAG", "RUCS", "RDEN", "RTEN", "RWCO", "CORE"]
 
@@ -34,9 +33,9 @@ def main(out: Path, count: int, start_seed: int = 1) -> None:
         @settings(max_examples=200, phases=[Phase.generate], database=None, deadline=None,
                   suppress_health_check=list(HealthCheck))
         @given(ags_export())
-        def draw(tables):
-            if rich(tables) and len(written) < count and not any(p.stem.endswith(f"-{s}") for p in written):
-                written.append(write_export(out / f"hypothesis-{s}.xlsx", tables))
+        def draw(tables):  # called right below, so s is this iteration's seed
+            if rich(tables) and len(written) < count and not any(p.stem.endswith(f"-{s}") for p in written):  # noqa: B023
+                written.append(write_legacy_export(out / f"hypothesis-{s}.xlsx", tables))  # noqa: B023
 
         draw()
     for p in written:

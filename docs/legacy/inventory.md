@@ -159,7 +159,7 @@ tables ignore weathering filters.
 1. Real gINT SQL schema: table/column names for the groups above (only `data/queries.py` changes).
 2. ~~Exact definitions of "Range, Min", "Conservative Mean", "Range, Max".~~ Answered 2026-12-07
    from the DAX measures: ROUND(PERCENTILE.INC(x; 5 / 40 / 95 %); decimals per measure). The
-   averages table is thickness-weighted; see docs/legacy-comparison.md.
+   averages table is thickness-weighted; see [rules.md](rules.md).
 3. PSD: the legacy `Reading` placeholder is not needed; the new tool plots `GRAT_PERP` against `GRAT_SIZE`.
    The grading envelope bands in the legacy Graphs sheet (F36:F39) are replaced by the ISO 14688 fraction band.
 4. The legacy Tables_Rock bar charts referenced single pivot rows; the new tool shows overall and

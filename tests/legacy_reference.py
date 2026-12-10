@@ -8,7 +8,7 @@ only reads config/styles.json, which holds the legacy Settings sheet.
 
 Where the legacy tool has a known bug, this follows the intended rule and says so:
 - series ranges: proCategorize can add the previous category's last row to the last series,
-  or drop the last row of the table (docs/legacy-comparison.md); here every row is plotted once;
+  or drop the last row of the table (docs/legacy/rules.md, bug 1); here every row is plotted once;
 - level bands outside the Settings limits: the legacy labels both "-6 to NA"; here "> 6" / "< -6";
 - geology NA shows as "(blank)" in the legacy pivots; here "NA".
 """
@@ -193,7 +193,7 @@ def band_top(label):
     return math.inf if s.startswith(">") else -math.inf if s.startswith("<") else float(s.split(" to ")[0])
 
 
-# The _Decimal measures of the legacy Data Model, per pivot (docs/legacy-comparison.md)
+# The _Decimal measures of the legacy Data Model, per pivot (docs/legacy/rules.md)
 DECIMALS = {"t_lnmc": 1, "t_ivan": 0, "t_ivan_lvl": 0, "t_llpl": 1, "t_ispt": 1, "t_rwco": 1, "t_rucs_mc": 1,
             "t_iden": 1, "t_rden": 1, "t_ucs_weth": 1, "t_ucs_lvl": 1, "t_rten": 1, "t_e50_ep": 0, "t_e50_sg": 0,
             "t_rqd": 0}

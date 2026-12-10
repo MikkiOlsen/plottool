@@ -17,8 +17,9 @@ TEXT_COLUMNS = {"LOCA_ID", "LOCA_STAR", "SAMP_REF", "SAMP_TYPE", "SAMP_ID", "SPE
 INTEGER_COLUMNS = {"WETH_WETH", "FRAC_FI"}
 
 
-def _number(col: pl.Series) -> pl.Series:
-    if col.dtype == pl.String:  # text cells, possibly with a decimal comma
+def parse_numbers(col: pl.Series) -> pl.Series:
+    """A column of cells as numbers: text cells may have a decimal comma; anything else -> null."""
+    if col.dtype == pl.String:
         col = col.str.strip_chars().str.replace(",", ".", literal=True)
     return col.cast(pl.Float64, strict=False)
 
@@ -33,7 +34,8 @@ class AgsWorkbook:
         # cells that aren't numbers, rows without LOCA_ID (dropped). Filled in by read_group.
         self.issues: dict[str, dict] = {}
 
-    def _sheet(self, name: str) -> pl.DataFrame:
+    def sheet(self, name: str) -> pl.DataFrame:
+        """A whole sheet, every cell as text (empty if the sheet is missing)."""
         if name not in self.sheets:
             return pl.DataFrame()
         if name not in self._cache:  # parse types ourselves, consistently
@@ -41,7 +43,7 @@ class AgsWorkbook:
         return self._cache[name]
 
     def projects(self) -> pl.DataFrame:
-        proj = self._sheet("PROJ")
+        proj = self.sheet("PROJ")
         if not proj.height:
             return pl.DataFrame({"PROJ_ID": [self.path.stem], "PROJ_NAME": [self.path.name]})
         name = proj["PROJ_NAME"] if "PROJ_NAME" in proj.columns else proj["PROJ_ID"]
@@ -49,7 +51,7 @@ class AgsWorkbook:
 
     def read_group(self, name: str, columns: list[str], locations=None) -> pl.DataFrame:
         """The export holds one project, so the project argument isn't needed."""
-        df = self._sheet(name)
+        df = self.sheet(name)
         issues = {"missing_sheet": name not in self.sheets,
                   "missing_columns": [c for c in columns if c not in df.columns] if name in self.sheets else [],
                   "not_numbers": {}}
@@ -59,7 +61,7 @@ class AgsWorkbook:
             if c in TEXT_COLUMNS:
                 out[c] = col.cast(pl.String)
                 continue
-            out[c] = _number(col)
+            out[c] = parse_numbers(col)
             if c in INTEGER_COLUMNS:
                 out[c] = out[c].cast(pl.Int64, strict=False)
             filled = col.cast(pl.String).str.strip_chars().fill_null("") != ""

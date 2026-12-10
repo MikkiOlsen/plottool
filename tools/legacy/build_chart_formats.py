@@ -1,8 +1,8 @@
 """Build src/plottool/config/chart_formats.json from the formatting of the legacy charts.
 
-    uv run python tools/build_chart_formats.py out/legacy-format/format.json
+    uv run python tools/legacy/build_chart_formats.py out/legacy-format/format.json
 
-format.json comes from tools/legacy_chart_format.py. Kept per chart: the axes (fixed limits,
+format.json comes from tools/legacy/legacy_chart_format.py. Kept per chart: the axes (fixed limits,
 major unit, log, reversed, where they cross, number format), the titles, the bar colours and
 the fixed decorations (Keep_ series). The tool draws these in its own look (figures/excel.py).
 """
@@ -11,8 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-
-OUT = Path(__file__).resolve().parents[1] / "src/plottool/config/chart_formats.json"
+OUT = Path(__file__).resolve().parents[2] / "src/plottool/config/chart_formats.json"
 EXCEL_DASH = {1: None, 2: [1, 1], 3: [0.001, 2], 4: [4, 3], 5: [4, 3, 1, 3], 6: [4, 3, 1, 3, 1, 3],
               7: [8, 3], 8: [8, 3, 1, 3], 9: [8, 3, 1, 3, 1, 3]}
 OFFICE_PALETTE = ["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000", "#5B9BD5", "#70AD47"]
@@ -99,7 +98,7 @@ def decorations(series: list[dict]) -> list[dict]:
 def main(first: Path) -> None:
     formats = json.loads(first.read_text(encoding="utf-8"))
     out = {"_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by "
-                      "tools/legacy_chart_format.py and converted by tools/build_chart_formats.py.",
+                      "tools/legacy/legacy_chart_format.py and converted by tools/legacy/build_chart_formats.py.",
            "charts": {}}
     for name, c in formats.items():
         entry = {

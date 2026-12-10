@@ -1,7 +1,7 @@
-"""Compare the legacy Excel tool's output (from tools/legacy_run.py) with this tool, on the same
+"""Compare the legacy Excel tool's output (from tools/legacy/legacy_run.py) with this tool, on the same
 AGS export. Prints a report and exits non-zero if anything differs.
 
-    uv run python tools/legacy_compare.py data/demo-export.xlsx out/legacy
+    uv run python tools/legacy/legacy_compare.py data/demo-export.xlsx out/legacy
 
 Figures: every series of every legacy chart against the matching figure (FigureSpec.legacy):
 name, order, every point, marker, size, fill and edge colour (PSD: line colour, weight, dash).
@@ -20,9 +20,9 @@ import polars as pl
 
 matplotlib.use("Agg")
 
-from plottool import report  # noqa: E402
-from plottool.data.db import connection  # noqa: E402
-from plottool.figures import catalog, scatter, styles  # noqa: E402
+from plottool import report
+from plottool.data.db import connection
+from plottool.figures import catalog, scatter, styles
 
 EXCEL_MARKERS = {1: "s", 2: "D", 3: "^", 5: "*", 8: "o", 9: "+", -4168: "x", -4115: "_", -4118: "."}
 # MsoLineDashStyle -> the dash pattern styles.json uses (in line widths)
@@ -63,7 +63,7 @@ class Report:
         self.lines.append(f"  DIFF  {what}" + (f"\n          {detail}" if detail else ""))
 
     def known(self, what: str, bug: int, detail: str = ""):
-        """A difference that is a documented legacy bug (docs/legacy-comparison.md), not a new-tool error."""
+        """A difference that is a documented legacy bug (docs/legacy/rules.md), not a new-tool error."""
         self.known_bugs += 1
         self.lines.append(f"  KNOWN {what}: legacy bug {bug}" + (f"\n          {detail}" if detail else ""))
 
@@ -215,7 +215,8 @@ def compare_psd(rep: Report, name: str, legacy: dict, new: list[dict]):
         if n is None:
             continue
         matched += 1
-        look_o = (excel_colour(o["line_colour"]), round(float(o["line_weight"]), 2), EXCEL_DASH.get(o["line_dash"], o["line_dash"]))
+        look_o = (excel_colour(o["line_colour"]), round(float(o["line_weight"]), 2),
+                  EXCEL_DASH.get(o["line_dash"], o["line_dash"]))
         look_n = (n["line_colour"], round(n["line_weight"], 2), n["dashes"])
         if look_o != look_n:
             bad.append(f"{o['name']}: legacy {look_o} new {look_n}")
@@ -393,7 +394,7 @@ def compare_stats(rep: Report, tid: str, pivot: dict, df: pl.DataFrame):
         rep.diff(f"{tid}: values", "\n          ".join(bad[:8]))
     keyed = [tuple(map(band_key, k)) for k in keys]
     common = [k for k in keyed if k in by_key]
-    new_order = [k for k in map(lambda k: tuple(map(band_key, k)), new_keys) if k in set(keyed)]
+    new_order = [k for k in (tuple(map(band_key, k)) for k in new_keys) if k in set(keyed)]
     if common != new_order:
         clean = False
         detail = f"legacy {common}\n          new    {new_order}"
@@ -433,7 +434,7 @@ def compare_matrix(rep: Report, tid: str, legacy: dict, df: pl.DataFrame, key: s
         return
     new = {norm_key(r[key]): r for r in df.to_dicts()}
     lk = [k for k in legacy if k not in skip_keys]
-    nk = [k for k in new if k not in skip_keys and k in legacy or k == "All" and "All" in legacy]
+    nk = [k for k in new if (k not in skip_keys and k in legacy) or (k == "All" and "All" in legacy)]
     if set(lk) - set(new):
         rep.diff(f"{tid}: rows", f"legacy-only {sorted(set(lk) - set(new))}")
     bad = [f"{k} {c}: legacy {v} new {new[k][c]}" for k in lk if k in new
@@ -544,7 +545,7 @@ def compare_datasets(rep: Report, tables: dict, data: dict):
         if "LVL_CAT" in cols:  # bug 2: levels outside the band limits have another label
             i = cols.index("LVL_CAT")
 
-            def relax(rows: Counter) -> Counter:
+            def relax(rows: Counter, i: int = i) -> Counter:
                 return Counter(r[:i] + (band_key(r[i]),) + r[i + 1:] for r in rows.elements())
 
             if relax(old) == relax(got):

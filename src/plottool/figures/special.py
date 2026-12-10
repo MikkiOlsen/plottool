@@ -25,7 +25,7 @@ def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", 
     looks = styles.psd_styles(codes)
     chart.setup_axes(data["GRAT_SIZE"].to_list(), data["GRAT_PERP"].to_list())
     chart.decorations()
-    for (_sample,), part in data.partition_by("LEGEND", as_dict=True, maintain_order=True).items():
+    for part in data.partition_by("LEGEND", maintain_order=True):
         s = looks[part["GEOL_LEG_C"][0]]
         chart.ax.plot(part["GRAT_SIZE"].to_numpy(), part["GRAT_PERP"].to_numpy(), color=s.colour,
                       linestyle=s.linestyle, linewidth=s.width, dash_capstyle=s.cap, zorder=3)

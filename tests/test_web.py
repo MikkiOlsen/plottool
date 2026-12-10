@@ -153,7 +153,7 @@ def test_uploads_are_deleted_when_the_app_stops(monkeypatch, export_bytes):
 
 
 def test_database_and_upload_side_by_side(client, export_bytes):
-    _, source = _upload(client, export_bytes)
+    _upload(client, export_bytes)
     page = client.get("/")
     assert "DEMO-001" in page.text  # the database is still the default
     upload, _ = _upload(client, export_bytes)

@@ -2,7 +2,7 @@
 
 Windows + Excel only. Works on a copy of the workbook; the original is never opened.
 
-    uv run --with pywin32 python tools/legacy_run.py LEGACY.xlsm data/demo-export.xlsx out/legacy
+    uv run --with pywin32 python tools/legacy/legacy_run.py LEGACY.xlsm data/demo-export.xlsx out/legacy
 
 Steps, as a user would do them: set the database path in Settings, import the datasets
 (modImportData.proGetData, in batches: importing all of them in one go crashed Excel), then
@@ -55,7 +55,7 @@ class DialogWatchdog(threading.Thread):
         while not self.stop.wait(1.0):
             try:
                 win32gui.EnumWindows(self._check, None)
-            except Exception:  # noqa: BLE001 - a window closed while we looked at it
+            except Exception:
                 pass
 
     def _check(self, hwnd, _):
@@ -108,7 +108,7 @@ def series_info(ser) -> dict:
                      ("formula", lambda: ser.Formula)]:
         try:
             out[key] = plain(get())
-        except Exception as e:  # noqa: BLE001 - some properties don't exist for some chart types
+        except Exception as e:
             out[key] = f"<{type(e).__name__}>"
     return out
 
@@ -116,7 +116,7 @@ def series_info(ser) -> dict:
 def axis_info(chart, kind) -> dict:
     try:
         ax = chart.Axes(kind)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return {}
     out = {}
     for key, get in [("min", lambda: ax.MinimumScale), ("max", lambda: ax.MaximumScale),
@@ -125,7 +125,7 @@ def axis_info(chart, kind) -> dict:
                      ("title", lambda: ax.AxisTitle.Text if ax.HasTitle else None)]:
         try:
             out[key] = plain(get())
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             out[key] = f"<{type(e).__name__}>"
     return out
 
@@ -166,7 +166,7 @@ def import_batch(xl, wb, batch, timings, failed) -> None:
     t = time.perf_counter()
     try:
         xl.Run("proGetData", batch)
-    except Exception as e:  # noqa: BLE001 - a VBA run-time error in the legacy macro
+    except Exception as e:
         if len(batch) == 1:
             failed[batch[0]] = str(e)
             print(f"legacy import FAILED for {batch[0]}: {e}", flush=True)
@@ -194,14 +194,14 @@ def rebuild_dashboard(xl, wb, dash: str, failed: dict) -> None:
         co.Activate()
         try:
             xl.Run("proCategorize", parts[4], ws, dash, soil_type)
-        except Exception as e:  # noqa: BLE001 - a VBA run-time error in the legacy macro
+        except Exception as e:
             failed[f"{dash}!{co.Name}"] = str(e)
             print(f"legacy chart FAILED: {co.Name}: {e}", flush=True)
         ws.Activate()
     for macro, arg in (("proCheckLegend", dash), ("proOrderSeires", ws)):
         try:
             xl.Run(macro, arg)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             failed[f"{dash}!{macro}"] = str(e)
             print(f"legacy {macro} FAILED on {dash}: {e}", flush=True)
 
@@ -251,7 +251,7 @@ def main(legacy: Path, export: Path, out: Path, skip: int = 0, single: bool = Fa
         watchdog.stop.set()
         try:
             xl.Quit()
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         del xl
         time.sleep(5)  # give Excel time to close, then make sure this run's instance is gone

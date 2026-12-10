@@ -4,16 +4,17 @@
                                            -> tables
 """
 
+import multiprocessing
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
-from typing import Callable
 
 import polars as pl
 
 from .calc import datasets as ds
 from .data import queries
 from .export import to_bytes
-from .figures import catalog, scatter, special
+from .figures import catalog, special
 from .tables import stats
 
 
@@ -42,54 +43,31 @@ class FigureJob:
     spec_id: str = ""  # the catalog entry (one entry can give several figures, e.g. one per geology unit)
 
 
-# legacy charts drawn from the data sheets (the others are pivot charts on the Data Model)
-SHEET_CHARTS = ("scatter", "plasticity", "grain_size")
-
-MAKERS = {
-    "scatter": scatter.category_scatter,
-    "plasticity": scatter.category_scatter,
-    "grain_size": special.grain_size,
-    "class_distribution": special.class_distribution,
-    "class_vs_level": special.class_vs_level,
-}
-
-
-def _columns(spec: catalog.FigureSpec) -> list[str] | None:
-    """Only send the columns a figure needs to the worker process."""
-    p = spec.params
-    if spec.kind in ("scatter", "plasticity"):
-        return list(dict.fromkeys([p["x"], p["y"], p["category"]]))
-    if spec.kind == "grain_size":
-        return ["LEGEND", "GEOL_LEG_C", "GRAT_SIZE", "GRAT_PERP"]
-    return ["GEOL_LEG_C", "Level", "Layer_Thickness", p["cls"]]
-
-
 def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
                 background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True) -> list[FigureJob]:
     """figure_ids: ids from figures.catalog (None = all). background: unfiltered datasets
     to show as a grey point cloud behind scatter plots (the legacy 'Show background data').
     legacy_filter: the charts drawn from data sheets leave out geology / weathering NA, as the
     legacy charts do after "Apply filter" (datasets.legacy_chart_rows); False only to compare with
-    legacy runs made without it (tools/legacy_compare.py)."""
+    legacy runs made without it (tools/legacy/legacy_compare.py)."""
     wanted = set(figure_ids) if figure_ids is not None else None
     jobs = []
     for spec in catalog.FIGURES:
         if wanted is not None and spec.id not in wanted:
             continue
-        cols = _columns(spec)
+        kind = spec.type
         df = filtered[spec.dataset]
-        if legacy_filter and spec.kind in SHEET_CHARTS:
+        if legacy_filter and kind.from_sheet:
             df = ds.legacy_chart_rows(spec.dataset, df)
-        df = df.select(cols)
+        df = df.select(kind.columns(spec.params))  # only what the figure needs goes to the worker process
         kwargs = dict(spec.params, title=spec.title, legacy=spec.legacy)
-        if background is not None and spec.kind == "scatter":
+        if background is not None and kind.background:
             kwargs["background"] = background[spec.dataset].select(spec.params["x"], spec.params["y"])
         if kwargs.pop("by_geology", False):  # legacy Chart 5 / 15: one chart per geology unit
-            for unit in special.units_in(df):
-                jobs.append(FigureJob(f"{spec.id}_{unit}", f"{spec.title}: {unit}", MAKERS[spec.kind], df,
-                                      dict(kwargs, unit=unit), spec.id))
+            jobs.extend(FigureJob(f"{spec.id}_{unit}", f"{spec.title}: {unit}", kind.draw, df,
+                                  dict(kwargs, unit=unit), spec.id) for unit in special.units_in(df))
             continue
-        jobs.append(FigureJob(spec.id, spec.title, MAKERS[spec.kind], df, kwargs, spec.id))
+        jobs.append(FigureJob(spec.id, spec.title, kind.draw, df, kwargs, spec.id))
     return jobs
 
 
@@ -104,9 +82,15 @@ def render(job: FigureJob, formats=("svg", "png")) -> tuple[str, dict[str, bytes
     return job.name, {fmt: to_bytes(fig, fmt) for fmt in formats}
 
 
+def process_pool(workers: int, **kwargs) -> ProcessPoolExecutor:
+    """Worker processes for drawing figures, started fresh ("spawn") on every platform: forking a
+    process that already runs Polars threads can hang (Linux), and Windows always spawns."""
+    return ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"), **kwargs)
+
+
 def render_all(jobs: list[FigureJob], formats=("svg", "png"), workers: int = 1) -> dict[str, dict[str, bytes]]:
     """Render all figures, in this process (workers=1) or in a pool of worker processes."""
     if workers <= 1:
         return dict(render(job, formats) for job in jobs)
-    with ProcessPoolExecutor(max_workers=workers) as pool:
+    with process_pool(workers) as pool:
         return dict(pool.map(render, jobs, [formats] * len(jobs)))

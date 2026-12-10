@@ -1,7 +1,7 @@
 """Summary tables: the legacy Data Model pivot tables (Tables_Soil / Tables_Rock).
 
 Verified against the legacy tool's own pivot output on the same input (2026-12-04, and on
-synthetic data with every group on 2026-12-07, see docs/legacy-comparison.md):
+synthetic data with every group on 2026-12-07, see docs/legacy/rules.md):
 "Range, Min" / "Conservative Mean" / "Range, Max" are the 5th / 40th / 95th percentiles
 (Excel PERCENTILE.INC, percentiles from Settings.tblRangeMinMax), St. Dev is the sample
 standard deviation, and mean, st. dev and percentiles are rounded per measure (DECIMALS).
@@ -187,7 +187,7 @@ def fractions_compact_table(df: pl.DataFrame, columns: dict[str, str], depth_ord
             for r in cells.iter_rows(named=True)}
     units = _sort_groups(cells.select("GEOL_LEG_C").unique(), ["GEOL_LEG_C"], depth_order)["GEOL_LEG_C"]
     return pl.DataFrame([{"Geology": u, **{name: text.get((u, col)) for col, name in columns.items()}} for u in units],
-                        schema={"Geology": pl.String, **{name: pl.String for name in columns.values()}})
+                        schema={"Geology": pl.String, **dict.fromkeys(columns.values(), pl.String)})
 
 
 def fractions_table(df: pl.DataFrame, columns: dict[str, str]) -> pl.DataFrame:
@@ -239,7 +239,8 @@ def averages_table(data: dict[str, pl.DataFrame]) -> pl.DataFrame:
     both tests and thickness count; a unit where none has both is left out."""
     weights = data["WETH"].group_by("GEOL_LEG_C", "WETH_WETH_C").agg(pl.col("Layer_Thickness").sum().alias("t"))
     # classes without thickness dropped first: in a unit with none, w would be 0 / 0 = NaN, and NaN > 0 in polars
-    weights = weights.filter(pl.col("t") > 0).with_columns((pl.col("t") / pl.col("t").sum().over("GEOL_LEG_C")).alias("w"))
+    weights = weights.filter(pl.col("t") > 0).with_columns(
+        (pl.col("t") / pl.col("t").sum().over("GEOL_LEG_C")).alias("w"))
 
     def weighted(df: pl.DataFrame, value: str, name: str, harmonic: bool) -> pl.DataFrame:
         means = df.filter(pl.col(value).is_not_null()).group_by("GEOL_LEG_C", "WETH_WETH_C").agg(
