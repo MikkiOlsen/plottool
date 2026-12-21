@@ -15,6 +15,7 @@ from .calc import datasets as ds
 from .data import queries
 from .export import to_bytes
 from .figures import catalog, excel, special
+from .figures.language import Lang
 from .tables import stats
 
 
@@ -97,8 +98,8 @@ def tables(filtered, raw, table_ids=None, locations=None, geology=None) -> list[
             for spec in stats.TABLES if wanted is None or spec.id in wanted]
 
 
-def render(job: FigureJob, formats=("svg", "png")) -> tuple[str, dict[str, bytes]]:
-    fig = job.make(job.df, **job.kwargs)
+def render(job: FigureJob, formats=("svg", "png"), lang: Lang = "en") -> tuple[str, dict[str, bytes]]:
+    fig = job.make(job.df, **job.kwargs, lang=lang)
     return job.name, {fmt: to_bytes(fig, fmt) for fmt in formats}
 
 

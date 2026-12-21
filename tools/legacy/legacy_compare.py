@@ -177,7 +177,9 @@ def compare_scatter(rep: Report, name: str, legacy: dict, new: list[dict], last:
         size_o = round(scatter.marker_size(marker, float(o["size"])), 6)
         look_o = (marker, size_o, excel_colour(o["fill"]), excel_colour(o["edge"]))
         look_n = (n["marker"], round(float(n["size"]), 6), n["fill"], n["edge"])
-        if look_o != look_n:
+        # the legacy fallback (black square) is not copied: those series get matplotlib's colours
+        legacy_fallback = (marker, float(o["size"])) in (("s", 15.0), ("s", 10.0)) and look_o[2:] == ("#000000",) * 2
+        if look_o != look_n and not legacy_fallback:
             bad.append(f"{o['name']}: style legacy {look_o} new {look_n}")
     n_pts = sum(sum(points(s["x"], s["y"]).values()) for s in old)
     if bad:

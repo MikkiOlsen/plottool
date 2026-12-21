@@ -24,6 +24,7 @@ from matplotlib import rc_context
 from matplotlib.ticker import FixedLocator, FuncFormatter, LogLocator, MaxNLocator, MultipleLocator, NullFormatter
 
 from . import style
+from .language import Lang, text
 
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "chart_formats.json"
 STEPS = [1, 2, 2.5, 5, 10]  # matplotlib's default tick steps
@@ -172,13 +173,19 @@ def _crossing(scale: Scale, crosses: str, crosses_at, reversed_: bool) -> tuple[
 
 class ExcelChart:
     """A figure with the axes, titles and decorations of the legacy chart `legacy_name`, and the
-    user's own axis settings where there are any (with_axes)."""
+    user's own axis settings where there are any (with_axes), with its texts in `lang`
+    (figures/language.py)."""
 
-    def __init__(self, legacy_name: str, title: str | None = None, width_cm: float = style.TEXT_WIDTH_CM,
-                 height_cm: float = 12.0, axes: dict | None = None):
+    def __init__(self, legacy_name: str, width_cm: float = style.TEXT_WIDTH_CM,
+                 height_cm: float = 12.0, axes: dict | None = None, lang: Lang = "en"):
         self.fmt = with_axes(chart_format(legacy_name), axes)
         self.fig, self.ax = style.new_figure(width_cm, height_cm)
-        self.title = title if title is not None else (self.fmt.get("title") or {}).get("text")
+        self.lang = lang
+        title = (self.fmt.get("title") or {}).get("text")
+        self.title = title and self.text(title)
+
+    def text(self, s: str) -> str:
+        return text(s, self.lang)
 
     def setup_axes(self, xvalues, yvalues):
         xf, yf = self.fmt["x_axis"], self.fmt["y_axis"]
@@ -243,9 +250,9 @@ class ExcelChart:
         if self.title:
             self.ax.set_title(self.title, pad=22 if self.ax.xaxis.get_label_position() == "top" else 6)
         if xf.get("title"):
-            self.ax.set_xlabel(xf["title"]["text"])
+            self.ax.set_xlabel(self.text(xf["title"]["text"]))
         if yf.get("title"):
-            self.ax.set_ylabel(yf["title"]["text"])
+            self.ax.set_ylabel(self.text(yf["title"]["text"]))
 
     def setup_categories(self, categories: list[str], values, bars_horizontal: bool, stacked100: bool = False):
         """Column chart (bars_horizontal=False) or bar chart. Excel's x axis is the category axis and
@@ -266,7 +273,7 @@ class ExcelChart:
             self.ax.set_title(self.title)
         for f, axis in ((cf, cat_axis), (vf, value_axis)):
             if f.get("title"):
-                (self.ax.set_ylabel if axis is self.ax.yaxis else self.ax.set_xlabel)(f["title"]["text"])
+                (self.ax.set_ylabel if axis is self.ax.yaxis else self.ax.set_xlabel)(self.text(f["title"]["text"]))
 
     def legend(self, handles: list, labels: list[str], title: str | None = None):
         if len(handles) > 1:
@@ -287,6 +294,6 @@ class ExcelChart:
                 ax.plot(xs, ys, color=d["colour"], linewidth=d["width"], zorder=2,
                         linestyle=(0, d["dashes"]) if d["dashes"] else "-", solid_capstyle="butt")
             elif d["kind"] == "text":
-                ax.text(d["x"], d["y"], d["text"], ha="center", va="center", zorder=4,
+                ax.text(d["x"], d["y"], self.text(d["text"]), ha="center", va="center", zorder=4,
                         fontsize=style.RC["font.size"] * d["font"]["size"] / 9, color=d["font"]["colour"],
                         fontweight="bold" if d["font"].get("bold") else "normal")

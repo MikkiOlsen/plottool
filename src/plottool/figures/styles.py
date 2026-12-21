@@ -5,9 +5,10 @@ Excel itself (Range.Interior.Color, exactly what the legacy VBA used), so the fi
 the old charts exactly. The rules below copy the legacy VBA (modCategorize, fncFindColor):
 
 - series are ordered alphabetically by category value (the legacy table sort);
-- a category without a style row gets a black square, size 15 (size 10 for other category
-  types);
 - grain size curves without a style row are grey RGB(180,180,180), solid, 1 pt.
+
+Not copied: the legacy tool draws every category without a style row as the same black square,
+so those series can't be told apart; here they take matplotlib's default colours instead.
 """
 
 import json
@@ -15,8 +16,12 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
+from matplotlib import colormaps, colors
+
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "styles.json"
 STYLED_CATEGORIES = ("WETH_GEOL", "GEOL_LEG_C", "LEGEND")
+# matplotlib's default colour cycle, for categories without a style row
+UNSTYLED_COLOURS = [colors.to_hex(c).upper() for c in colormaps["tab10"].colors]
 
 
 @dataclass(frozen=True)
@@ -50,13 +55,19 @@ def order_categories(category: str, values) -> list[str]:
 
 
 def marker_styles(category: str, values: list[str]) -> dict[str, MarkerStyle]:
-    """Style per value, in the order given."""
+    """Style per value, in the order given. Values without a style row take the next colour of
+    matplotlib's default cycle, as a circle of the usual size."""
     table = config().get(category, {}) if category in STYLED_CATEGORIES else {}
-    unstyled = MarkerStyle("#000000", "#000000", "s", 15 if category in STYLED_CATEGORIES else 10)
     out = {}
+    unstyled = 0
     for v in values:
         s = table.get(v)
-        out[v] = MarkerStyle(s["fill"], s["edge"], s["marker"], s["size"]) if s else unstyled
+        if s:
+            out[v] = MarkerStyle(s["fill"], s["edge"], s["marker"], s["size"])
+        else:
+            colour = UNSTYLED_COLOURS[unstyled % len(UNSTYLED_COLOURS)]
+            out[v] = MarkerStyle(colour, colour, "o", 6)
+            unstyled += 1
     return out
 
 

@@ -129,13 +129,18 @@ def excel_sort_key(v):
     return (str(v).lower(), str(v))  # Excel sorts text case-insensitively
 
 
-def marker(category, value):
-    """fncFindColor: style row for the value, else a black square of size 15 (10 for other categories)."""
+def marker(category, value, values):
+    """fncFindColor: style row for the value. Without one the legacy tool draws a black square;
+    the new tool deliberately takes the next of matplotlib's default colours (tab10) over the
+    figure's unstyled values, as a circle of size 6."""
     table = CONFIG.get(category, {}) if category in ("GEOL_LEG_C", "WETH_GEOL", "LEGEND") else {}
     s = table.get(value)
     if s:
         return s["marker"], float(s["size"]), s["fill"].upper(), s["edge"].upper()
-    return "s", 15.0 if category in ("GEOL_LEG_C", "WETH_GEOL", "LEGEND") else 10.0, "#000000", "#000000"
+    tab10 = ["#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD",
+             "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF"]
+    colour = tab10[[v for v in values if v not in table].index(value) % 10]
+    return "o", 6.0, colour, colour
 
 
 def series(rows, x, y, category, xlog=False, ylog=False):

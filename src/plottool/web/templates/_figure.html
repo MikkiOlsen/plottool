@@ -1,21 +1,23 @@
 {# One figure of a run (app._card). Swapped in place when its axes change. #}
 {% set job = card.job %}
 {% set src = "/fig/" ~ card.run_id ~ "/" ~ job.name %}
-{% set v = "v=" ~ card.version if card.version else "" %}
+{# ?lang=da: in Danish (the switch in the top bar; app.js changes these URLs when it is switched) #}
+{% set params = (["lang=" ~ lang] if lang and lang != "en" else []) + (["v=" ~ card.version] if card.version else []) %}
+{% set q = "?" ~ params | join("&") if params else "" %}
 <figure class="card" data-axes="{{ card.settings }}" data-figure="{{ job.name }}" data-project="{{ card.project }}">
-  <a class="figure-link" href="{{ src }}.svg{{ '?' ~ v if v }}" target="_blank" title="See it large">
-    <img src="{{ src }}.svg{{ '?' ~ v if v }}" alt="{{ job.title }}">
+  <a class="figure-link" href="{{ src }}.svg{{ q }}" target="_blank" title="See it large">
+    <img src="{{ src }}.svg{{ q }}" alt="{{ job.title }}">
   </a>
   <figcaption>
     <span class="name" title="{{ job.title }}">{{ job.title }}</span>
     <span class="small downloads">
-      {% for fmt in ("svg", "png", "pdf") %}<a href="{{ src }}.{{ fmt }}?download=1{{ '&' ~ v if v }}">{{ fmt | upper }}</a>{% endfor %}
+      {% for fmt in ("svg", "png", "pdf") %}<a href="{{ src }}.{{ fmt }}?{{ (params + ['download=1']) | join('&') }}">{{ fmt | upper }}</a>{% endfor %}
     </span>
   </figcaption>
   {% if card.axes %}
   <details class="axes-edit"{% if card.error %} open{% endif %}>
     <summary class="small">Axes{% if card.settings != "{}" %} · your own{% endif %}</summary>
-    <form hx-post="/axes/{{ card.run_id }}/{{ job.name }}" hx-target="closest figure" hx-swap="outerHTML">
+    <form hx-post="/axes/{{ card.run_id }}/{{ job.name }}" hx-target="closest figure" hx-swap="outerHTML" hx-include="#lang">
       {% for a in card.axes %}
       <fieldset>
         <legend title="{{ a.label }}">{{ a.label }}</legend>

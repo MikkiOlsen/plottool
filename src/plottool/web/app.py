@@ -11,8 +11,8 @@ How a run works:
   1. POST /run queries the database, does the calculations and filtering, builds the
      tables and stores the figure jobs under a run id. It returns HTML with one <img>
      per figure and the tables, right away.
-  2. The browser then requests each /fig/<run>/<name>.svg. Each figure is drawn
-     in a worker process when first asked for, and cached for the run.
+  2. The browser then requests each /fig/<run>/<name>.svg (?lang=da: in Danish, the switch in the
+     top bar). Each figure is drawn in a worker process when first asked for, and cached for the run.
 So figures appear one by one as they finish, with no WebSocket needed.
 """
 
@@ -42,6 +42,7 @@ from ..data.db import connection
 from ..data.xlsx import AgsWorkbook
 from ..figures import catalog
 from ..figures.excel import chart_format
+from ..figures.language import Lang
 from ..figures.style import dk_number
 from ..figures.styles import soil_class
 from ..tables import stats
@@ -74,7 +75,7 @@ def _static(name: str) -> str:
 templates.env.filters["dk"] = _dk
 templates.env.globals["static"] = _static
 
-# run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt): Future of report.render},
+# run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt, lang): Future of report.render},
 #            "versions": {name: number of axis changes}, "tables": [(title, df)]}
 runs: OrderedDict[str, dict] = OrderedDict()
 # source id -> {"path", "filename", "check"}. Uploads are project data: they only live in a temp
@@ -200,6 +201,7 @@ def run(
     tables: list[str] = Form(default=[]),
     background: bool = Form(default=False),
     axes: str = Form(default=""),  # JSON: the user's own axis settings per figure name (app.js keeps them)
+    lang: Lang = Form(default="en"),  # the language of the figures (the switch in the top bar)
 ):
     def message(text: str):
         return templates.TemplateResponse(request, "_message.html", {"message": text})
@@ -245,6 +247,7 @@ def run(
                and not any(job.spec_id == spec.id and job.df.height for job in jobs)]
     return templates.TemplateResponse(request, "_results.html", {
         "run_id": run_id,
+        "lang": lang,
         "project": project,
         "project_name": names.get(project),
         "filename": sources[source]["filename"] if source else None,
@@ -341,44 +344,47 @@ async def set_axes(request: Request, run_id: str, name: str):
     if job is None:
         raise HTTPException(404)
     form = await request.form()
+    lang = "da" if form.get("lang") == "da" else "en"
     error = typed = None
     try:
         report.set_axes(job, {} if form.get("reset") else _axis_form_settings(form, chart_format(job.kwargs["legacy"])))
     except ValueError as e:
         error, typed = str(e), form
     else:
-        for fmt in MEDIA_TYPES:
-            run["cache"].pop((name, fmt), None)
+        for key in [key for key in run["cache"] if key[0] == name]:
+            del run["cache"][key]
         run["versions"][name] = run["versions"].get(name, 0) + 1  # a new image URL, so the browser fetches it
-    return templates.TemplateResponse(request, "_figure.html", {"card": _card(run_id, run, job, error, typed)})
+    return templates.TemplateResponse(request, "_figure.html",
+                                      {"card": _card(run_id, run, job, error, typed), "lang": lang})
 
 
-async def _render(run_id: str, name: str, fmts: tuple[str, ...]) -> dict[str, bytes]:
-    """The figure in each format. The formats not yet asked for are drawn in one worker call (the
-    figure is built once), and a render in progress is shared by everyone who asks for it."""
+async def _render(run_id: str, name: str, fmts: tuple[str, ...], lang: Lang) -> dict[str, bytes]:
+    """The figure in each format, with its texts in `lang`. The formats not yet asked for are drawn in
+    one worker call (the figure is built once), and a render in progress is shared by everyone who asks
+    for it."""
     run = _get_run(run_id)
     job = run["jobs"].get(name)
     if job is None or not all(fmt in MEDIA_TYPES for fmt in fmts):
         raise HTTPException(404)
     cache = run["cache"]
-    missing = tuple(fmt for fmt in fmts if (name, fmt) not in cache)
+    missing = tuple(fmt for fmt in fmts if (name, fmt, lang) not in cache)
     if missing:
-        future = asyncio.get_running_loop().run_in_executor(pool, report.render, job, missing)
+        future = asyncio.get_running_loop().run_in_executor(pool, report.render, job, missing, lang)
         for fmt in missing:
-            cache[(name, fmt)] = future
+            cache[(name, fmt, lang)] = future
     try:
-        return {fmt: (await cache[(name, fmt)])[1][fmt] for fmt in fmts}
+        return {fmt: (await cache[(name, fmt, lang)])[1][fmt] for fmt in fmts}
     except Exception:
         for fmt in fmts:  # a failed render isn't kept, so asking again tries again
-            f = cache.get((name, fmt))
+            f = cache.get((name, fmt, lang))
             if f is not None and f.done() and (f.cancelled() or f.exception() is not None):
-                del cache[(name, fmt)]
+                del cache[(name, fmt, lang)]
         raise
 
 
 @app.get("/fig/{run_id}/{name}.{fmt}")
-async def figure(run_id: str, name: str, fmt: str, download: bool = False):
-    content = (await _render(run_id, name, (fmt,)))[fmt]
+async def figure(run_id: str, name: str, fmt: str, download: bool = False, lang: Lang = "en"):
+    content = (await _render(run_id, name, (fmt,), lang))[fmt]
     headers = {"Content-Disposition": f'attachment; filename="{name}.{fmt}"'} if download else {}
     return Response(content, media_type=MEDIA_TYPES[fmt], headers=headers)
 
@@ -397,10 +403,10 @@ def tables_xlsx(run_id: str):
 
 
 @app.get("/download/{run_id}.zip")
-async def download(run_id: str):
+async def download(run_id: str, lang: Lang = "en"):
     run = _get_run(run_id)
     fmts = ("svg", "png", "pdf")
-    contents = await asyncio.gather(*(_render(run_id, name, fmts) for name in run["jobs"]))
+    contents = await asyncio.gather(*(_render(run_id, name, fmts, lang) for name in run["jobs"]))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for fmt in fmts:

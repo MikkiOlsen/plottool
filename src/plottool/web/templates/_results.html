@@ -10,7 +10,7 @@
     </p>
   </div>
   <div class="actions">
-    {% if n_figures %}<a class="button" href="/download/{{ run_id }}.zip" title="Every figure as SVG, PNG and PDF, plus the tables in Excel">Download all</a>{% endif %}
+    {% if n_figures %}<a class="button" href="/download/{{ run_id }}.zip{{ '?lang=' ~ lang if lang != 'en' }}" title="Every figure as SVG, PNG and PDF, plus the tables in Excel">Download all</a>{% endif %}
     {% if tables %}<a class="button secondary" href="/tables/{{ run_id }}.xlsx">Tables as Excel</a>{% endif %}
   </div>
 </div>

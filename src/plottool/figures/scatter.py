@@ -9,6 +9,7 @@ from matplotlib.lines import Line2D
 
 from . import styles
 from .excel import ExcelChart
+from .language import Lang
 
 MARKER_EDGE_WIDTH = 0.75  # Excel's default marker border, in points
 # Measured: Excel draws a size-N marker N + 0.17 pt across (line markers N + 0.97 pt);
@@ -35,7 +36,7 @@ def _numbers(df: pl.DataFrame, col: str, log: bool) -> list[float]:
 def _legend_title(category: str) -> str | None:
     if category in ("GEOL_LEG_C", "WETH_GEOL"):  # geology legends have no title
         return None
-    return {"LEGEND": "Legend"}.get(category, category)
+    return "Legend" if category == "LEGEND" else category
 
 
 def category_scatter(
@@ -47,9 +48,10 @@ def category_scatter(
     legacy: str,
     background: pl.DataFrame | None = None,
     axes: dict | None = None,
+    lang: Lang = "en",
     **_unused,
 ) -> Figure:
-    chart = ExcelChart(legacy, axes=axes)
+    chart = ExcelChart(legacy, axes=axes, lang=lang)
     # log axes as in the legacy chart; their values <= 0 can't be drawn
     xlog, ylog = chart.fmt["x_axis"].get("log", False), chart.fmt["y_axis"].get("log", False)
     ax = chart.ax
@@ -68,11 +70,11 @@ def category_scatter(
         size = marker_size("s", min((looks[c].size for c in cats), default=5))
         kw = dict(linestyle="none", marker="s", markersize=size, color=styles.config()["point_cloud"])
         shown = chart.inside(bg[x], bg[y])
-        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label="Background", clip_on=False,
+        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label=chart.text("Background"), clip_on=False,
                 markevery=list(shown), **kw)[0].set_in_layout(False)
         if shown.any():
             handles.append(Line2D([], [], **kw))
-            labels.append("Background")
+            labels.append(chart.text("Background"))
 
     data = df.drop_nulls([x, y])
     if xlog:
@@ -97,6 +99,8 @@ def category_scatter(
             handles.append(Line2D([], [], **kw))
             labels.append(str(cat))
     if not data.height:
-        ax.text(0.5, 0.5, "No data for the current selection", transform=ax.transAxes, ha="center", va="center")
-    chart.legend(handles, labels, title=_legend_title(category))
+        ax.text(0.5, 0.5, chart.text("No data for the current selection"), transform=ax.transAxes,
+                ha="center", va="center")
+    title = _legend_title(category)
+    chart.legend(handles, labels, title=title and chart.text(title))
     return chart.fig

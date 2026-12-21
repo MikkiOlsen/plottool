@@ -231,6 +231,20 @@ button.link:hover { text-decoration-color: currentColor; }
 .downloads a { margin-left: 8px; color: var(--muted); text-decoration: none; }
 .downloads a:hover { color: var(--ink); text-decoration: underline; }
 
+/* EN | DA at the right of the top bar: the language of the texts in the figures */
+.lang-switch {
+  margin-left: auto;
+  display: flex; padding: 2px; gap: 2px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+}
+.lang-switch button {
+  padding: 2px 8px; border: 0; border-radius: 4px;
+  background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--ink-text); cursor: default; }
+
 /* A figure's own axes, folded away under its caption */
 .axes-edit { border-top: 1px solid var(--border); padding: 6px 12px; }
 .axes-edit summary { cursor: pointer; color: var(--muted); }

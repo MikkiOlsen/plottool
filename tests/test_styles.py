@@ -16,9 +16,12 @@ def test_known_category_styles():
     assert (s.fill, s.edge, s.marker, s.size) == ("#FFFFFF", "#0070C0", "^", 6)
 
 
-def test_unstyled_category_is_legacy_black_square():
-    s = styles.marker_styles("WETH_GEOL", ["H9 - NOPE"])["H9 - NOPE"]
-    assert (s.fill, s.edge, s.marker, s.size) == ("#000000", "#000000", "s", 15)
+def test_unstyled_categories_get_distinct_default_colours():
+    looks = styles.marker_styles("WETH_GEOL", ["H2 - K", "H2 - KSK1", "H3 - K", "H4 - K"])
+    assert looks["H2 - KSK1"].fill == "#0070C0"  # style rows still win
+    unstyled = [looks[v] for v in ("H2 - K", "H3 - K", "H4 - K")]
+    assert [s.fill for s in unstyled] == ["#1F77B4", "#FF7F0E", "#2CA02C"]  # matplotlib C0, C1, C2
+    assert all(s.edge == s.fill and s.marker == "o" and s.size == 6 for s in unstyled)
 
 
 def test_series_order_is_alphabetical_like_excel_sort():

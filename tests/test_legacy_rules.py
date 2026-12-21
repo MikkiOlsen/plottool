@@ -82,9 +82,10 @@ def test_every_scatter_series_like_legacy(tables):
         want = ref.series(rows, p["x"], p["y"], p["category"], axes["x_axis"].get("log"), axes["y_axis"].get("log"))
         got = drawn_series(spec, data)
         assert list(got) == list(want), f"{spec.id}: series order"
+        values = sorted({r[p["category"]] for r in rows if r[p["category"]] is not None}, key=ref.excel_sort_key)
         for cat, pts in want.items():
             assert got[cat]["points"] == Counter((norm(x), norm(y)) for x, y in pts), f"{spec.id}: {cat}"
-            marker, size, fill, edge = ref.marker(p["category"], cat)
+            marker, size, fill, edge = ref.marker(p["category"], cat, values)
             # matplotlib size that draws as large as Excel's (measured, figures/scatter.py)
             assert got[cat]["style"] == (marker, pytest.approx(scatter.marker_size(marker, size)), fill, edge), \
                 f"{spec.id}: {cat} style"

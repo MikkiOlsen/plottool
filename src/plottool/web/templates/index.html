@@ -15,6 +15,11 @@
       <h1>Plot tool</h1>
       <span class="version" title="Database: {{ db_url or 'none (uploaded files)' }}">v{{ version }}</span>
     </div>
+    {# the language of the texts in every figure; app.js redraws the figures shown and remembers it #}
+    <div class="lang-switch" role="group" aria-label="Language of the figures">
+      <button type="button" data-lang="en" aria-pressed="true" title="Figures in English">EN</button>
+      <button type="button" data-lang="da" aria-pressed="false" title="Figures in Danish">DA</button>
+    </div>
   </header>
   <div id="connection" class="connection" role="alert" hidden></div>
 
@@ -66,6 +71,7 @@
         </label>
         {# the axes set under each figure, kept per project by app.js #}
         <input type="hidden" name="axes" id="axes" value="">
+        <input type="hidden" name="lang" id="lang" value="en">
         <p class="small muted">Set a figure's axes yourself under the figure, once it is made.</p>
       </details>
 

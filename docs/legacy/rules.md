@@ -51,9 +51,12 @@ tool contains is in [inventory.md](inventory.md). The legacy bugs are numbered a
 - **Series**: one per category value, alphabetical (case-insensitive). The legend has only the
   categories with a point (or curve) drawn.
 - **Styles** from `config/styles.json` (the Settings sheet): marker, size, fill and edge colour per
-  category; line colour, dash and width per geology code on the grain size chart. A category
-  without a style row: black square, size 15 (10 for other kinds of category); a grain size curve
-  without one: grey RGB(180,180,180), solid, 1 pt. Marker sizes are converted so they draw as
+  category; line colour, dash and width per geology code on the grain size chart. A grain size
+  curve without a style row: grey RGB(180,180,180), solid, 1 pt. A category without one is not
+  copied: the legacy tool draws them all as the same black square (size 15, 10 for other kinds of
+  category); the new tool gives them matplotlib's default colours (tab10, in series order) as
+  circles of size 6, so they can be told apart (decided 2026-12-21; e.g. "H3 - K", where the
+  Settings sheet only has the limestone subtypes). Marker sizes are converted so they draw as
   large as Excel's.
 - The look (fonts, gridlines, legend place, figure sizes) is the tool's own.
 - Chart 5 / 15 (distribution per geology unit): one figure per unit.
@@ -113,5 +116,5 @@ tool contains is in [inventory.md](inventory.md). The legacy bugs are numbered a
   by position and treats an empty depth as 0; the new tool reads the columns by name and leaves a
   sample without depth out of the geology lookup (NA). On a real export both gave the same NA
   rows (`tools/legacy/na_diagnose.py` checks an export without showing its values).
-- Legacy titles mix Danish and English ("Vandindhold", "Vingeforsøg"); the new tool uses the
-  legacy chart's own titles.
+- Legacy titles mix Danish and English ("Vandindhold", "Vingeforsøg" on the level charts only); the
+  new tool draws every figure in English or Danish, switched with EN | DA in the top bar (`figures/language.py`).

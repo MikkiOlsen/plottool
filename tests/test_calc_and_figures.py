@@ -348,3 +348,34 @@ def test_figure_jobs_with_own_axes(conn):
         report.figure_jobs(data, ["weth_dist"], axes={"weth_dist": {"y_axis": {"max": 50}}})
     with pytest.raises(ValueError, match="ucs_bden"):
         report.figure_jobs(data, ["ucs_bden"], axes={"ucs_bden": {"y_axis": {"min": -1}}})
+
+
+def test_every_figure_text_has_a_danish_version():
+    from plottool.figures import language
+    from plottool.figures.excel import chart_format
+    texts = set()
+    for f in catalog.FIGURES:
+        fmt = chart_format(f.legacy)
+        drawn = [fmt["x_axis"], fmt["y_axis"]] + ([fmt] if f.kind != "class_distribution" else [])
+        texts |= {part["title"]["text"] for part in drawn if part.get("title")}  # the bar charts make their titles
+        texts |= {d["text"] for d in fmt.get("decorations", []) if d["kind"] == "text" and f.kind != "plasticity"}
+    assert [t for t in texts if language.ENGLISH.get(t, t) not in language.DANISH] == []
+
+
+@pytest.mark.parametrize(("figure", "english", "danish"), [
+    ("vane_level", ["Vane test results", "Undisturbed Vane Shear Strength (kPa)", "Level (m DVR90)"],
+     ["Vingeforsøg", "Vingestyrke (kPa)", "Kote (m DVR90)"]),
+    ("vane_depth", ["Vane test results", "Undisturbed Vane Shear Strength (kPa)", "Depth (m b.g.)"],
+     ["Vingeforsøg", "Vingestyrke (kPa)", "Dybde (m u.t.)"]),
+    ("soil_mc_level", ["Moisture content of soil", "Moisture content (%)", "Level (m DVR90)"],
+     ["Vandindhold", "Vandindhold (%)", "Kote (m DVR90)"]),
+    ("soil_mc_depth", ["Moisture content of soil", "Moisture content (%)", "Depth (m b.g.)"],
+     ["Vandindhold", "Vandindhold (%)", "Dybde (m u.t.)"]),
+])
+def test_level_and_depth_charts_in_english_and_danish(conn, figure, english, danish):
+    # the legacy level charts of these two are Danish and their depth charts English
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    job = report.figure_jobs(data, [figure])[0]
+    for lang, expected in (("en", english), ("da", danish)):
+        ax = job.make(job.df, **job.kwargs, lang=lang).axes[0]
+        assert [ax.get_title(), ax.get_xlabel(), ax.get_ylabel()] == expected

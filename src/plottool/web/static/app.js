@@ -13,7 +13,7 @@ function updateCounts() {
   });
 }
 
-// Which geology codes a soil type ticks: only its own (cohesive, frictional or rock/kalk), never
+// Which geology codes a soil type ticks: only its own (cohesive, frictional or limestone), never
 // organic soils, fill or unknown codes.
 function soilTypeWants(type, box) {
   return type === "all" || box.dataset.soil === type;
@@ -84,6 +84,31 @@ function fillAxes() {
   document.getElementById("axes").value = project ? JSON.stringify(loadAxes(project.value)) : "";
 }
 
+// The language of the figures (EN | DA in the top bar), kept in this browser for every project. It is
+// sent with each run; switching it points every figure and download on the page at that language,
+// so the figures shown are drawn again in it without running again.
+function setLanguage(lang) {
+  document.getElementById("lang").value = lang;
+  document.querySelectorAll(".lang-switch [data-lang]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+  });
+  try { localStorage.setItem("plottool-lang", lang); } catch { /* not remembered */ }
+  document.querySelectorAll('#results img[src^="/fig/"], #results a[href^="/fig/"], #results a[href^="/download/"]')
+    .forEach((el) => {
+      const attr = el.tagName === "IMG" ? "src" : "href";
+      const url = new URL(el.getAttribute(attr), location.origin);
+      if (url.searchParams.get("lang") === (lang === "en" ? null : lang)) return;
+      if (lang === "en") url.searchParams.delete("lang");
+      else url.searchParams.set("lang", lang);
+      el.setAttribute(attr, url.pathname + url.search);
+      if (attr === "src") el.closest(".card").classList.remove("loaded", "failed");  // shimmer until redrawn
+    });
+}
+
+function storedLanguage() {
+  try { return localStorage.getItem("plottool-lang") === "da" ? "da" : "en"; } catch { return "en"; }
+}
+
 function resetSelections() {
   const key = selectionKey();
   try { if (key) localStorage.removeItem(key); } catch { /* storage blocked */ }
@@ -95,6 +120,7 @@ function resetSelections() {
 
 document.querySelector("form.panel").addEventListener("submit", saveSelections);
 updateReady();
+setLanguage(storedLanguage());
 
 // Figure viewer: a click on a figure opens it large in a <dialog>. Ctrl/middle-click still opens
 // the SVG in a new tab, because the figure is a normal link.
@@ -143,6 +169,11 @@ document.addEventListener("click", (event) => {
   }
   // "All / None" buttons: data-check = checkbox name, optional data-section, data-value = 1/0.
   // While a search hides some rows, they only tick or untick the rows still shown.
+  const lang = event.target.closest(".lang-switch [data-lang]");
+  if (lang) {
+    setLanguage(lang.dataset.lang);
+    return;
+  }
   if (event.target.closest("[data-reset]")) {
     resetSelections();
     return;
@@ -215,15 +246,42 @@ document.addEventListener("change", (event) => {
 // htmx does nothing visible when a request fails, so say so in a banner under the top bar.
 // It goes away again after the next request that works.
 const connection = document.getElementById("connection");
+let reconnectTimer = null;
 
 function showConnectionProblem(text) {
+  stopReconnecting();
   connection.textContent = text;
   connection.hidden = false;
 }
 
-document.body.addEventListener("htmx:sendError", () => {
-  showConnectionProblem("Lost the connection to the plot tool server. Check that it is still running, then try again.");
-});
+function stopReconnecting() {
+  clearInterval(reconnectTimer);
+  reconnectTimer = null;
+}
+
+// Once a second, ask the server for a small static file; the dots count up to three and start over.
+// The banner goes as soon as the server answers.
+function startReconnecting() {
+  if (reconnectTimer) return;
+  let attempt = 0;
+  const show = () => (connection.textContent = `Connection lost. Please wait - attempting to reestablish${".".repeat(attempt % 3 + 1)}`);
+  show();
+  connection.hidden = false;
+  reconnectTimer = setInterval(async () => {
+    attempt += 1;
+    show();
+    try {
+      await fetch("/static/style.css", { method: "HEAD", cache: "no-store" });
+    } catch {
+      return;  // still down
+    }
+    if (!reconnectTimer) return;  // something else took over the banner meanwhile
+    stopReconnecting();
+    connection.hidden = true;
+  }, 1000);
+}
+
+document.body.addEventListener("htmx:sendError", startReconnecting);
 
 document.body.addEventListener("htmx:responseError", (event) => {
   const xhr = event.detail.xhr;
@@ -235,7 +293,9 @@ document.body.addEventListener("htmx:responseError", (event) => {
 });
 
 document.body.addEventListener("htmx:afterRequest", (event) => {
-  if (event.detail.successful) connection.hidden = true;
+  if (!event.detail.successful) return;
+  stopReconnecting();
+  connection.hidden = true;
 });
 
 document.body.addEventListener("htmx:afterSwap", (event) => {

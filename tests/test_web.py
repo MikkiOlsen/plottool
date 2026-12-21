@@ -84,6 +84,30 @@ def test_own_axes(client):
     assert client.post("/run", data={**data, "axes": "not json"}).status_code == 200
 
 
+def test_figure_language(client):
+    page = client.get("/")
+    assert 'class="lang-switch"' in page.text and 'name="lang"' in page.text
+    data = {"project": "DEMO-001", "locations": ["B001", "B002"], "figures": ["vane_level"], "lang": "da"}
+    result = client.post("/run", data=data)
+    run_id = re.search(r'<img src="/fig/(\w+)/', result.text).group(1)
+    # the run made in Danish points its figure, downloads and zip at the Danish figures
+    assert f'<img src="/fig/{run_id}/vane_level.svg?lang=da"' in result.text
+    assert f'href="/fig/{run_id}/vane_level.pdf?lang=da&amp;download=1"' in result.text
+    assert f'href="/download/{run_id}.zip?lang=da"' in result.text
+    danish = client.get(f"/fig/{run_id}/vane_level.svg?lang=da").content
+    english = client.get(f"/fig/{run_id}/vane_level.svg").content
+    assert "Vingeforsøg".encode() in danish and b"Vane test results" in english
+    assert client.get(f"/fig/{run_id}/vane_level.svg?lang=de").status_code == 422
+    with zipfile.ZipFile(io.BytesIO(client.get(f"/download/{run_id}.zip?lang=da").content)) as zf:
+        assert zf.read("svg/vane_level.svg") == danish
+
+    # new axes are drawn in the language shown, and the figure is drawn again in both
+    card = client.post(f"/axes/{run_id}/vane_level", data={"y_axis_max": "auto", "lang": "da"})
+    assert f'src="/fig/{run_id}/vane_level.svg?lang=da&amp;v=1"' in card.text
+    assert not web.runs[run_id]["cache"]
+    assert client.post("/run", data={**data, "lang": "de"}).status_code == 422
+
+
 def test_unknown_run_is_404(client):
     assert client.get("/fig/nope/ucs_level.svg").status_code == 404
     assert client.get("/download/nope.zip").status_code == 404
