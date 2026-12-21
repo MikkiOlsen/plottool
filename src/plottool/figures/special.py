@@ -14,8 +14,7 @@ from .excel import ExcelChart
 LABELS = {"H0": "Core Loss"}  # the legacy pivots call class 0 "Core Loss"
 
 
-def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", axes: dict | None = None,
-               **_unused) -> Figure:
+def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", axes: dict | None = None, **_unused) -> Figure:
     """One curve per sample (LEGEND = geology#sample), line style per geology code (legacy tblPSD),
     the fraction table under the curves (decorations of the legacy chart), one legend entry per code
     with a curve drawn."""
@@ -51,7 +50,7 @@ def units_in(df: pl.DataFrame) -> list[str]:
 
 
 def class_distribution(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, unit: str | None = None,
-                       title: str = "", **_unused) -> Figure:
+                       **_unused) -> Figure:
     """Column chart: % of logged thickness per class (Chart 6 / 16), or for one geology unit
     (Chart 5 / 15, unit=...). Titled like the legacy pivot chart: 'Induration Distribution - BZ / CR'."""
     if unit is not None:
@@ -69,8 +68,7 @@ def class_distribution(df: pl.DataFrame, *, cls: str, classes: list[str], legacy
     return chart.fig
 
 
-def class_vs_level(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, title: str = "",
-                   **_unused) -> Figure:
+def class_vs_level(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, **_unused) -> Figure:
     """100 % stacked horizontal bars: class distribution per 1 m level band (legacy Level_ID, the
     level rounded down), lowest band at the bottom, no gaps (Chart 14 / 17)."""
     chart = ExcelChart(legacy, height_cm=14.0)

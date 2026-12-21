@@ -137,13 +137,14 @@ a { color: var(--ink); }
 .panel-footer .reset { margin: 8px 0 0; text-align: center; }
 .row-between { display: flex; justify-content: space-between; align-items: baseline; }
 
-select {
+select, .filter {
   width: 100%; padding: 7px 8px;
   border: 1px solid var(--border); border-radius: 6px;
   background: var(--surface); color: var(--text); font: inherit;
 }
 
 .check { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
+.check[hidden] { display: none; }
 .check input { accent-color: var(--ink); }
 
 button.link {
@@ -281,7 +282,7 @@ button.link:hover { text-decoration-color: currentColor; }
 .count { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .presets { margin-left: auto; font-weight: 400; }
 .group > summary:not(:has(.presets))::after { margin-left: auto; }
-.group > .check-list, .group > .hint { margin-top: 8px; }
+.group > .check-list, .group > .hint, .group > .filter { margin-top: 8px; }
 .hint { margin: 4px 0; }
 .subgroup { margin-top: 10px; }
 .sub-label { font-weight: 600; }
@@ -291,7 +292,12 @@ button.link:hover { text-decoration-color: currentColor; }
   padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
 }
 .check-list.chips { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
-.soil-toggles { display: flex; gap: 16px; margin-top: 8px; }
+.segmented { display: inline-flex; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented label { padding: 4px 12px; cursor: pointer; }
+.segmented label + label { border-left: 1px solid var(--border); }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label:has(input:checked) { background: var(--ink); color: var(--ink-text); }
+.segmented label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
 .option { margin-top: 10px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 

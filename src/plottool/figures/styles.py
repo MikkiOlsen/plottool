@@ -64,14 +64,17 @@ SOIL_CLASSES = {"cohesive": ("ler", "silt"), "frictional": ("sand", "grus", "ste
 
 
 def soil_class(code: str) -> str | None:
-    """"cohesive" or "frictional" from the last word of the soil name in the Settings sheet
-    ("Moræneler", "Fyld, sand"); None for organic soils, other fill, limestone and unknown codes.
-    Sub-layers ("TL1", named "Øvre") take the class of their parent code ("TL")."""
+    """"cohesive" (clay, silt) or "frictional" (sand, gravel, stones) from the last word of the
+    soil name in the Settings sheet ("Moræneler", "Fyld, sand"); "rock" for the Kalk group; None
+    for organic soils, other fill and unknown codes. Sub-layers ("TL1", named "Øvre") take the
+    class of their parent code ("TL")."""
     table = config()["GEOL_LEG_C"]
     for key in (code, code.rstrip("0123456789")):
         s = table.get(key)
-        if not s or s.get("group") == "Kalk":
+        if not s:
             continue
+        if s.get("group") == "Kalk":
+            return "rock"
         name = s["name"].strip().lower()
         for cls, endings in SOIL_CLASSES.items():
             if name.endswith(endings):

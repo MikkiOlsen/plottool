@@ -22,7 +22,8 @@ def test_full_flow(client):
 
     filters = client.get("/filters", params={"project": "DEMO-001"})
     assert "B001" in filters.text and "BZ" in filters.text and "H2" in filters.text
-    assert 'data-soil-toggle="cohesive"' in filters.text and 'value="ML" data-soil="cohesive"' in filters.text
+    assert 'data-filter="locations"' in filters.text  # search box above the points
+    assert 'name="soil_type" value="cohesive"' in filters.text and 'value="ML" data-soil="cohesive"' in filters.text
 
     result = client.post("/run", data={
         "project": "DEMO-001",

@@ -54,7 +54,6 @@ MAX_RUNS = 10  # finished runs kept in memory; the oldest is dropped first
 MAX_SOURCES = 10  # uploaded files kept; the oldest is deleted first
 MAX_UPLOAD_MB = 50
 MEDIA_TYPES = {"svg": "image/svg+xml", "png": "image/png", "pdf": "application/pdf"}
-TABLE_NOTE = stats.NOTE
 
 templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -182,7 +181,7 @@ def upload(request: Request, file: UploadFile = File()):
 @app.get("/filters", response_class=HTMLResponse)
 def filters(request: Request, project: str, source: str = ""):
     with _connection(source) as conn:
-        locs = queries.locations(conn, project).to_dicts()
+        locs = queries.group(conn, "LOCA", project).to_dicts()
         geology = queries.geology_codes(conn, project)
         weathering = queries.weathering_classes(conn, project)
     return templates.TemplateResponse(request, "_filters.html", {
@@ -256,7 +255,7 @@ def run(
                             for s, specs in _sections(catalog.FIGURES, catalog.SECTIONS)],
         "n_figures": len(jobs),
         "tables": [(spec, df.columns, df.rows()) for spec, df in table_results],
-        "note": TABLE_NOTE,
+        "note": stats.NOTE,
         "rows": sum(df.height for df in filtered.values()),
         "query_s": query_s,
         "calc_s": calc_s,
@@ -392,7 +391,7 @@ def _attachment(content: bytes, media_type: str, filename: str) -> Response:
 @app.get("/tables/{run_id}.xlsx")
 def tables_xlsx(run_id: str):
     run = _get_run(run_id)
-    return _attachment(to_xlsx(run["tables"], TABLE_NOTE),
+    return _attachment(to_xlsx(run["tables"], stats.NOTE),
                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                        f"{run['project']}_tables.xlsx")
 
@@ -408,5 +407,5 @@ async def download(run_id: str):
             for name, files in zip(run["jobs"], contents):
                 zf.writestr(f"{fmt}/{name}.{fmt}", files[fmt])
         if run["tables"]:
-            zf.writestr("tables.xlsx", to_xlsx(run["tables"], TABLE_NOTE))
+            zf.writestr("tables.xlsx", to_xlsx(run["tables"], stats.NOTE))
     return _attachment(buf.getvalue(), "application/zip", f"{run['project']}_figures.zip")

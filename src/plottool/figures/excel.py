@@ -255,7 +255,6 @@ class ExcelChart:
         # bars start at 0, so the value axis always includes it
         vs = Scale(0.0, 1.0, False, [i / 5 for i in range(6)]) if stacked100 else axis_scale(
             [0.0, *values], vf, value_axis)
-        self.vscale = vs
         self._value_axis(value_axis, vf, vs, horizontal=bars_horizontal)
         n = max(len(categories), 1)
         (self.ax.set_ylim if bars_horizontal else self.ax.set_xlim)(-0.5, n - 0.5)
@@ -270,7 +269,7 @@ class ExcelChart:
                 (self.ax.set_ylabel if axis is self.ax.yaxis else self.ax.set_xlabel)(f["title"]["text"])
 
     def legend(self, handles: list, labels: list[str], title: str | None = None):
-        if handles and len(handles) > 1:
+        if len(handles) > 1:
             for h in handles:  # big data markers would run together in the legend
                 if hasattr(h, "get_markersize") and h.get_markersize() > LEGEND_MARKER_MAX:
                     h.set_markersize(LEGEND_MARKER_MAX)

@@ -7,6 +7,9 @@
 
 <details class="group" open>
   <summary class="field-label">Points <span class="count" data-count="locations"></span>{{ presets("locations") }}</summary>
+  {% if locations %}
+  <input type="search" class="filter" data-filter="locations" placeholder="Search points" aria-label="Search points">
+  {% endif %}
   <div class="check-list scroll">
     {% for loc in locations %}
     <label class="check">
@@ -21,11 +24,12 @@
 
 <details class="group">
   <summary class="field-label">Geology <span class="count" data-count="geology"></span>{{ presets("geology") }}</summary>
-  {% set classes = geology.values() | select | unique | list %}
-  {% if classes %}
-  <div class="soil-toggles small">
-    {% for cls in ["cohesive", "frictional"] if cls in classes %}
-    <label class="check"><input type="checkbox" data-soil-toggle="{{ cls }}" checked> {{ cls | capitalize }}</label>
+  {% set classes = geology.values() | list %}
+  {% if "cohesive" in classes or "frictional" in classes or "rock" in classes %}
+  <div class="segmented small" role="radiogroup" aria-label="Soil type" title="Ticks only these codes; organic soils and fill are unticked">
+    {% for cls, label in [("all", "All"), ("cohesive", "Cohesive"), ("frictional", "Frictional"), ("rock", "Limestone")]
+       if cls == "all" or cls in classes %}
+    <label><input type="radio" name="soil_type" value="{{ cls }}" data-soil-type{% if cls == "all" %} checked{% endif %}> {{ label }}</label>
     {% endfor %}
   </div>
   {% endif %}

@@ -40,11 +40,6 @@ def test_every_group_can_be_read(conn):
         assert df.columns == columns, name
 
 
-def test_location_filter(conn):
-    df = queries.group(conn, "LNMC", "DEMO-001", ["B001", "B002"])
-    assert set(df["LOCA_ID"].unique()) <= {"B001", "B002"} and df.height > 0
-
-
 def test_only_known_tables_can_be_queried(conn):
     with pytest.raises(KeyError):
         queries.group(conn, "LOCA; DROP TABLE LOCA", "DEMO-001")

@@ -49,7 +49,7 @@ class AgsWorkbook:
         name = proj["PROJ_NAME"] if "PROJ_NAME" in proj.columns else proj["PROJ_ID"]
         return pl.DataFrame({"PROJ_ID": proj["PROJ_ID"], "PROJ_NAME": name})
 
-    def read_group(self, name: str, columns: list[str], locations=None) -> pl.DataFrame:
+    def read_group(self, name: str, columns: list[str]) -> pl.DataFrame:
         """The export holds one project, so the project argument isn't needed."""
         df = self.sheet(name)
         issues = {"missing_sheet": name not in self.sheets,
@@ -72,10 +72,7 @@ class AgsWorkbook:
         issues["no_loca_id"] = int(result["LOCA_ID"].is_null().sum())
         issues["rows"] = result.height - issues["no_loca_id"]
         self.issues[name] = issues
-        result = result.filter(pl.col("LOCA_ID").is_not_null())
-        if locations:
-            result = result.filter(pl.col("LOCA_ID").is_in(list(locations)))
-        return result.sort("LOCA_ID", maintain_order=True)
+        return result.filter(pl.col("LOCA_ID").is_not_null()).sort("LOCA_ID", maintain_order=True)
 
     def check(self, groups: dict[str, list[str]]) -> dict[str, dict]:
         """Read every group (group -> columns, e.g. queries.GROUPS) and say what didn't read cleanly,

@@ -32,7 +32,7 @@ def test_dk_number(value, decimals, expected):
 @pytest.mark.parametrize("code, expected", [
     ("ML", "cohesive"), ("DI", "cohesive"), ("FYL", "cohesive"), ("GL", "cohesive"), ("TL1", "cohesive"),
     ("MS", "frictional"), ("DG2", "frictional"), ("MST", "frictional"), ("FYS", "frictional"),
-    ("PT", None), ("FYSL", None), ("KGR", None), ("BZ", None),
+    ("PT", None), ("FYSL", None), ("KGR", "rock"), ("BZ", None),
 ])
 def test_soil_class(code, expected):
     assert soil_class(code) == expected

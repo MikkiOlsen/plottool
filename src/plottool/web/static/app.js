@@ -6,13 +6,17 @@ function updateCounts() {
     const checked = [...boxes].filter((b) => b.checked).length;
     el.textContent = boxes.length ? `${checked}/${boxes.length}` : "";
   });
-  // Cohesive / Frictional show whether all, some or none of their geology codes are ticked.
-  document.querySelectorAll("[data-soil-toggle]").forEach((toggle) => {
-    const boxes = [...document.querySelectorAll(`input[data-soil="${toggle.dataset.soilToggle}"]`)];
-    const checked = boxes.filter((b) => b.checked).length;
-    toggle.checked = checked === boxes.length;
-    toggle.indeterminate = checked > 0 && checked < boxes.length;
+  // All / Cohesive / Frictional stays selected only while the geology ticks still match it.
+  document.querySelectorAll("[data-soil-type]").forEach((radio) => {
+    radio.checked = [...document.querySelectorAll('input[name="geology"]')]
+      .every((box) => box.checked === soilTypeWants(radio.value, box));
   });
+}
+
+// Which geology codes a soil type ticks: only its own (cohesive, frictional or rock/kalk), never
+// organic soils, fill or unknown codes.
+function soilTypeWants(type, box) {
+  return type === "all" || box.dataset.soil === type;
 }
 
 // "Make figures" only works once there is a project (an uploaded file, or the database).
@@ -137,7 +141,8 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  // "All / None" buttons: data-check = checkbox name, optional data-section, data-value = 1/0
+  // "All / None" buttons: data-check = checkbox name, optional data-section, data-value = 1/0.
+  // While a search hides some rows, they only tick or untick the rows still shown.
   if (event.target.closest("[data-reset]")) {
     resetSelections();
     return;
@@ -147,6 +152,7 @@ document.addEventListener("click", (event) => {
     event.preventDefault();  // the buttons sit inside <summary>; don't open/close the group
     const section = button.dataset.section;
     document.querySelectorAll(`input[name="${button.dataset.check}"]`).forEach((box) => {
+      if (box.closest(".check")?.hidden) return;
       if (!section || box.dataset.section === section) box.checked = button.dataset.value === "1";
     });
     updateCounts();
@@ -187,10 +193,21 @@ function excelClipboard(table) {
   return new ClipboardItem({ "text/plain": new Blob([tsv], { type: "text/plain" }) });
 }
 
+// Search box above a check list: hides the rows whose value doesn't contain the text (any case).
+// Hidden boxes keep their tick and are still sent with the form.
+document.addEventListener("input", (event) => {
+  if (!event.target.matches("[data-filter]")) return;
+  const text = event.target.value.trim().toLowerCase();
+  document.querySelectorAll(`input[name="${event.target.dataset.filter}"]`).forEach((box) => {
+    box.closest(".check").hidden = !box.value.toLowerCase().includes(text);
+  });
+});
+
 document.addEventListener("change", (event) => {
-  const soil = event.target.dataset.soilToggle;
-  if (soil) {
-    document.querySelectorAll(`input[data-soil="${soil}"]`).forEach((box) => (box.checked = event.target.checked));
+  if (event.target.matches("[data-soil-type]")) {
+    document.querySelectorAll('input[name="geology"]').forEach((box) => (box.checked = soilTypeWants(event.target.value, box)));
+    updateCounts();
+    return;
   }
   if (event.target.matches("input[type=checkbox]")) updateCounts();
 });

@@ -8,7 +8,6 @@ and there is no GUI backend to configure.
 import matplotlib as mpl
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.ticker import FuncFormatter, NullFormatter
 
 CM = 1 / 2.54
 TEXT_WIDTH_CM = 16.0  # text width in the Word report template
@@ -50,17 +49,6 @@ def dk_number(x: float, decimals: int | None = None) -> str:
     text = f"{x:.6g}" if decimals is None else f"{x:,.{decimals}f}"
     text = text.translate(str.maketrans(",.", ".,"))
     return text.replace("-", "−")  # proper minus sign, as in printed reports
-
-
-def danish_axes(ax: Axes, x: bool = True, y: bool = True) -> None:
-    """Decimal comma on numeric axes; on log axes only the decades are labelled."""
-    formatter = FuncFormatter(lambda v, _pos: dk_number(v))
-    for axis, scale, use in ((ax.xaxis, ax.get_xscale(), x), (ax.yaxis, ax.get_yscale(), y)):
-        if not use:
-            continue
-        axis.set_major_formatter(formatter)
-        if scale == "log":
-            axis.set_minor_formatter(NullFormatter())
 
 
 def new_figure(width_cm: float = TEXT_WIDTH_CM, height_cm: float = 12.0) -> tuple[Figure, Axes]:

@@ -37,35 +37,22 @@ GROUPS = {
 }
 
 
-def _placeholders(values) -> str:
-    return ",".join("?" * len(values))
-
-
 def projects(conn) -> pl.DataFrame:
     if hasattr(conn, "projects"):
         return conn.projects()
     return query(conn, "SELECT PROJ_ID, PROJ_NAME FROM PROJ ORDER BY PROJ_ID")
 
 
-def group(conn, name: str, project: str, locations=None) -> pl.DataFrame:
-    """All rows of one AGS group for a project (optionally only some locations)."""
+def group(conn, name: str, project: str) -> pl.DataFrame:
+    """All rows of one AGS group for a project."""
     columns = GROUPS[name]  # KeyError for anything not in the list
     if hasattr(conn, "read_group"):
-        return conn.read_group(name, columns, locations)
-    sql = f"SELECT {', '.join(columns)} FROM {name} WHERE PROJ_ID = ?"
-    params = [project]
-    if locations:
-        sql += f" AND LOCA_ID IN ({_placeholders(locations)})"
-        params += list(locations)
-    return query(conn, sql + " ORDER BY LOCA_ID", params)
+        return conn.read_group(name, columns)
+    return query(conn, f"SELECT {', '.join(columns)} FROM {name} WHERE PROJ_ID = ? ORDER BY LOCA_ID", [project])
 
 
 def all_groups(conn, project: str) -> dict[str, pl.DataFrame]:
     return {name: group(conn, name, project) for name in GROUPS}
-
-
-def locations(conn, project: str) -> pl.DataFrame:
-    return group(conn, "LOCA", project)
 
 
 def geology_codes(conn, project: str) -> list[str]:

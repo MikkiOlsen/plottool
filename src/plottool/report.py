@@ -62,7 +62,7 @@ def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
         if legacy_filter and kind.from_sheet:
             df = ds.legacy_chart_rows(spec.dataset, df)
         df = df.select(kind.columns(spec.params))  # only what the figure needs goes to the worker process
-        kwargs = dict(spec.params, title=spec.title, legacy=spec.legacy)
+        kwargs = dict(spec.params, legacy=spec.legacy)
         if background is not None and kind.background:
             kwargs["background"] = background[spec.dataset].select(spec.params["x"], spec.params["y"])
         if kwargs.pop("by_geology", False):  # legacy Chart 5 / 15: one chart per geology unit
