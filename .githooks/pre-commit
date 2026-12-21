@@ -1,0 +1,16 @@
+#!/bin/sh
+# Ruff before every commit, as the GitHub check runs it: fix what ruff can fix in the staged
+# Python files and stage those fixes, then check again; the commit stops only on what's left.
+# Enable once per clone: git config core.hooksPath .githooks
+# Skip once: git commit --no-verify
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
+[ -z "$files" ] && exit 0
+
+uv run ruff check --fix --quiet $files >/dev/null  # what remains is reported by the second run
+git add $files
+
+if ! uv run ruff check $files; then
+    echo "pre-commit: ruff found errors it can't fix itself (above). Fix them and commit again."
+    exit 1
+fi

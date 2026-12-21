@@ -70,7 +70,8 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
         if key == "title":
             fmt["title"] = {**(fmt.get("title") or {}), "text": _title(user)}
             continue
-        if key not in ("x_axis", "y_axis") or not isinstance(user, dict) or not set(user) <= {"min", "max", "log", "title"}:
+        if (key not in ("x_axis", "y_axis") or not isinstance(user, dict)
+                or not set(user) <= {"min", "max", "log", "title"}):
             raise ValueError(f"unknown axis setting: {key}: {user!r}")
         axis = dict(fmt[key])
         if "title" in user:

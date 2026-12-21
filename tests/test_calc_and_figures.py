@@ -7,8 +7,8 @@ from plottool import report
 from plottool.calc import datasets as ds
 from plottool.export import to_bytes
 from plottool.figures import catalog
-from plottool.figures.style import dk_number
 from plottool.figures.language import text
+from plottool.figures.style import dk_number
 from plottool.figures.styles import soil_class
 from plottool.tables import stats
 
