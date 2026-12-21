@@ -1,6 +1,7 @@
 """Command line entry point: `uv run plottool --help`."""
 
 import argparse
+import json
 from pathlib import Path
 
 from . import report
@@ -36,6 +37,8 @@ def main(argv=None) -> None:
     run.add_argument("--out", type=Path, default=Path("out"))
     run.add_argument("--formats", default="svg,png")
     run.add_argument("--workers", type=int, default=2)
+    run.add_argument("--axes", type=Path, help="JSON file with your own axis settings per figure name, e.g. "
+                     '{"ucs_bden": {"y_axis": {"min": 1, "max": "auto", "log": true}}}')
 
     serve = sub.add_parser("serve", help="start the web app")
     serve.add_argument("--db", help="database url, e.g. sqlite:///data/demo.sqlite "
@@ -69,7 +72,14 @@ def main(argv=None) -> None:
                 _print_check(conn.check(queries.GROUPS))
             raw = report.load(conn, project)
         data = report.calculate(raw)
-        figures = report.render_all(report.figure_jobs(data), formats, args.workers)
+        axes = json.loads(args.axes.read_text(encoding="utf-8")) if args.axes else None
+        try:
+            jobs = report.figure_jobs(data, axes=axes)
+        except ValueError as e:
+            parser.error(f"--axes: {e}")
+        for name in set(axes or {}) - {job.name for job in jobs}:
+            print(f"  --axes: no figure called {name}")
+        figures = report.render_all(jobs, formats, args.workers)
         out = args.out / project
         out.mkdir(parents=True, exist_ok=True)
         for name, files in figures.items():

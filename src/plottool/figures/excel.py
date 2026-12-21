@@ -7,9 +7,10 @@ format), the chart and axis titles, and the fixed decorations (plasticity chart 
 the fraction table under the grain size curves). Markers and colours come from styles.json.
 Fonts, gridlines, sizes and the legend are the tool's own.
 
-The legacy chart's fixed axis limits are always kept, also where they hide points, as in Excel.
-Where the legacy chart lets Excel choose an axis scale itself, matplotlib chooses it here
-(axis_scale): its own tick steps, with the limits rounded out to the nearest tick.
+Only the classification charts (FIXED_LIMITS: grain size, plasticity) keep the legacy chart's fixed
+axis limits, also where they hide points, as in Excel, unless the user sets the axes of a figure
+themselves (with_axes). The other figures scale to their data: matplotlib chooses the scale
+(axis_scale), its own tick steps, with the limits rounded out to the nearest tick.
 """
 
 import json
@@ -27,6 +28,8 @@ from . import style
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "chart_formats.json"
 STEPS = [1, 2, 2.5, 5, 10]  # matplotlib's default tick steps
 LEGEND_MARKER_MAX = 6  # pt: legend symbols no bigger than this
+# classification charts, whose fixed scale is part of the chart: the only ones keeping the legacy limits
+FIXED_LIMITS = {"PSD_Chart", "PLA_Chart1"}
 
 
 @cache
@@ -35,7 +38,57 @@ def formats() -> dict:
 
 
 def chart_format(legacy_name: str) -> dict:
-    return formats()["charts"][legacy_name]
+    """The legacy chart's format; its fixed axis limits only for the charts in FIXED_LIMITS, the
+    others scale to their data (matplotlib's choice, axis_scale)."""
+    fmt = formats()["charts"][legacy_name]
+    if legacy_name in FIXED_LIMITS:
+        return fmt
+    fmt = dict(fmt)
+    for key in ("x_axis", "y_axis"):
+        if fmt.get(key):  # the legacy tick step was made for the legacy range
+            fmt[key] = {k: v for k, v in fmt[key].items() if k not in ("min", "max", "major_unit")}
+    return fmt
+
+
+# ---------------------------------------------------------------- the user's own axes
+
+def with_axes(fmt: dict, axes: dict | None) -> dict:
+    """The chart format with the user's axis settings in place of the legacy ones.
+
+    axes: {"x_axis" / "y_axis": {"min": ..., "max": ..., "log": bool}}, each key optional. A limit is
+    a number, or "auto" to let the data decide; a key left out keeps the legacy setting. A limit set by
+    the user also drops the legacy tick step (made for the legacy range), and changing the scale
+    (log / linear) drops the legacy limits too. Raises ValueError for settings that can't be drawn."""
+    if not axes:
+        return fmt
+    if not isinstance(axes, dict):
+        raise ValueError(f"axis settings must be a dict, not {axes!r}")
+    fmt = dict(fmt)
+    for key, user in axes.items():
+        if key not in ("x_axis", "y_axis") or not isinstance(user, dict) or not set(user) <= {"min", "max", "log"}:
+            raise ValueError(f"unknown axis setting: {key}: {user!r}")
+        axis = dict(fmt[key])
+        if "log" in user and bool(user["log"]) != bool(axis.get("log")):
+            for k in ("min", "max", "major_unit"):
+                axis.pop(k, None)
+            axis["log"] = bool(user["log"])
+        for k in ("min", "max"):
+            if k not in user:
+                continue
+            axis.pop("major_unit", None)
+            if user[k] == "auto":
+                axis.pop(k, None)
+            elif isinstance(user[k], int | float) and not isinstance(user[k], bool) and math.isfinite(user[k]):
+                axis[k] = float(user[k])
+            else:
+                raise ValueError(f"axis {k} must be a number or 'auto', not {user[k]!r}")
+        lo, hi = axis.get("min"), axis.get("max")
+        if lo is not None and hi is not None and lo >= hi:
+            raise ValueError("the axis minimum must be below its maximum")
+        if axis.get("log") and any(v is not None and v <= 0 for v in (lo, hi)):
+            raise ValueError("a log axis needs limits above 0")
+        fmt[key] = axis
+    return fmt
 
 
 def excel_number(v: float, number_format: str = "General") -> str:
@@ -118,11 +171,12 @@ def _crossing(scale: Scale, crosses: str, crosses_at, reversed_: bool) -> tuple[
 # ---------------------------------------------------------------- figure
 
 class ExcelChart:
-    """A figure with the axes, titles and decorations of the legacy chart `legacy_name`."""
+    """A figure with the axes, titles and decorations of the legacy chart `legacy_name`, and the
+    user's own axis settings where there are any (with_axes)."""
 
     def __init__(self, legacy_name: str, title: str | None = None, width_cm: float = style.TEXT_WIDTH_CM,
-                 height_cm: float = 12.0):
-        self.fmt = chart_format(legacy_name)
+                 height_cm: float = 12.0, axes: dict | None = None):
+        self.fmt = with_axes(chart_format(legacy_name), axes)
         self.fig, self.ax = style.new_figure(width_cm, height_cm)
         self.title = title if title is not None else (self.fmt.get("title") or {}).get("text")
 

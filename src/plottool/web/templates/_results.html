@@ -19,24 +19,10 @@
 <p class="muted small no-data">No data for these figures with this data and these filters: {{ no_data | join(", ") }}.</p>
 {% endif %}
 
-{% for section, jobs in figure_sections if jobs %}
+{% for section, cards in figure_sections if cards %}
 <h3 class="section-title">{{ section }}</h3>
 <div class="grid">
-  {% for job in jobs %}
-  <figure class="card">
-    <a class="figure-link" href="/fig/{{ run_id }}/{{ job.name }}.svg" target="_blank" title="See it large">
-      <img src="/fig/{{ run_id }}/{{ job.name }}.svg" alt="{{ job.title }}">
-    </a>
-    <figcaption>
-      <span class="name" title="{{ job.title }}">{{ job.title }}</span>
-      <span class="small downloads">
-        <a href="/fig/{{ run_id }}/{{ job.name }}.svg?download=1">SVG</a>
-        <a href="/fig/{{ run_id }}/{{ job.name }}.png?download=1">PNG</a>
-        <a href="/fig/{{ run_id }}/{{ job.name }}.pdf?download=1">PDF</a>
-      </span>
-    </figcaption>
-  </figure>
-  {% endfor %}
+  {% for card in cards %}{% include "_figure.html" %}{% endfor %}
 </div>
 {% endfor %}
 

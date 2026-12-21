@@ -31,6 +31,21 @@ shown before you make figures. Uploads are kept in a temp folder only, deleted w
 (10 newest kept) or the app stops. The web app remembers the ticked figures, tables and filters per
 project in the browser.
 
+## Your own axes
+
+Every figure has the axes of its legacy chart (log scales, reversed axes); only the grain size and
+plasticity charts keep its fixed limits, the others scale to their data. For the scatter plots,
+the plasticity chart and the grain size curves you can set them yourself: limits (a number, or
+`auto` to fit the data) and log or linear scale.
+
+- Web app: "Axes" under the figure. The figure is drawn again; the settings are remembered per
+  project in the browser and used again on the next run. "Back to the legacy axes" undoes them.
+- Command line: `plottool render --axes my-axes.json`, with settings per figure name, e.g.
+  `{"ucs_bden": {"y_axis": {"min": 1, "max": "auto", "log": true}}}`.
+
+The rules (`figures/excel.py`, `with_axes`): a limit you leave out stays as in the legacy chart; a
+limit you set also drops the legacy tick step; changing the scale drops the legacy limits too.
+
 Benchmark (times each stage and logs memory):
 
 ```
@@ -109,7 +124,8 @@ come from the legacy chart it names (`config/chart_formats.json`).
 
 For a new kind of figure: write a function in `figures/` that takes a DataFrame and returns
 a `Figure` (start from `excel.ExcelChart`), add a `FigureType` for it to `catalog.TYPES`
-(the function, the columns it needs, whether the legacy chart is drawn from a data sheet),
+(the function, the columns it needs, whether the legacy chart is drawn from a data sheet, whether
+the user can set its axes: pass `axes` on to `ExcelChart`),
 and use its name as `kind` in the catalog. New data: add the AGS
 group to `data/queries.py` and, if needed, a dataset in `calc/datasets.py`.
 

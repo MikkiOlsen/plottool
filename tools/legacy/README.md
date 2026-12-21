@@ -24,9 +24,9 @@ The legacy workbook is only ever opened as a copy; the original is never changed
 The legacy run takes 5-40 minutes, mostly its import and Data Model refresh:
 
 ```
-uv run python tools/legacy/legacy_export.py data/demo-export.xlsx
-uv run --with pywin32 python tools/legacy/legacy_run.py path\to\gINT_Plotting_Tool_v3.11.xlsm data/demo-export.xlsx out/legacy
-uv run python tools/legacy/legacy_compare.py data/demo-export.xlsx out/legacy
+uv run python tools/legacy/legacy_export.py data/legacy-export.xlsx
+uv run --with pywin32 python tools/legacy/legacy_run.py path\to\gINT_Plotting_Tool_v3.11.xlsm data/legacy-export.xlsx out/legacy
+uv run python tools/legacy/legacy_compare.py data/legacy-export.xlsx out/legacy
 ```
 
 `legacy_run.py` works on a copy of the workbook and answers the macros' error dialogs itself
@@ -61,7 +61,7 @@ The figures show the legacy charts' axes, titles and decorations from
 converted by `build_chart_formats.py`. To see every legacy chart next to the new figure:
 
 ```
-uv run python tools/legacy/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare
+uv run python tools/legacy/compare_figures.py data/legacy-export.xlsx out/legacy-format out/compare
 ```
 
 then open `out/compare/index.html`.

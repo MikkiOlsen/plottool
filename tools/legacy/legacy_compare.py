@@ -1,7 +1,7 @@
 """Compare the legacy Excel tool's output (from tools/legacy/legacy_run.py) with this tool, on the same
 AGS export. Prints a report and exits non-zero if anything differs.
 
-    uv run python tools/legacy/legacy_compare.py data/demo-export.xlsx out/legacy
+    uv run python tools/legacy/legacy_compare.py data/legacy-export.xlsx out/legacy
 
 Figures: every series of every legacy chart against the matching figure (FigureSpec.legacy):
 name, order, every point, marker, size, fill and edge colour (PSD: line colour, weight, dash).
@@ -137,22 +137,18 @@ def new_series(spec, data) -> tuple[list[dict], list[str]]:
 
 
 def compare_legend(rep: Report, name: str, legacy: dict, new_legend: list[str]):
-    """Excel has a legend entry for every series, also one without a plottable point; the legacy
-    tool only deletes its helper series (Keep_, Cloud_) and the PSD's repeated sample names (X9X9)."""
+    """Excel has a legend entry for every series, also one without a plottable point; the new tool
+    only lists the series it draws, so the legacy entries without points (bug 8's phantom "H - NA"
+    among them) are left out here. The legacy tool deletes its helper series (Keep_, Cloud_) and the
+    PSD's repeated sample names (X9X9)."""
     old_all = [s for s in sorted(legacy["series"], key=lambda s: s["plot_order"])
                if s["name"] and not s["name"].startswith(("Keep_", "Cloud_", "Background", "X9X9"))]
-    old = list(dict.fromkeys(s["name"] for s in old_all))
+    drawn = {s["name"] for s in old_all if points(s["x"], s["y"])}
+    old = [n for n in dict.fromkeys(s["name"] for s in old_all) if n in drawn]
     if old == new_legend:
-        rep.ok(f"{name}: legend {len(old)} entries, same order")
-        return
-    # bug 8: the phantom empty row gives a legend entry with geology / weathering NA and no points
-    empty = {s["name"] for s in old_all if not points(s["x"], s["y"])}
-    phantom = [n for n in old if n not in new_legend and n in empty and "NA" in n.replace(" ", "").split("-")]
-    detail = f"legacy {old}\n          new    {new_legend}"
-    if phantom and [n for n in old if n not in phantom] == new_legend:
-        rep.known(f"{name}: legend {phantom}", 8, detail)
+        rep.ok(f"{name}: legend {len(old)} entries with points, same order")
     else:
-        rep.diff(f"{name}: legend", detail)
+        rep.diff(f"{name}: legend", f"legacy {old}\n          new    {new_legend}")
 
 
 def compare_scatter(rep: Report, name: str, legacy: dict, new: list[dict], last: str | None):

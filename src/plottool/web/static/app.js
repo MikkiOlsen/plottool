@@ -6,6 +6,13 @@ function updateCounts() {
     const checked = [...boxes].filter((b) => b.checked).length;
     el.textContent = boxes.length ? `${checked}/${boxes.length}` : "";
   });
+  // Cohesive / Frictional show whether all, some or none of their geology codes are ticked.
+  document.querySelectorAll("[data-soil-toggle]").forEach((toggle) => {
+    const boxes = [...document.querySelectorAll(`input[data-soil="${toggle.dataset.soilToggle}"]`)];
+    const checked = boxes.filter((b) => b.checked).length;
+    toggle.checked = checked === boxes.length;
+    toggle.indeterminate = checked > 0 && checked < boxes.length;
+  });
 }
 
 // "Make figures" only works once there is a project (an uploaded file, or the database).
@@ -47,6 +54,30 @@ function restoreSelections() {
       if (s.offered.includes(box.value)) box.checked = s.checked.includes(box.value);
     });
   });
+}
+
+// The axes a user set under a figure (POST /axes), kept per project in this browser too, so the
+// next run draws that figure with them again: sent with the form in the hidden "axes" field.
+function axesKey(project) {
+  return `plottool-axes:${project}`;
+}
+
+function loadAxes(project) {
+  try { return JSON.parse(localStorage.getItem(axesKey(project))) || {}; } catch { return {}; }
+}
+
+function saveAxes(card) {
+  const all = loadAxes(card.dataset.project);
+  const settings = JSON.parse(card.dataset.axes);
+  if (Object.keys(settings).length) all[card.dataset.figure] = settings;
+  else delete all[card.dataset.figure];
+  try { localStorage.setItem(axesKey(card.dataset.project), JSON.stringify(all)); } catch { /* not remembered */ }
+  fillAxes();
+}
+
+function fillAxes() {
+  const project = document.querySelector('select[name="project"]');
+  document.getElementById("axes").value = project ? JSON.stringify(loadAxes(project.value)) : "";
 }
 
 function resetSelections() {
@@ -157,6 +188,10 @@ function excelClipboard(table) {
 }
 
 document.addEventListener("change", (event) => {
+  const soil = event.target.dataset.soilToggle;
+  if (soil) {
+    document.querySelectorAll(`input[data-soil="${soil}"]`).forEach((box) => (box.checked = event.target.checked));
+  }
   if (event.target.matches("input[type=checkbox]")) updateCounts();
 });
 
@@ -189,6 +224,7 @@ document.body.addEventListener("htmx:afterRequest", (event) => {
 document.body.addEventListener("htmx:afterSwap", (event) => {
   if (event.detail.target.id === "filters") {
     restoreSelections();
+    fillAxes();
     updateCounts();
     return;
   }
@@ -215,7 +251,21 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
       : `all figures drawn in ${seconds} s`;
   };
   images.forEach((img) => {
-    img.addEventListener("load", () => { img.closest(".card").classList.add("loaded"); done(); }, { once: true });
-    img.addEventListener("error", () => { img.closest(".card").classList.add("failed"); done(); }, { once: true });
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
   });
+});
+
+// A figure is shown once its image has loaded (until then a placeholder shimmers), also after its
+// axes changed. load and error don't bubble, so they are caught on the way down.
+document.addEventListener("load", (event) => {
+  if (event.target.matches?.(".card img")) event.target.closest(".card").classList.add("loaded");
+}, true);
+document.addEventListener("error", (event) => {
+  if (event.target.matches?.(".card img")) event.target.closest(".card").classList.add("failed");
+}, true);
+
+// A figure drawn again with new axes (POST /axes swaps its card): remember them for the project.
+document.body.addEventListener("htmx:load", (event) => {
+  if (event.detail.elt.matches?.(".card[data-axes]")) saveAxes(event.detail.elt);
 });

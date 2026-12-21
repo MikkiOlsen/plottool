@@ -32,8 +32,10 @@ def _numbers(df: pl.DataFrame, col: str, log: bool) -> list[float]:
     return s.to_list()
 
 
-def _legend_title(category: str) -> str:
-    return {"GEOL_LEG_C": "Geology", "WETH_GEOL": "Weathering – geology", "LEGEND": "Legend"}.get(category, category)
+def _legend_title(category: str) -> str | None:
+    if category in ("GEOL_LEG_C", "WETH_GEOL"):  # geology legends have no title
+        return None
+    return {"LEGEND": "Legend"}.get(category, category)
 
 
 def category_scatter(
@@ -44,9 +46,10 @@ def category_scatter(
     category: str,
     legacy: str,
     background: pl.DataFrame | None = None,
+    axes: dict | None = None,
     **_unused,
 ) -> Figure:
-    chart = ExcelChart(legacy)
+    chart = ExcelChart(legacy, axes=axes)
     # log axes as in the legacy chart; their values <= 0 can't be drawn
     xlog, ylog = chart.fmt["x_axis"].get("log", False), chart.fmt["y_axis"].get("log", False)
     ax = chart.ax
@@ -64,10 +67,12 @@ def category_scatter(
             bg = bg.filter(pl.col(y) > 0)
         size = marker_size("s", min((looks[c].size for c in cats), default=5))
         kw = dict(linestyle="none", marker="s", markersize=size, color=styles.config()["point_cloud"])
+        shown = chart.inside(bg[x], bg[y])
         ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label="Background", clip_on=False,
-                markevery=list(chart.inside(bg[x], bg[y])), **kw)[0].set_in_layout(False)
-        handles.append(Line2D([], [], **kw))
-        labels.append("Background")
+                markevery=list(shown), **kw)[0].set_in_layout(False)
+        if shown.any():
+            handles.append(Line2D([], [], **kw))
+            labels.append("Background")
 
     data = df.drop_nulls([x, y])
     if xlog:
@@ -80,16 +85,17 @@ def category_scatter(
         kw = dict(linestyle="none", marker=s.marker, markerfacecolor=s.fill, markeredgecolor=s.edge,
                   markeredgewidth=MARKER_EDGE_WIDTH, markersize=marker_size(s.marker, s.size))
         part = parts.get((cat,))
-        if part is not None:
-            # as in Excel: points outside the axis limits are hidden (markevery), markers on the edge are
-            # drawn whole (clip_on=False); the series keeps all its points, but not in the layout (hidden
-            # points far outside would squeeze the plot)
-            ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False,
-                    markevery=list(chart.inside(part[x], part[y])), **kw)[0].set_in_layout(False)
-        # in the legend also without a plottable point: the legacy chart has a series (and so a legend
-        # entry) for every category in its rows
-        handles.append(Line2D([], [], **kw))
-        labels.append(str(cat))
+        if part is None:
+            continue
+        # as in Excel: points outside the axis limits are hidden (markevery), markers on the edge are
+        # drawn whole (clip_on=False); the series keeps all its points, but not in the layout (hidden
+        # points far outside would squeeze the plot)
+        shown = chart.inside(part[x], part[y])
+        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False,
+                markevery=list(shown), **kw)[0].set_in_layout(False)
+        if shown.any():  # in the legend only with a point drawn
+            handles.append(Line2D([], [], **kw))
+            labels.append(str(cat))
     if not data.height:
         ax.text(0.5, 0.5, "No data for the current selection", transform=ax.transAxes, ha="center", va="center")
     chart.legend(handles, labels, title=_legend_title(category))

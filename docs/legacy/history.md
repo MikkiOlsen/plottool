@@ -21,6 +21,8 @@ truncated towards zero as `inventory.md` said; fixed (no figure or table used th
 
 Input: `data/demo-export.xlsx` from `uv run plottool demo-export` (4 random boreholes plus one
 hand-made edge-case borehole, every AGS group the tools use; see `demo_data.make_demo_export`).
+Since 2026-12-10 that command writes the plain export only; the same input for the legacy tool now
+comes from `uv run python tools/legacy/legacy_export.py` (`data/legacy-export.xlsx`).
 The legacy tool (v3.11, a fresh copy for each run) imported it with its own macros and rebuilt
 both dashboards (`tools/legacy/legacy_run.py`); every chart series, pivot table, Power Query and DAX
 measure was read back from Excel and compared with this tool (`tools/legacy/legacy_compare.py`).
@@ -75,7 +77,7 @@ Found here: bugs 1-7 (8-10 below). Their descriptions are kept current in
 
 - The Level top / base columns of the legacy points table are not in the new tool.
 - Chart axis limits: the legacy charts keep fixed limits from an earlier project; the new tool
-  keeps the same fixed limits (decided 2026-12-09, see below).
+  keeps them only on the grain size and plasticity charts (decided 2026-12-11, see below).
 - Run time on this data (5 boreholes), as a user would do it (one import of every dataset except
   WETH_CL, `tools/legacy/legacy_run.py ... single`): legacy 189 s from opening the workbook to finished
   charts (167 s import and Data Model refresh, 7 s dashboards). New tool: 0.8 s for the data and
@@ -97,6 +99,10 @@ Decided 2026-12-09: every fixed limit of the legacy chart is kept, also where it
 points outside the limits are hidden and a marker on the limit is drawn whole; where only one
 limit is fixed, the other is chosen from the points inside it. (From 2026-12-07 to 2026-12-09 a
 fixed limit that cut data off was dropped instead.)
+Changed 2026-12-11: only the classification charts (grain size, plasticity) keep their fixed
+limits; the others (e.g. vane test, moisture content) scale to their data. Legends list only the
+categories with something drawn (no entry for a category without a plottable point);
+`legacy_compare.py` compares them with the legacy series that have points.
 
 Found 2026-12-09 on a real export (same NA rows in both tools: LNMC 29, LLPL 1, IVAN 40; checked
 with `tools/legacy/na_diagnose.py`, which prints counts only): the legacy charts never show geology "NA".
@@ -119,7 +125,7 @@ chart is 24 x 12 cm (2:1, as the legacy chart), with its y axis title centred on
 Marker shapes, sizes and colours come from `styles.json` (the legacy Settings sheet); marker
 sizes are converted so they draw as large as Excel's (measured on the legacy chart images).
 Side-by-side images of all 43 charts:
-`uv run python tools/legacy/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare`
+`uv run python tools/legacy/compare_figures.py data/legacy-export.xlsx out/legacy-format out/compare`
 (`out/compare/index.html`).
 
 Axis limits Excel chooses by itself were reproduced by a rule fitted to 724 axes from 11 runs of

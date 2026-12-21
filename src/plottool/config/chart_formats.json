@@ -251,8 +251,8 @@
    "y_axis": {
     "log": false,
     "reversed": false,
-    "min": 8.0,
-    "max": 20.0,
+    "min": null,
+    "max": null,
     "major_unit": null,
     "tick_labels": "next_to",
     "major_tick": null,
@@ -399,7 +399,7 @@
    "y_axis": {
     "log": false,
     "reversed": false,
-    "min": 8.0,
+    "min": null,
     "max": null,
     "major_unit": null,
     "tick_labels": "next_to",

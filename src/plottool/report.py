@@ -14,7 +14,7 @@ import polars as pl
 from .calc import datasets as ds
 from .data import queries
 from .export import to_bytes
-from .figures import catalog, special
+from .figures import catalog, excel, special
 from .tables import stats
 
 
@@ -44,9 +44,11 @@ class FigureJob:
 
 
 def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
-                background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True) -> list[FigureJob]:
+                background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True,
+                axes: dict[str, dict] | None = None) -> list[FigureJob]:
     """figure_ids: ids from figures.catalog (None = all). background: unfiltered datasets
     to show as a grey point cloud behind scatter plots (the legacy 'Show background data').
+    axes: the user's own axis settings per figure name (set_axes); names not drawn are ignored.
     legacy_filter: the charts drawn from data sheets leave out geology / weathering NA, as the
     legacy charts do after "Apply filter" (datasets.legacy_chart_rows); False only to compare with
     legacy runs made without it (tools/legacy/legacy_compare.py)."""
@@ -68,7 +70,25 @@ def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
                                   dict(kwargs, unit=unit), spec.id) for unit in special.units_in(df))
             continue
         jobs.append(FigureJob(spec.id, spec.title, kind.draw, df, kwargs, spec.id))
+    for job in jobs:
+        try:
+            set_axes(job, (axes or {}).get(job.name))
+        except ValueError as e:
+            raise ValueError(f"{job.name}: {e}") from None
     return jobs
+
+
+def set_axes(job: FigureJob, axes: dict | None) -> None:
+    """Draw the figure with the user's own axis settings (figures.excel.with_axes); None or {}: the
+    legacy axes again. Raises ValueError, before anything is drawn, if the figure's axes can't be set
+    or the settings can't be drawn."""
+    if not axes:
+        job.kwargs.pop("axes", None)
+        return
+    if not catalog.BY_ID[job.spec_id].type.adjustable_axes:
+        raise ValueError("the axes of this figure can't be set")
+    excel.with_axes(excel.chart_format(job.kwargs["legacy"]), axes)
+    job.kwargs["axes"] = axes
 
 
 def tables(filtered, raw, table_ids=None, locations=None, geology=None) -> list[tuple[stats.TableSpec, pl.DataFrame]]:

@@ -18,6 +18,7 @@ So figures appear one by one as they finish, with no WebSocket needed.
 
 import asyncio
 import io
+import json
 import math
 import os
 import shutil
@@ -40,7 +41,9 @@ from ..data import queries
 from ..data.db import connection
 from ..data.xlsx import AgsWorkbook
 from ..figures import catalog
+from ..figures.excel import chart_format
 from ..figures.style import dk_number
+from ..figures.styles import soil_class
 from ..tables import stats
 from ..tables.export import to_xlsx
 
@@ -73,7 +76,7 @@ templates.env.filters["dk"] = _dk
 templates.env.globals["static"] = _static
 
 # run id -> {"project", "jobs": {name: FigureJob}, "cache": {(name, fmt): Future of report.render},
-#            "tables": [(title, df)]}
+#            "versions": {name: number of axis changes}, "tables": [(title, df)]}
 runs: OrderedDict[str, dict] = OrderedDict()
 # source id -> {"path", "filename", "check"}. Uploads are project data: they only live in a temp
 # folder, which is deleted when the source is dropped or the app stops.
@@ -183,7 +186,7 @@ def filters(request: Request, project: str, source: str = ""):
         geology = queries.geology_codes(conn, project)
         weathering = queries.weathering_classes(conn, project)
     return templates.TemplateResponse(request, "_filters.html", {
-        "locations": locs, "geology": geology, "weathering": weathering})
+        "locations": locs, "geology": {code: soil_class(code) for code in geology}, "weathering": weathering})
 
 
 @app.post("/run", response_class=HTMLResponse)
@@ -197,6 +200,7 @@ def run(
     figures: list[str] = Form(default=[]),
     tables: list[str] = Form(default=[]),
     background: bool = Form(default=False),
+    axes: str = Form(default=""),  # JSON: the user's own axis settings per figure name (app.js keeps them)
 ):
     def message(text: str):
         return templates.TemplateResponse(request, "_message.html", {"message": text})
@@ -222,11 +226,17 @@ def run(
     weth_filter = None if set(weathering) >= set(all_weathering) else weathering
     filtered = report.apply_filters(data, locations, geo_filter, weth_filter)
     jobs = report.figure_jobs(filtered, figures, background=data if background else None)
+    saved = _saved_axes(axes)
+    for job in jobs:
+        try:
+            report.set_axes(job, saved.get(job.name))
+        except ValueError:
+            pass  # saved for an older version of the figure: its legacy axes
     table_results = report.tables(filtered, raw, tables, locations, geo_filter)
     calc_s = time.perf_counter() - t
 
     run_id = uuid.uuid4().hex
-    runs[run_id] = {"project": project, "jobs": {job.name: job for job in jobs}, "cache": {},
+    runs[run_id] = {"project": project, "jobs": {job.name: job for job in jobs}, "cache": {}, "versions": {},
                     "tables": [(spec.title, df) for spec, df in table_results]}
     while len(runs) > MAX_RUNS:
         runs.popitem(last=False)
@@ -241,7 +251,8 @@ def run(
         "filename": sources[source]["filename"] if source else None,
         "no_data": no_data,
         # one catalog entry can give several figures (e.g. one per geology unit)
-        "figure_sections": [(s, [job for f in specs for job in jobs if job.spec_id == f.id])
+        "figure_sections": [(s, [_card(run_id, runs[run_id], job) for f in specs
+                                 for job in jobs if job.spec_id == f.id])
                             for s, specs in _sections(catalog.FIGURES, catalog.SECTIONS)],
         "n_figures": len(jobs),
         "tables": [(spec, df.columns, df.rows()) for spec, df in table_results],
@@ -257,6 +268,90 @@ def _get_run(run_id: str) -> dict:
     if run is None:
         raise HTTPException(404, "This run has expired. Press 'Make figures' again.")
     return run
+
+
+# ---------------------------------------------------------------- the user's own axes
+
+def _saved_axes(text: str) -> dict:
+    """The axis settings the browser kept ({figure name: settings}); anything unreadable is ignored."""
+    try:
+        saved = json.loads(text) if text else {}
+    except ValueError:
+        return {}
+    return saved if isinstance(saved, dict) else {}
+
+
+def _number(text: str) -> float:
+    """A number as typed, with a decimal comma or point (1.234,5 / 1234.5)."""
+    if "," in text:
+        text = text.replace(".", "").replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        raise ValueError(f"{text!r} is not a number") from None
+
+
+def _axis_form_settings(form, legacy_fmt: dict) -> dict:
+    """The settings from a figure's axes form (figures.excel.with_axes): an empty limit field keeps
+    the legacy limit, and the log box only counts where it differs from the legacy chart."""
+    out = {}
+    for key in ("x_axis", "y_axis"):
+        settings = {}
+        for limit in ("min", "max"):
+            text = str(form.get(f"{key}_{limit}") or "").strip()
+            if text:
+                settings[limit] = "auto" if text.lower() == "auto" else _number(text)
+        log = form.get(f"{key}_log") is not None
+        if log != bool(legacy_fmt[key].get("log")):
+            settings["log"] = log
+        if settings:
+            out[key] = settings
+    return out
+
+
+def _shown(value) -> str:
+    return "" if value is None else value if isinstance(value, str) else dk_number(value)
+
+
+def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = None, typed=None) -> dict:
+    """What templates/_figure.html shows for one figure: the image, and the axes form if it has one
+    (with the values as typed, if they gave an error)."""
+    axes = []
+    settings = job.kwargs.get("axes") or {}
+    if catalog.BY_ID[job.spec_id].type.adjustable_axes:
+        fmt = chart_format(job.kwargs["legacy"])
+        for key in ("x_axis", "y_axis"):
+            legacy, mine = fmt[key], settings.get(key, {})
+            row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")),
+                   "log": mine.get("log", bool(legacy.get("log")))}
+            if typed is not None:
+                row = {"min": typed.get(f"{key}_min", ""), "max": typed.get(f"{key}_max", ""),
+                       "log": typed.get(f"{key}_log") is not None}
+            axes.append({**row, "key": key, "label": (legacy.get("title") or {}).get("text") or f"{key[0]} axis",
+                         "legacy_min": _shown(legacy.get("min")) or "auto",
+                         "legacy_max": _shown(legacy.get("max")) or "auto"})
+    return {"run_id": run_id, "project": run["project"], "job": job, "version": run["versions"].get(job.name, 0),
+            "axes": axes, "settings": json.dumps(settings), "error": error}
+
+
+@app.post("/axes/{run_id}/{name}", response_class=HTMLResponse)
+async def set_axes(request: Request, run_id: str, name: str):
+    """Draw one figure again with the axes from its form ("reset": the legacy axes again)."""
+    run = _get_run(run_id)
+    job = run["jobs"].get(name)
+    if job is None:
+        raise HTTPException(404)
+    form = await request.form()
+    error = typed = None
+    try:
+        report.set_axes(job, {} if form.get("reset") else _axis_form_settings(form, chart_format(job.kwargs["legacy"])))
+    except ValueError as e:
+        error, typed = str(e), form
+    else:
+        for fmt in MEDIA_TYPES:
+            run["cache"].pop((name, fmt), None)
+        run["versions"][name] = run["versions"].get(name, 0) + 1  # a new image URL, so the browser fetches it
+    return templates.TemplateResponse(request, "_figure.html", {"card": _card(run_id, run, job, error, typed)})
 
 
 async def _render(run_id: str, name: str, fmts: tuple[str, ...]) -> dict[str, bytes]:

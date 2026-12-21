@@ -8,6 +8,7 @@ from plottool.calc import datasets as ds
 from plottool.export import to_bytes
 from plottool.figures import catalog
 from plottool.figures.style import dk_number
+from plottool.figures.styles import soil_class
 from plottool.tables import stats
 
 GEOL = pl.DataFrame({
@@ -26,6 +27,15 @@ GEOL = pl.DataFrame({
 ])
 def test_dk_number(value, decimals, expected):
     assert dk_number(value, decimals) == expected
+
+
+@pytest.mark.parametrize("code, expected", [
+    ("ML", "cohesive"), ("DI", "cohesive"), ("FYL", "cohesive"), ("GL", "cohesive"), ("TL1", "cohesive"),
+    ("MS", "frictional"), ("DG2", "frictional"), ("MST", "frictional"), ("FYS", "frictional"),
+    ("PT", None), ("FYSL", None), ("KGR", None), ("BZ", None),
+])
+def test_soil_class(code, expected):
+    assert soil_class(code) == expected
 
 
 def test_interval_lookup():
@@ -216,31 +226,46 @@ def test_charts_leave_out_na_like_legacy_apply_filter(conn):
     assert (report.figure_jobs(data, ["rwco_mc_depth"], legacy_filter=False)[0].df["GEOL_LEG_C"] == "NA").any()
 
 
-def test_legend_has_categories_without_points_like_legacy():
-    # the legacy charts have a series, and so a legend entry, for every category in their rows
+def test_legend_has_only_categories_with_points():
     from plottool.figures.scatter import category_scatter
     from plottool.figures.special import grain_size
     df = pl.DataFrame({"LNMC_MC": [12.0, None], "Depth": [1.0, 2.0], "GEOL_LEG_C": ["ML", "FYM"]})
-    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth")
-    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["FYM", "ML"]
-    assert [line.get_label() for line in fig.axes[0].lines if not line.get_label().startswith("_")] == ["ML"]
-    grat = pl.DataFrame({"GEOL_LEG_C": ["FYM", "MS", "MS"], "LEGEND": ["FYM#1", "MS#2", "MS#2"],
-                         "GRAT_SIZE": [0.063, 0.063, 2.0], "GRAT_PERP": [None, 10.0, 90.0]})
-    assert [t.get_text() for t in grain_size(grat).legends[0].get_texts()] == ["FYM", "MS"]
+    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth",
+                           background=pl.DataFrame({"LNMC_MC": [12.0], "Depth": [1.0]}))
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["Background", "ML"]
+    assert [line.get_label() for line in fig.axes[0].lines if not line.get_label().startswith("_")] == [
+        "Background", "ML"]
+    # plasticity chart, fixed limits: a category with its only point hidden outside them is left out too
+    pla = pl.DataFrame({"LLPL_LL": [40.0, 300.0, 50.0], "LLPL_PI": [20.0, 20.0, 25.0],
+                        "GEOL_LEG_C": ["ML", "FYM", "MS"]})
+    fig = category_scatter(pla, x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C", legacy="PLA_Chart1")
+    assert sorted(t.get_text() for t in fig.legends[0].get_texts()) == ["ML", "MS"]
+    grat = pl.DataFrame({"GEOL_LEG_C": ["FYM", "MS", "MS", "ML"], "LEGEND": ["FYM#1", "MS#2", "MS#2", "ML#3"],
+                         "GRAT_SIZE": [0.063, 0.063, 2.0, 0.063], "GRAT_PERP": [None, 10.0, 90.0, 50.0]})
+    assert sorted(t.get_text() for t in grain_size(grat).legends[0].get_texts()) == ["ML", "MS"]
 
 
-def test_fixed_axis_limits_like_legacy():
-    # legacy Chart_MoistContSoilDepth: x axis fixed at max 50 %; a point beyond it is hidden, as in Excel,
-    # but stays in its series
-    from plottool.figures.excel import chart_format
+def test_fixed_axis_limits_only_on_classification_charts():
+    # legacy PLA_Chart1: x axis fixed at 0..100; a point beyond it is hidden, as in Excel, but stays in its series
+    from plottool.figures.excel import FIXED_LIMITS, chart_format
     from plottool.figures.scatter import category_scatter
-    df = pl.DataFrame({"LNMC_MC": [12.0, 50.0, 600.0], "Depth": [1.0, 2.0, 3.0], "GEOL_LEG_C": ["ML"] * 3})
-    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth")
+    df = pl.DataFrame({"LLPL_LL": [12.0, 100.0, 600.0], "LLPL_PI": [5.0, 10.0, 20.0], "GEOL_LEG_C": ["ML"] * 3})
+    fig = category_scatter(df, x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C", legacy="PLA_Chart1")
     ax = fig.axes[0]
-    assert max(ax.get_xlim()) == chart_format("Chart_MoistContSoilDepth")["x_axis"]["max"] == 50
+    assert ax.get_xlim() == (0, 100) and ax.get_ylim() == (0, 60)
     line = next(line for line in ax.lines if line.get_label() == "ML")
-    assert list(line.get_xdata()) == [12.0, 50.0, 600.0]
+    assert list(line.get_xdata()) == [12.0, 100.0, 600.0]
     assert [bool(m) for m in line.get_markevery()] == [True, True, False]  # on the limit: drawn
+    assert chart_format("PSD_Chart")["y_axis"]["min"] == -30
+    # the other figures scale to their data: legacy Chart_MoistContSoilDepth had a fixed max of 50 %
+    assert {"PSD_Chart", "PLA_Chart1"} == FIXED_LIMITS
+    for f in catalog.FIGURES:
+        if f.legacy not in FIXED_LIMITS:
+            for axis in ("x_axis", "y_axis"):
+                assert not {"min", "max", "major_unit"} & set(chart_format(f.legacy)[axis]), (f.id, axis)
+    df = pl.DataFrame({"LNMC_MC": [12.0, 600.0], "Depth": [1.0, 3.0], "GEOL_LEG_C": ["ML"] * 2})
+    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth")
+    assert max(fig.axes[0].get_xlim()) >= 600
 
 
 def test_slicing_has_no_float_leftovers():
@@ -249,3 +274,77 @@ def test_slicing_has_no_float_leftovers():
     sliced = ds.slice_intervals(df, "WETH_TOP", "WETH_BASE")
     assert sliced.height == 1 + 4
     assert (sliced["WETH_BASE"] - sliced["WETH_TOP"] > 1e-9).all()
+
+
+def test_every_figure_has_its_legacy_chart():
+    from plottool.figures.excel import formats
+    assert [f.id for f in catalog.FIGURES if f.legacy not in formats()["charts"]] == []
+
+
+def test_log_axes_as_legacy():
+    # written out here, not read from chart_formats.json, so a wrong rebuild of that file is caught
+    from plottool.figures.excel import chart_format
+    log = {(f.legacy, axis) for f in catalog.FIGURES for axis in ("x_axis", "y_axis")
+           if chart_format(f.legacy)[axis].get("log")}
+    assert log == {("PSD_Chart", "x_axis"), ("Chart_YngVsAxial_EndPlates", "x_axis"),
+                   ("Chart_YngVsAxial_Strain", "x_axis"), ("Chart_YngVsAxial_EndPlatesStrain", "x_axis"),
+                   ("Chart_USCvsBulkDen", "y_axis"), ("Chart_USCvsMoisCont", "y_axis"),
+                   ("Chart_BrazileVsMoisCont", "y_axis"), ("Chart_BrazileVsBulkDens", "y_axis")}
+
+
+def test_own_axes_replace_the_legacy_ones():
+    from plottool.figures.excel import chart_format, with_axes
+    legacy = chart_format("PLA_Chart1")["x_axis"]  # fixed 0..100
+    assert with_axes(chart_format("PLA_Chart1"), None)["x_axis"] == legacy
+    mine = with_axes(chart_format("PLA_Chart1"), {"x_axis": {"max": "auto"}})["x_axis"]
+    assert "max" not in mine and "major_unit" not in mine and mine.get("min") == legacy.get("min")
+    assert with_axes(chart_format("PLA_Chart1"), {"x_axis": {"max": 80}})["x_axis"]["max"] == 80
+    # another scale: the legacy limits were for the old one
+    log = with_axes(chart_format("PLA_Chart1"), {"x_axis": {"log": True}})["x_axis"]
+    assert log["log"] and "min" not in log and "max" not in log
+    assert chart_format("PLA_Chart1")["x_axis"] == legacy  # the legacy format is untouched
+
+
+@pytest.mark.parametrize("axes", [
+    {"x_axis": {"min": 10, "max": 5}},
+    {"x_axis": {"min": 0, "log": True}},
+    {"x_axis": {"max": "big"}},
+    {"x_axis": {"max": True}},
+    {"x_axis": {"max": float("nan")}},
+    {"z_axis": {"max": 1}},
+    {"x_axis": {"step": 1}},
+    {"x_axis": 5},
+    [1, 2],
+])
+def test_own_axes_that_cant_be_drawn_are_refused(axes):
+    from plottool.figures.excel import chart_format, with_axes
+    with pytest.raises(ValueError):
+        with_axes(chart_format("Chart_MoistContSoilDepth"), axes)
+
+
+def test_figure_with_own_axes():
+    from plottool.figures.scatter import category_scatter
+    df = pl.DataFrame({"LLPL_LL": [12.0, 50.0, 600.0], "LLPL_PI": [1.0, 2.0, 3.0], "GEOL_LEG_C": ["ML"] * 3})
+    fig = category_scatter(df, x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C", legacy="PLA_Chart1",
+                           axes={"x_axis": {"max": "auto"}, "y_axis": {"min": 0.5, "max": 2.5}})
+    ax = fig.axes[0]
+    assert max(ax.get_xlim()) >= 600  # the point the legacy max of 100 hides is shown
+    assert ax.get_ylim() == (0.5, 2.5)
+    df = pl.DataFrame({"LNMC_MC": [12.0, 50.0], "Depth": [1.0, 2.0], "GEOL_LEG_C": ["ML"] * 2})
+    fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth",
+                           axes={"y_axis": {"min": 0.5, "max": 2.5}})
+    assert fig.axes[0].get_ylim() == (2.5, 0.5)  # the depth axis stays reversed
+
+
+def test_figure_jobs_with_own_axes(conn):
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    jobs = {j.name: j for j in report.figure_jobs(data, ["ucs_bden", "weth_dist"],
+                                                  axes={"ucs_bden": {"y_axis": {"min": 1}}, "gone": {}})}
+    assert jobs["ucs_bden"].kwargs["axes"] == {"y_axis": {"min": 1}} and "axes" not in jobs["weth_dist"].kwargs
+    report.render(jobs["ucs_bden"], ("svg",))
+    report.set_axes(jobs["ucs_bden"], None)
+    assert "axes" not in jobs["ucs_bden"].kwargs
+    with pytest.raises(ValueError, match="weth_dist"):  # a bar chart: no axes to set
+        report.figure_jobs(data, ["weth_dist"], axes={"weth_dist": {"y_axis": {"max": 50}}})
+    with pytest.raises(ValueError, match="ucs_bden"):
+        report.figure_jobs(data, ["ucs_bden"], axes={"ucs_bden": {"y_axis": {"min": -1}}})

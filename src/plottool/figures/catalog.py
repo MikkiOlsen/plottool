@@ -2,7 +2,8 @@
 (#sheet #y #x #category); axes, titles and decorations come from the legacy charts themselves
 (config/chart_formats.json, figures/excel.py). See docs/legacy/inventory.md.
 
-To add a figure: add a FigureSpec to FIGURES. To add a kind of figure: write its draw function
+To add a figure: add a FigureSpec to FIGURES, naming a legacy chart in config/chart_formats.json
+(tests/test_calc_and_figures.py checks that it is there). To add a kind of figure: write its draw function
 (figures/scatter.py, figures/special.py) and add a FigureType to TYPES.
 """
 
@@ -20,6 +21,7 @@ class FigureType:
     columns: Callable[[dict], list[str]]  # dataset columns the figure needs, from its params
     from_sheet: bool  # the legacy chart is drawn from a data sheet, not a pivot chart (datasets.legacy_chart_rows)
     background: bool = False  # can show all data as a grey point cloud (legacy "Show background data")
+    adjustable_axes: bool = False  # the user can set its axis limits and log scale (excel.with_axes)
 
 
 def _xy_columns(p: dict) -> list[str]:
@@ -31,10 +33,11 @@ def _class_columns(p: dict) -> list[str]:
 
 
 TYPES = {
-    "scatter": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, background=True),
-    "plasticity": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True),
+    "scatter": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, background=True,
+                          adjustable_axes=True),
+    "plasticity": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, adjustable_axes=True),
     "grain_size": FigureType(special.grain_size, lambda _p: ["LEGEND", "GEOL_LEG_C", "GRAT_SIZE", "GRAT_PERP"],
-                             from_sheet=True),
+                             from_sheet=True, adjustable_axes=True),
     "class_distribution": FigureType(special.class_distribution, _class_columns, from_sheet=False),
     "class_vs_level": FigureType(special.class_vs_level, _class_columns, from_sheet=False),
 }
@@ -46,9 +49,9 @@ class FigureSpec:
     section: str          # "Soil", "Rock" or "Weathering" (UI grouping)
     title: str
     dataset: str          # key of calc.datasets.DATASETS
+    legacy: str           # chart name in the Excel tool: its axes, titles and decorations (config/chart_formats.json)
     kind: str = "scatter"  # key of TYPES
     params: dict = field(default_factory=dict)
-    legacy: str = ""      # chart name in the Excel tool (its axes, titles and decorations)
 
     @property
     def type(self) -> FigureType:

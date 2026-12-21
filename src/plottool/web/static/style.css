@@ -230,6 +230,23 @@ button.link:hover { text-decoration-color: currentColor; }
 .downloads a { margin-left: 8px; color: var(--muted); text-decoration: none; }
 .downloads a:hover { color: var(--ink); text-decoration: underline; }
 
+/* A figure's own axes, folded away under its caption */
+.axes-edit { border-top: 1px solid var(--border); padding: 6px 12px; }
+.axes-edit summary { cursor: pointer; color: var(--muted); }
+.axes-edit form { display: grid; gap: 8px; padding: 8px 0 4px; }
+.axes-edit fieldset {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  margin: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+}
+.axes-edit legend { max-width: 100%; padding: 0 4px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.axes-edit input:not([type=checkbox]) {
+  width: 7em; padding: 4px 6px;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: var(--surface); color: var(--text); font: inherit;
+}
+.axes-edit p { margin: 0; }
+.axes-error { color: var(--danger); }
+
 /* Figure viewer: a click on a figure opens it large; arrow keys step through, Esc closes */
 .viewer {
   width: min(1280px, 96vw); height: 94vh; max-width: none; max-height: none;
@@ -274,6 +291,7 @@ button.link:hover { text-decoration-color: currentColor; }
   padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
 }
 .check-list.chips { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+.soil-toggles { display: flex; gap: 16px; margin-top: 8px; }
 .option { margin-top: 10px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 

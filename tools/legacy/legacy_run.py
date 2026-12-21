@@ -2,7 +2,7 @@
 
 Windows + Excel only. Works on a copy of the workbook; the original is never opened.
 
-    uv run --with pywin32 python tools/legacy/legacy_run.py LEGACY.xlsm data/demo-export.xlsx out/legacy
+    uv run --with pywin32 python tools/legacy/legacy_run.py LEGACY.xlsm data/legacy-export.xlsx out/legacy
 
 Steps, as a user would do them: set the database path in Settings, import the datasets
 (modImportData.proGetData, in batches: importing all of them in one go crashed Excel), then

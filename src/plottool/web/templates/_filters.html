@@ -21,9 +21,17 @@
 
 <details class="group">
   <summary class="field-label">Geology <span class="count" data-count="geology"></span>{{ presets("geology") }}</summary>
+  {% set classes = geology.values() | select | unique | list %}
+  {% if classes %}
+  <div class="soil-toggles small">
+    {% for cls in ["cohesive", "frictional"] if cls in classes %}
+    <label class="check"><input type="checkbox" data-soil-toggle="{{ cls }}" checked> {{ cls | capitalize }}</label>
+    {% endfor %}
+  </div>
+  {% endif %}
   <div class="check-list scroll chips">
-    {% for code in geology %}
-    <label class="check chip"><input type="checkbox" name="geology" value="{{ code }}" checked> {{ code }}</label>
+    {% for code, cls in geology.items() %}
+    <label class="check chip"><input type="checkbox" name="geology" value="{{ code }}"{% if cls %} data-soil="{{ cls }}"{% endif %} checked> {{ code }}</label>
     {% else %}
     <p class="muted small">No geology logged.</p>
     {% endfor %}

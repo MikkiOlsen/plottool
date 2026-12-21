@@ -14,14 +14,14 @@ from .excel import ExcelChart
 LABELS = {"H0": "Core Loss"}  # the legacy pivots call class 0 "Core Loss"
 
 
-def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", **_unused) -> Figure:
+def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", axes: dict | None = None,
+               **_unused) -> Figure:
     """One curve per sample (LEGEND = geology#sample), line style per geology code (legacy tblPSD),
-    the fraction table under the curves (decorations of the legacy chart), one legend entry per code."""
-    chart = ExcelChart(legacy, width_cm=24.0, height_cm=12.0)  # 2:1, as the legacy chart
+    the fraction table under the curves (decorations of the legacy chart), one legend entry per code
+    with a curve drawn."""
+    chart = ExcelChart(legacy, width_cm=24.0, height_cm=12.0, axes=axes)  # 2:1, as the legacy chart
     data = df.drop_nulls(["GRAT_SIZE", "GRAT_PERP"]).filter(pl.col("GRAT_SIZE") > 0).sort("LEGEND", "GRAT_SIZE")
-    # the legend has every code in the rows, also one whose samples have no curve to draw: the legacy
-    # chart has a series per sample, renamed to its code, whatever it holds
-    codes = styles.order_categories("GEOL_LEG_C", df["GEOL_LEG_C"].unique().to_list())
+    codes = styles.order_categories("GEOL_LEG_C", data["GEOL_LEG_C"].unique().to_list())
     looks = styles.psd_styles(codes)
     chart.setup_axes(data["GRAT_SIZE"].to_list(), data["GRAT_PERP"].to_list())
     chart.decorations()
@@ -31,7 +31,7 @@ def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", title: str = "", 
                       linestyle=s.linestyle, linewidth=s.width, dash_capstyle=s.cap, zorder=3)
     handles = [Line2D([], [], color=looks[c].colour, linestyle=looks[c].linestyle, linewidth=looks[c].width,
                       dash_capstyle=looks[c].cap) for c in codes]
-    chart.legend(handles, codes, title="Geology")
+    chart.legend(handles, codes)
     if not data.height:
         chart.ax.text(0.5, 0.55, "No data for the current selection", transform=chart.ax.transAxes, ha="center")
     return chart.fig

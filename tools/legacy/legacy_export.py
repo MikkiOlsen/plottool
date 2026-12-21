@@ -1,7 +1,7 @@
 """Write an AGS export workbook the legacy Excel tool can import: the plain export
 (plottool.demo_data.write_export) plus the sheets and columns the legacy import needs.
 
-    uv run python tools/legacy/legacy_export.py data/demo-export.xlsx [--boreholes 4] [--seed 7]
+    uv run python tools/legacy/legacy_export.py [data/legacy-export.xlsx] [--boreholes 4] [--seed 7]
 
 writes the synthetic demo export (plottool.demo_data.demo_tables). tools/legacy/hypothesis_exports.py
 writes its random exports with write_legacy_export too.
@@ -38,7 +38,7 @@ def write_legacy_export(path: Path, tables: dict[str, list[dict]]) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Write the synthetic demo export for the legacy Excel tool.")
-    parser.add_argument("path", type=Path, nargs="?", default=Path("data/demo-export.xlsx"))
+    parser.add_argument("path", type=Path, nargs="?", default=Path("data/legacy-export.xlsx"))
     parser.add_argument("--boreholes", type=int, default=4)
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()

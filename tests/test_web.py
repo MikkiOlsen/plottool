@@ -22,6 +22,7 @@ def test_full_flow(client):
 
     filters = client.get("/filters", params={"project": "DEMO-001"})
     assert "B001" in filters.text and "BZ" in filters.text and "H2" in filters.text
+    assert 'data-soil-toggle="cohesive"' in filters.text and 'value="ML" data-soil="cohesive"' in filters.text
 
     result = client.post("/run", data={
         "project": "DEMO-001",
@@ -52,6 +53,34 @@ def test_full_flow(client):
         assert names == {f"{fmt}/{f.split('/')[3].removesuffix('.svg')}.{fmt}"
                          for f in figures for fmt in ("svg", "png", "pdf")} | {"tables.xlsx"}
         assert zf.read(figures[0].replace("/fig/" + run_id, "svg").lstrip("/")) == svg.content  # same render
+
+
+def test_own_axes(client):
+    data = {"project": "DEMO-001", "locations": ["B001", "B002"], "figures": ["ucs_bden", "weth_dist"]}
+    result = client.post("/run", data=data)
+    run_id = re.search(r'<img src="/fig/(\w+)/', result.text).group(1)
+    assert result.text.count('hx-post="/axes/') == 1  # the bar chart has no axes form
+    before = client.get(f"/fig/{run_id}/ucs_bden.svg").content
+
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "0,5", "y_axis_max": "auto", "y_axis_log": "1"})
+    assert f'src="/fig/{run_id}/ucs_bden.svg?v=1"' in card.text and "your own" in card.text
+    assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"y_axis": {"min": 0.5, "max": "auto"}}
+    assert client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").content != before
+
+    bad = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "-1", "y_axis_log": "1"})
+    assert "above 0" in bad.text and 'value="-1"' in bad.text  # as typed, to correct
+    assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"]["y_axis"]["min"] == 0.5  # unchanged
+
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"reset": "1"})
+    assert "?v=2" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
+    assert client.post(f"/axes/{run_id}/nope", data={}).status_code == 404
+
+    # the next run draws a figure with the axes the browser kept; settings that no longer fit are dropped
+    kept = '{"ucs_bden": {"x_axis": {"max": 3}}, "weth_dist": {"y_axis": {"max": 1}}, "junk": 1}'
+    client.post("/run", data={**data, "axes": kept})
+    jobs = next(reversed(web.runs.values()))["jobs"]
+    assert jobs["ucs_bden"].kwargs["axes"] == {"x_axis": {"max": 3}} and "axes" not in jobs["weth_dist"].kwargs
+    assert client.post("/run", data={**data, "axes": "not json"}).status_code == 200
 
 
 def test_unknown_run_is_404(client):

@@ -44,11 +44,12 @@ tool contains is in [inventory.md](inventory.md). The legacy bugs are numbered a
 - **Content from the legacy chart** (`config/chart_formats.json`): axis titles, chart titles, log
   scales, reversed axes, which side an axis sits on, number formats, bar colours, decorations
   (plasticity zones and lines, the grain size fraction table, legacy bug 10 included).
-- **Fixed axis limits are always kept**, also where they hide points. Points outside are hidden,
-  a marker on the limit is drawn whole. Where only one limit is fixed, the other is chosen from
-  the points inside it; limits the legacy chart leaves to Excel, and all ticks, are matplotlib's.
-- **Series**: one per category value, alphabetical (case-insensitive). The legend has every
-  category in the chart's rows, also one without a plottable point.
+- **Fixed axis limits only on the grain size and plasticity charts** (`excel.FIXED_LIMITS`), also
+  where they hide points. Points outside are hidden, a marker on the limit is drawn whole. Where
+  only one limit is fixed, the other is chosen from the points inside it. All other figures scale
+  to their data (matplotlib's limits and ticks).
+- **Series**: one per category value, alphabetical (case-insensitive). The legend has only the
+  categories with a point (or curve) drawn.
 - **Styles** from `config/styles.json` (the Settings sheet): marker, size, fill and edge colour per
   category; line colour, dash and width per geology code on the grain size chart. A category
   without a style row: black square, size 15 (10 for other kinds of category); a grain size curve

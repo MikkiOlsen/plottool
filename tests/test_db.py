@@ -1,4 +1,5 @@
 import sqlite3
+from pathlib import Path
 
 import polars as pl
 import pytest
@@ -67,6 +68,24 @@ def test_demo_export_reads(tmp_path):
     edge = data["RUCS_WETH"].filter(pl.col("LOCA_ID") == "E001").sort("Depth")
     assert edge["GEOL_LEG_C"].to_list() == ["BZ", "BZ", "BZ", "KSK1", "KSK1", "ZZ", "NA"]
     assert edge["WETH_WETH_C"].to_list() == ["H2", "H2", "NA", "H4", "H4", "NA", "NA"]
+
+
+def test_legacy_export_has_what_the_legacy_import_needs(tmp_path, monkeypatch):
+    import fastexcel
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools" / "legacy"))
+    from legacy_export import EXPORT_EXTRA_COLUMNS, LEGACY_SHEET_COPIES, write_legacy_export
+
+    from plottool.demo_data import demo_tables
+
+    tables = demo_tables(boreholes=2)
+    path = write_legacy_export(tmp_path / "legacy.xlsx", tables)
+    book = fastexcel.read_excel(path)
+    assert set(LEGACY_SHEET_COPIES) <= set(book.sheet_names)
+    for sheet, group in LEGACY_SHEET_COPIES.items():  # a copy has the group's rows
+        assert book.load_sheet(sheet).height == len(tables[group]), sheet
+    for sheet, extra in EXPORT_EXTRA_COLUMNS.items():
+        assert set(extra) <= {c.name for c in book.load_sheet(sheet).available_columns()}, sheet
 
 
 def test_export_check_reports_what_did_not_read(tmp_path):

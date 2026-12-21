@@ -1,7 +1,7 @@
 """Side-by-side images of every legacy chart (left) and the same figure from this tool (right),
 both drawn from the same AGS export, at the same scale.
 
-    uv run python tools/legacy/compare_figures.py data/demo-export.xlsx out/legacy-format out/compare
+    uv run python tools/legacy/compare_figures.py data/legacy-export.xlsx out/legacy-format out/compare
 
 out/legacy-format holds the legacy charts as PNG (tools/legacy/legacy_chart_format.py on a workbook
 that tools/legacy/legacy_run.py filled from the same export).

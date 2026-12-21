@@ -60,6 +60,25 @@ def marker_styles(category: str, values: list[str]) -> dict[str, MarkerStyle]:
     return out
 
 
+SOIL_CLASSES = {"cohesive": ("ler", "silt"), "frictional": ("sand", "grus", "sten")}
+
+
+def soil_class(code: str) -> str | None:
+    """"cohesive" or "frictional" from the last word of the soil name in the Settings sheet
+    ("Moræneler", "Fyld, sand"); None for organic soils, other fill, limestone and unknown codes.
+    Sub-layers ("TL1", named "Øvre") take the class of their parent code ("TL")."""
+    table = config()["GEOL_LEG_C"]
+    for key in (code, code.rstrip("0123456789")):
+        s = table.get(key)
+        if not s or s.get("group") == "Kalk":
+            continue
+        name = s["name"].strip().lower()
+        for cls, endings in SOIL_CLASSES.items():
+            if name.endswith(endings):
+                return cls
+    return None
+
+
 def psd_styles(codes: list[str]) -> dict[str, LineStyle]:
     table = config()["PSD"]
     out = {}
