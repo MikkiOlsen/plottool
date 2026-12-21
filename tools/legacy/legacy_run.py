@@ -161,6 +161,21 @@ def dump(wb, out: Path) -> None:
     (out / "tables.json").write_text(json.dumps(tables, ensure_ascii=False), encoding="utf-8")
 
 
+RPC_E_CALL_REJECTED = -2147418111  # Excel is still busy (e.g. refreshing queries) and refuses the call
+
+
+def when_ready(call, tries: int = 120):
+    """Call an Excel method, waiting while Excel rejects the call because it is busy."""
+    for _ in range(tries - 1):
+        try:
+            return call()
+        except pythoncom.com_error as e:
+            if e.hresult != RPC_E_CALL_REJECTED:
+                raise
+            time.sleep(5)
+    return call()
+
+
 def import_batch(xl, wb, batch, timings, failed) -> None:
     """Import a batch; if the macro fails, retry one dataset at a time and record the failures."""
     t = time.perf_counter()
@@ -174,7 +189,7 @@ def import_batch(xl, wb, batch, timings, failed) -> None:
         for name in batch:
             import_batch(xl, wb, [name], timings, failed)
         return
-    xl.CalculateUntilAsyncQueriesDone()
+    when_ready(xl.CalculateUntilAsyncQueriesDone)
     timings["import " + ",".join(batch)] = round(time.perf_counter() - t, 1)
     print(f"imported {batch} in {timings['import ' + ','.join(batch)]} s", flush=True)
     wb.Save()
@@ -234,7 +249,7 @@ def main(legacy: Path, export: Path, out: Path, skip: int = 0, single: bool = Fa
         if not single:  # proGetData already ends with RefreshAll; this one makes sure it's complete
             t = time.perf_counter()
             wb.RefreshAll()
-            xl.CalculateUntilAsyncQueriesDone()
+            when_ready(xl.CalculateUntilAsyncQueriesDone)
             timings["refresh all"] = round(time.perf_counter() - t, 1)
         for dash in ("Dashboard_Soil", "Dashboard_Rock"):
             t = time.perf_counter()

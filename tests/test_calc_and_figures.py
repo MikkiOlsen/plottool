@@ -8,6 +8,7 @@ from plottool.calc import datasets as ds
 from plottool.export import to_bytes
 from plottool.figures import catalog
 from plottool.figures.style import dk_number
+from plottool.figures.language import text
 from plottool.figures.styles import soil_class
 from plottool.tables import stats
 
@@ -315,6 +316,8 @@ def test_own_axes_replace_the_legacy_ones():
     {"x_axis": {"step": 1}},
     {"x_axis": 5},
     [1, 2],
+    {"title": ""},
+    {"y_axis": {"title": 3}},
 ])
 def test_own_axes_that_cant_be_drawn_are_refused(axes):
     from plottool.figures.excel import chart_format, with_axes
@@ -334,6 +337,16 @@ def test_figure_with_own_axes():
     fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth",
                            axes={"y_axis": {"min": 0.5, "max": 2.5}})
     assert fig.axes[0].get_ylim() == (2.5, 0.5)  # the depth axis stays reversed
+
+
+@pytest.mark.parametrize("lang", ["en", "da"])
+def test_figure_with_own_titles(lang):
+    from plottool.figures.scatter import category_scatter
+    df = pl.DataFrame({"LLPL_LL": [12.0, 50.0], "LLPL_PI": [1.0, 2.0], "GEOL_LEG_C": ["ML"] * 2})
+    ax = category_scatter(df, x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C", legacy="PLA_Chart1", lang=lang,
+                          axes={"title": "My chart", "x_axis": {"title": "LL"}, "y_axis": {"max": 80}}).axes[0]
+    assert (ax.get_title(), ax.get_xlabel()) == ("My chart", "LL")  # as typed, in either language
+    assert ax.get_ylabel() == text("Plasticity Index [%]", lang)  # the legacy one where none is set
 
 
 def test_figure_jobs_with_own_axes(conn):

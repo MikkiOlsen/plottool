@@ -294,11 +294,17 @@ def _number(text: str) -> float:
 
 
 def _axis_form_settings(form, legacy_fmt: dict) -> dict:
-    """The settings from a figure's axes form (figures.excel.with_axes): an empty limit field keeps
-    the legacy limit, and the log box only counts where it differs from the legacy chart."""
+    """The settings from a figure's axes form (figures.excel.with_axes): an empty limit or title field
+    keeps the legacy one, and the log box and titles only count where they differ from the legacy chart."""
     out = {}
+    title = _typed_title(form, "title", legacy_fmt)
+    if title:
+        out["title"] = title
     for key in ("x_axis", "y_axis"):
         settings = {}
+        title = _typed_title(form, f"{key}_title", legacy_fmt[key])
+        if title:
+            settings["title"] = title
         for limit in ("min", "max"):
             text = str(form.get(f"{key}_{limit}") or "").strip()
             if text:
@@ -311,6 +317,15 @@ def _axis_form_settings(form, legacy_fmt: dict) -> dict:
     return out
 
 
+def _legacy_title(fmt: dict) -> str:
+    return (fmt.get("title") or {}).get("text") or ""
+
+
+def _typed_title(form, name: str, legacy_fmt: dict) -> str:
+    text = str(form.get(name) or "").strip()
+    return "" if text == _legacy_title(legacy_fmt) else text
+
+
 def _shown(value) -> str:
     return "" if value is None else value if isinstance(value, str) else dk_number(value)
 
@@ -319,21 +334,25 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
     """What templates/_figure.html shows for one figure: the image, and the axes form if it has one
     (with the values as typed, if they gave an error)."""
     axes = []
+    title = None
     settings = job.kwargs.get("axes") or {}
     if catalog.BY_ID[job.spec_id].type.adjustable_axes:
         fmt = chart_format(job.kwargs["legacy"])
+        title = {"value": typed.get("title", "") if typed is not None else settings.get("title", ""),
+                 "legacy": _legacy_title(fmt)}
         for key in ("x_axis", "y_axis"):
             legacy, mine = fmt[key], settings.get(key, {})
             row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")),
-                   "log": mine.get("log", bool(legacy.get("log")))}
+                   "log": mine.get("log", bool(legacy.get("log"))), "title": mine.get("title", "")}
             if typed is not None:
                 row = {"min": typed.get(f"{key}_min", ""), "max": typed.get(f"{key}_max", ""),
-                       "log": typed.get(f"{key}_log") is not None}
-            axes.append({**row, "key": key, "label": (legacy.get("title") or {}).get("text") or f"{key[0]} axis",
+                       "log": typed.get(f"{key}_log") is not None, "title": typed.get(f"{key}_title", "")}
+            axes.append({**row, "key": key, "label": _legacy_title(legacy) or f"{key[0]} axis",
+                         "legacy_title": _legacy_title(legacy),
                          "legacy_min": _shown(legacy.get("min")) or "auto",
                          "legacy_max": _shown(legacy.get("max")) or "auto"})
     return {"run_id": run_id, "project": run["project"], "job": job, "version": run["versions"].get(job.name, 0),
-            "axes": axes, "settings": json.dumps(settings), "error": error}
+            "title": title, "axes": axes, "settings": json.dumps(settings), "error": error}
 
 
 @app.post("/axes/{run_id}/{name}", response_class=HTMLResponse)

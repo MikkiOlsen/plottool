@@ -84,6 +84,20 @@ def test_own_axes(client):
     assert client.post("/run", data={**data, "axes": "not json"}).status_code == 200
 
 
+def test_own_titles(client):
+    data = {"project": "DEMO-001", "locations": ["B001", "B002"], "figures": ["ucs_bden"]}
+    run_id = re.search(r'<img src="/fig/(\w+)/', client.post("/run", data=data).text).group(1)
+    job = web.runs[run_id]["jobs"]["ucs_bden"]
+    legacy = web.chart_format(job.kwargs["legacy"])
+    # as the form sends it: a field left as the legacy text is no setting of the user's own
+    form = {"title": " My UCS ", "x_axis_title": legacy["x_axis"]["title"]["text"], "y_axis_title": ""}
+    form |= {f"{key}_log": "1" for key in ("x_axis", "y_axis") if legacy[key].get("log")}
+    card = client.post(f"/axes/{run_id}/ucs_bden", data=form)
+    assert job.kwargs["axes"] == {"title": "My UCS"}
+    assert 'name="title" value="My UCS"' in card.text and "your own" in card.text
+    assert "My UCS" in client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").text
+
+
 def test_figure_language(client):
     page = client.get("/")
     assert 'class="lang-switch"' in page.text and 'name="lang"' in page.text

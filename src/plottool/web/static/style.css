@@ -260,6 +260,8 @@ button.link:hover { text-decoration-color: currentColor; }
   background: var(--surface); color: var(--text); font: inherit;
 }
 .axes-edit p { margin: 0; }
+.axes-edit label.title { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
+.axes-edit label.title input { flex: 1; width: auto; min-width: 0; }
 .axes-error { color: var(--danger); }
 
 /* Figure viewer: a click on a figure opens it large; arrow keys step through, Esc closes */
