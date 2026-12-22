@@ -233,6 +233,10 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("change", (event) => {
+  if (event.target.matches('.axes-edit input[name$="_log"]')) {  // a log axis takes no tick step
+    event.target.closest("fieldset").querySelector('input[name$="_step"]').disabled = event.target.checked;
+    return;
+  }
   if (event.target.matches("[data-soil-type]")) {
     document.querySelectorAll('input[name="geology"]').forEach((box) => (box.checked = soilTypeWants(event.target.value, box)));
     updateCounts();

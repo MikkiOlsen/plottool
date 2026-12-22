@@ -28,6 +28,7 @@ from .language import Lang, text
 
 CONFIG = Path(__file__).resolve().parent.parent / "config" / "chart_formats.json"
 STEPS = [1, 2, 2.5, 5, 10]  # matplotlib's default tick steps
+MAX_TICKS = 100  # more ticks than this from the user's step: matplotlib's choice instead
 LEGEND_MARKER_MAX = 6  # pt: legend symbols no bigger than this
 # classification charts, whose fixed scale is part of the chart: the only ones keeping the legacy limits
 FIXED_LIMITS = {"PSD_Chart", "PLA_Chart1"}
@@ -56,8 +57,8 @@ def chart_format(legacy_name: str) -> dict:
 def with_axes(fmt: dict, axes: dict | None) -> dict:
     """The chart format with the user's axis settings in place of the legacy ones.
 
-    axes: {"title": str, "x_axis" / "y_axis": {"min": ..., "max": ..., "log": bool, "title": str}},
-    each key optional. A limit is a number, or "auto" to let the data decide; a key left out keeps the
+    axes: {"title": str, "x_axis" / "y_axis": {"min": ..., "max": ..., "step": ..., "log": bool, "title": str}},
+    each key optional. A limit or tick step is a number, or "auto" to let the data decide; a key left out keeps the
     legacy setting. A title is the user's own text in place of the legacy one (in every language), or
     "" for none. A
     limit set by the user also drops the legacy tick step (made for the legacy range), and changing the
@@ -72,7 +73,7 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
             _set_title(fmt, user)
             continue
         if (key not in ("x_axis", "y_axis") or not isinstance(user, dict)
-                or not set(user) <= {"min", "max", "log", "title"}):
+                or not set(user) <= {"min", "max", "step", "log", "title"}):
             raise ValueError(f"unknown axis setting: {key}: {user!r}")
         axis = dict(fmt[key])
         if "title" in user:
@@ -91,6 +92,16 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
                 axis[k] = float(user[k])
             else:
                 raise ValueError(f"axis {k} must be a number or 'auto', not {user[k]!r}")
+        if "step" in user:
+            step = user["step"]
+            if step == "auto":
+                axis.pop("major_unit", None)
+            elif isinstance(step, int | float) and not isinstance(step, bool) and math.isfinite(step) and step > 0:
+                if axis.get("log"):
+                    raise ValueError("a log axis has a tick at each power of 10, so it takes no step")
+                axis["major_unit"] = float(step)
+            else:
+                raise ValueError(f"the tick step must be a number above 0 or 'auto', not {step!r}")
         lo, hi = axis.get("min"), axis.get("max")
         if lo is not None and hi is not None and lo >= hi:
             raise ValueError("the axis minimum must be below its maximum")
@@ -149,6 +160,9 @@ def axis_scale(values, axis_fmt: dict, axis) -> Scale:
             v *= 10
         return Scale(lo, hi, True, ticks)
     unit = axis_fmt.get("major_unit")
+    if unit and vals:  # a step far too small for the range
+        span = (fixed_hi if fixed_hi is not None else max(vals)) - (fixed_lo if fixed_lo is not None else min(vals))
+        unit = None if span / unit > MAX_TICKS else unit
     locator = MultipleLocator(unit) if unit else MaxNLocator(nbins="auto", steps=STEPS)
     locator.set_axis(axis)  # nbins="auto": as many ticks as the axis length has room for
     if vals:

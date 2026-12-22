@@ -334,11 +334,14 @@ def test_own_axes_replace_the_legacy_ones():
     {"x_axis": {"max": True}},
     {"x_axis": {"max": float("nan")}},
     {"z_axis": {"max": 1}},
-    {"x_axis": {"step": 1}},
+    {"x_axis": {"ticks": 1}},
     {"x_axis": 5},
     [1, 2],
     {"title": None},
     {"y_axis": {"title": 3}},
+    {"x_axis": {"step": 0}},
+    {"x_axis": {"step": "big"}},
+    {"x_axis": {"step": 5, "log": True}},
 ])
 def test_own_axes_that_cant_be_drawn_are_refused(axes):
     from plottool.figures.excel import chart_format, with_axes
@@ -358,6 +361,11 @@ def test_figure_with_own_axes():
     fig = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth",
                            axes={"y_axis": {"min": 0.5, "max": 2.5}})
     assert fig.axes[0].get_ylim() == (2.5, 0.5)  # the depth axis stays reversed
+    df = pl.DataFrame({"LNMC_MC": [12.0, 50.0], "Depth": [1.0, 9.0], "GEOL_LEG_C": ["ML"] * 2})
+    ax = category_scatter(df, x="LNMC_MC", y="Depth", category="GEOL_LEG_C", legacy="Chart_MoistContSoilDepth",
+                          axes={"x_axis": {"step": 20}, "y_axis": {"step": 0.001}}).axes[0]
+    assert list(ax.get_xticks()) == [0, 20, 40, 60]
+    assert len(ax.get_yticks()) < 20  # a step far too small for the range: matplotlib's ticks instead
 
 
 @pytest.mark.parametrize("lang", ["en", "da"])

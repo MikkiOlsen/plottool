@@ -307,10 +307,10 @@ def _axis_form_settings(form, legacy_fmt: dict) -> dict:
         title = _typed_title(form, f"{key}_title", legacy_fmt[key])
         if title is not None:
             settings["title"] = title
-        for limit in ("min", "max"):
-            text = str(form.get(f"{key}_{limit}") or "").strip()
+        for field in ("min", "max", "step"):
+            text = str(form.get(f"{key}_{field}") or "").strip()
             if text:
-                settings[limit] = "auto" if text.lower() == "auto" else _number(text)
+                settings[field] = "auto" if text.lower() == "auto" else _number(text)
         log = form.get(f"{key}_log") is not None
         if log != bool(legacy_fmt[key].get("log")):
             settings["log"] = log
@@ -346,14 +346,16 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
         title = {"value": typed.get("title", "") if typed is not None else settings.get("title", _legacy_title(fmt))}
         for key in ("x_axis", "y_axis"):
             legacy, mine = fmt[key], settings.get(key, {})
-            row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")),
+            row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")), "step": _shown(mine.get("step")),
                    "log": mine.get("log", bool(legacy.get("log"))), "title": mine.get("title", _legacy_title(legacy))}
             if typed is not None:
                 row = {"min": typed.get(f"{key}_min", ""), "max": typed.get(f"{key}_max", ""),
+                       "step": typed.get(f"{key}_step", ""),
                        "log": typed.get(f"{key}_log") is not None, "title": typed.get(f"{key}_title", "")}
             axes.append({**row, "key": key, "label": _legacy_title(legacy) or f"{key[0]} axis",
                          "legacy_min": _shown(legacy.get("min")) or "auto",
-                         "legacy_max": _shown(legacy.get("max")) or "auto"})
+                         "legacy_max": _shown(legacy.get("max")) or "auto",
+                         "legacy_step": _shown(legacy.get("major_unit")) or "auto"})
     return {"run_id": run_id, "project": run["project"], "job": job, "version": run["versions"].get(job.name, 0),
             "title": title, "axes": axes, "settings": json.dumps(settings), "error": error}
 

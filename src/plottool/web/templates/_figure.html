@@ -25,6 +25,7 @@
         <label class="title">Title <input name="{{ a.key }}_title" value="{{ a.title }}" placeholder="No title"></label>
         <label>Min <input name="{{ a.key }}_min" value="{{ a.min }}" placeholder="{{ a.legacy_min }}" inputmode="decimal"></label>
         <label>Max <input name="{{ a.key }}_max" value="{{ a.max }}" placeholder="{{ a.legacy_max }}" inputmode="decimal"></label>
+        <label title="Distance between the ticks; a log axis has one at each power of 10">Step <input name="{{ a.key }}_step" value="{{ a.step }}" placeholder="{{ a.legacy_step }}" inputmode="decimal"{% if a.log %} disabled{% endif %}></label>
         <label class="check"><input type="checkbox" name="{{ a.key }}_log" value="1"{% if a.log %} checked{% endif %}> Log</label>
       </fieldset>
       {% endfor %}

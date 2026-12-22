@@ -63,8 +63,13 @@ def test_own_axes(client):
     assert result.text.count('hx-post="/axes/') == 1  # the bar chart has no axes form
     before = client.get(f"/fig/{run_id}/ucs_bden.svg").content
 
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_step": "0,5", "y_axis_log": "1"})
+    assert 'name="x_axis_step" value="0,5"' in card.text
+    assert 'name="y_axis_step" value="" placeholder="auto" inputmode="decimal" disabled' in card.text  # log axis
+    assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"x_axis": {"step": 0.5}}
+
     card = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "0,5", "y_axis_max": "auto", "y_axis_log": "1"})
-    assert f'src="/fig/{run_id}/ucs_bden.svg?v=1"' in card.text and "(changed)" in card.text
+    assert f'src="/fig/{run_id}/ucs_bden.svg?v=2"' in card.text and "(changed)" in card.text
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"y_axis": {"min": 0.5, "max": "auto"}}
     assert client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").content != before
 
@@ -73,7 +78,7 @@ def test_own_axes(client):
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"]["y_axis"]["min"] == 0.5  # unchanged
 
     card = client.post(f"/axes/{run_id}/ucs_bden", data={"reset": "1"})
-    assert "?v=2" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
+    assert "?v=3" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
     assert client.post(f"/axes/{run_id}/nope", data={}).status_code == 404
 
     # the next run draws a figure with the axes the browser kept; settings that no longer fit are dropped
