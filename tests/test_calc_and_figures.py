@@ -104,6 +104,16 @@ def test_stats_round_like_legacy():
     assert one["Mean [%]"][0] == 14.9  # Excel rounds the half up, also for 14.85 (14.8499... in binary)
 
 
+def test_bulk_density_table():
+    spec = stats.BY_ID["t_rden_bden"]
+    data = {"RDEN": pl.DataFrame({"GEOL_LEG_C": ["K", "K", "K", "GS"], "RDEN_BDEN": [2.0, 2.2, None, 2.5]})}
+    raw = {"GEOL": pl.DataFrame({"GEOL_LEG": ["GS", "K"], "GEOL_TOP": [1.0, 5.0]})}
+    df = stats.build_table(spec, data, raw)
+    assert df.columns == ["Geo. unit", "No. Tests", "Min [g/cm^3]", "Max [g/cm^3]", "Average [g/cm^3]",
+                          "St. dev [g/cm^3]"]
+    assert df.rows() == [("GS", 1, 2.5, 2.5, 2.5, None), ("K", 2, 2.0, 2.2, 2.1, 0.14)]
+
+
 def test_table_row_order_like_legacy():
     # legacy dimGEOL: units by average top depth in GEOL; other pivots: alphabetical, NA last
     geol = pl.DataFrame({"GEOL_LEG": ["FYL", "PS", "PL", "PS", "KSK1", "BZ", "BZ"],

@@ -37,7 +37,7 @@ class TableSpec:
     section: str
     title: str
     dataset: str
-    kind: str = "stats"   # stats | fractions | fractions_compact | thickness | points | averages
+    kind: str = "stats"   # stats | summary | fractions | fractions_compact | thickness | points | averages
     params: dict = field(default_factory=dict)
 
 
@@ -67,6 +67,8 @@ TABLES: list[TableSpec] = [
     _stats("t_iden", "Rock", "Density of rock – geophysical", "IDEN", "IDEN_BUW", "kN/m3"),
     _stats("t_rden", "Rock", "Unit weight of rock (RDEN)", "RDEN_DEN", "DUW_BUW", "kN/m3",
            by=("GEOL_LEG_C", "TYPE")),
+    TableSpec("t_rden_bden", "Rock", "Bulk density of rock (RDEN)", "RDEN", kind="summary",
+              params=dict(value="RDEN_BDEN", unit="g/cm^3", decimals=2)),
     _stats("t_ucs_weth", "Rock", "UCS per weathering class", "RUCS_WETH", "RUCS_UCS", "MPa",
            by=("GEOL_LEG_C", "WETH_WETH_C")),
     _stats("t_ucs_lvl", "Rock", "UCS per level band", "RUCS_WETH", "RUCS_UCS", "MPa", by=("GEOL_LEG_C", "LVL_CAT")),
@@ -174,6 +176,15 @@ def stats_table(df: pl.DataFrame, value: str, by: list[str], unit: str = "", whe
     return out.rename({b: GROUP_LABELS.get(b, b) for b in by})
 
 
+def summary_table(df: pl.DataFrame, value: str, unit: str, decimals: int, depth_order: list[str]) -> pl.DataFrame:
+    """Per geology unit: number of tests, min, max, average and st. dev. The tool's own table, not a
+    legacy pivot: no percentiles, and its own column names."""
+    u = f" [{unit}]"
+    out = stats_table(df, value, ["GEOL_LEG_C"], unit, decimals=decimals, depth_order=depth_order)
+    return out.select(pl.col("Geology").alias("Geo. unit"), "No. Tests", f"Min{u}", f"Max{u}",
+                      pl.col(f"Mean{u}").alias(f"Average{u}"), pl.col(f"St. Dev{u}").alias(f"St. dev{u}"))
+
+
 def fractions_compact_table(df: pl.DataFrame, columns: dict[str, str], depth_order: list[str]) -> pl.DataFrame:
     """One cell per unit and fraction, "mean\\n (min-max), (st. dev)" in whole %, "-" for the
     st. dev of a single test (the legacy measure measAverage on pvtGRAG_Compact)."""
@@ -274,6 +285,9 @@ def build_table(spec: TableSpec, data: dict[str, pl.DataFrame], raw: dict[str, p
         depth_order = geology_by_depth(raw["GEOL"]) if p.get("geology_order") == "depth" else None
         return stats_table(data[spec.dataset], p["value"], p["by"], p.get("unit", ""), p.get("where"),
                            p.get("decimals"), depth_order)
+    if spec.kind == "summary":
+        p = spec.params
+        return summary_table(data[spec.dataset], p["value"], p["unit"], p["decimals"], geology_by_depth(raw["GEOL"]))
     if spec.kind == "fractions":
         return fractions_table(data[spec.dataset], spec.params["columns"])
     if spec.kind == "fractions_compact":
