@@ -53,7 +53,7 @@
           <div class="row-between">
             <span class="sub-label">{{ section }}</span>
             <span class="small">
-              <button type="button" class="link" data-check="figures" data-section="{{ section }}" data-value="1">All</button> ·
+              <button type="button" class="link" data-check="figures" data-section="{{ section }}" data-value="1">All</button> /
               <button type="button" class="link" data-check="figures" data-section="{{ section }}" data-value="0">None</button>
             </span>
           </div>
@@ -85,7 +85,7 @@
           <div class="row-between">
             <span class="sub-label">{{ section }}</span>
             <span class="small">
-              <button type="button" class="link" data-check="tables" data-section="{{ section }}" data-value="1">All</button> ·
+              <button type="button" class="link" data-check="tables" data-section="{{ section }}" data-value="1">All</button> /
               <button type="button" class="link" data-check="tables" data-section="{{ section }}" data-value="0">None</button>
             </span>
           </div>
@@ -100,7 +100,7 @@
 
       <div class="panel-footer">
         <button type="submit" class="primary">
-          Make figures and tables
+          Generate
           <span id="busy" class="spinner htmx-indicator" aria-label="Working"></span>
         </button>
         <p class="small muted reset">
@@ -110,7 +110,7 @@
 
     <section id="results" class="results">
       <div class="empty">
-        <p><strong>{% if source is none %}Upload an export file, then press{% else %}Choose a project and press{% endif %} "Make figures and tables".</strong></p>
+        <p><strong>{% if source is none %}Upload an export file, then press{% else %}Choose a project and press{% endif %} "Generate".</strong></p>
         <p class="muted">Figures appear as they finish. Click a figure to see it large.</p>
       </div>
     </section>

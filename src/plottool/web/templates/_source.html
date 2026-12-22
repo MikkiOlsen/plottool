@@ -27,7 +27,7 @@
   <select id="project" name="project" hx-get="/filters" hx-target="#filters" hx-trigger="load, change"
           hx-include="[name=source]">
     {% for p in projects %}
-    <option value="{{ p.PROJ_ID }}">{{ p.PROJ_ID }} · {{ p.PROJ_NAME }}</option>
+    <option value="{{ p.PROJ_ID }}">{{ p.PROJ_ID }} – {{ p.PROJ_NAME }}</option>
     {% endfor %}
   </select>
 </section>

@@ -269,7 +269,7 @@ def run(
 def _get_run(run_id: str) -> dict:
     run = runs.get(run_id)
     if run is None:
-        raise HTTPException(404, "This run has expired. Press 'Make figures and tables' again.")
+        raise HTTPException(404, "This run has expired. Press 'Generate' again.")
     return run
 
 

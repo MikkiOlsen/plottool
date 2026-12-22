@@ -16,7 +16,7 @@
   </figcaption>
   {% if card.axes %}
   <details class="axes-edit"{% if card.error %} open{% endif %}>
-    <summary class="small">Options{% if card.settings != "{}" %} · changed{% endif %}</summary>
+    <summary class="small">Options{% if card.settings != "{}" %} (changed){% endif %}</summary>
     <form hx-post="/axes/{{ card.run_id }}/{{ job.name }}" hx-target="closest figure" hx-swap="outerHTML" hx-include="#lang">
       <label class="title">Title <input name="title" value="{{ card.title.value }}" placeholder="{{ card.title.legacy or 'none' }}"></label>
       {% for a in card.axes %}

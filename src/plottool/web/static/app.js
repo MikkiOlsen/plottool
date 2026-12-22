@@ -19,7 +19,7 @@ function soilTypeWants(type, box) {
   return type === "all" || box.dataset.soil === type;
 }
 
-// "Make figures" only works once there is a project (an uploaded file, or the database).
+// "Generate" only works once there is a project (an uploaded file, or the database).
 function updateReady() {
   const ready = !!document.querySelector('select[name="project"]');
   document.querySelector(".panel-footer .primary").disabled = !ready;
@@ -190,39 +190,36 @@ document.addEventListener("click", (event) => {
     updateCounts();
     return;
   }
-  // "Copy for Word" / "Copy for Excel" above each table
+  // "Copy table" above each table
   const copy = event.target.closest("[data-copy-table]");
   if (copy) {
     const table = copy.closest(".table-card").querySelector("table");
     if (!table) return;
     const label = copy.textContent;
-    const item = copy.dataset.copyTable === "excel" ? excelClipboard(table) : wordClipboard(table);
-    navigator.clipboard.write([item]).then(() => {
+    navigator.clipboard.write([tableClipboard(table)]).then(() => {
       copy.textContent = "Copied";
       setTimeout(() => (copy.textContent = label), 1500);
     });
   }
 });
 
-// Word: HTML table, which Word pastes as an editable table (numbers as shown, e.g. 1.234,56)
-function wordClipboard(table) {
-  const html = `<table border="1" style="border-collapse:collapse">${table.innerHTML}</table>`;
-  return new ClipboardItem({
-    "text/html": new Blob([html], { type: "text/html" }),
-    "text/plain": new Blob([table.innerText], { type: "text/plain" }),
-  });
-}
-
-// Excel: tab-separated text only, so Excel splits it into cells. Numbers are the full-precision
-// values with a decimal comma and no thousands separator, so Danish Excel reads them as numbers.
-function excelClipboard(table) {
+// One copy for both Word and Excel. Both paste the HTML table: Word shows the numbers as on screen
+// (e.g. 1.234,56), Excel takes the full-precision value from each cell's x:num and keeps it a number.
+// The plain text is tab-separated with decimal commas, for anything that doesn't read HTML.
+function tableClipboard(table) {
+  const copy = table.cloneNode(true);
+  copy.querySelectorAll("td[data-v]").forEach((cell) => cell.setAttribute("x:num", String(Number(cell.dataset.v))));
+  const html = `<table border="1" style="border-collapse:collapse">${copy.innerHTML}</table>`;
   const lines = [...table.rows].map((row) =>
     [...row.cells].map((cell) => {
       if (cell.dataset.v !== undefined) return String(Number(cell.dataset.v)).replace(".", ",");
       return cell.textContent.trim().replace(/\t|\n/g, " ");
     }).join("\t"));
   const tsv = lines.join("\r\n") + "\r\n";
-  return new ClipboardItem({ "text/plain": new Blob([tsv], { type: "text/plain" }) });
+  return new ClipboardItem({
+    "text/html": new Blob([html], { type: "text/html" }),
+    "text/plain": new Blob([tsv], { type: "text/plain" }),
+  });
 }
 
 // Search box above a check list: hides the rows whose value doesn't contain the text (any case).
