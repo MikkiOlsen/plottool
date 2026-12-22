@@ -295,16 +295,17 @@ def _number(text: str) -> float:
 
 
 def _axis_form_settings(form, legacy_fmt: dict) -> dict:
-    """The settings from a figure's axes form (figures.excel.with_axes): an empty limit or title field
-    keeps the legacy one, and the log box and titles only count where they differ from the legacy chart."""
+    """The settings from a figure's axes form (figures.excel.with_axes): an empty limit keeps the legacy
+    one, an emptied title field removes the title, and the log box and titles only count where they
+    differ from the legacy chart."""
     out = {}
     title = _typed_title(form, "title", legacy_fmt)
-    if title:
+    if title is not None:
         out["title"] = title
     for key in ("x_axis", "y_axis"):
         settings = {}
         title = _typed_title(form, f"{key}_title", legacy_fmt[key])
-        if title:
+        if title is not None:
             settings["title"] = title
         for limit in ("min", "max"):
             text = str(form.get(f"{key}_{limit}") or "").strip()
@@ -322,9 +323,12 @@ def _legacy_title(fmt: dict) -> str:
     return (fmt.get("title") or {}).get("text") or ""
 
 
-def _typed_title(form, name: str, legacy_fmt: dict) -> str:
-    text = str(form.get(name) or "").strip()
-    return "" if text == _legacy_title(legacy_fmt) else text
+def _typed_title(form, name: str, legacy_fmt: dict) -> str | None:
+    """The title as typed ("": none), or None where the field is missing or still has the legacy text."""
+    if name not in form:
+        return None
+    text = str(form.get(name)).strip()
+    return None if text == _legacy_title(legacy_fmt) else text
 
 
 def _shown(value) -> str:
@@ -339,17 +343,15 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
     settings = job.kwargs.get("axes") or {}
     if catalog.BY_ID[job.spec_id].type.adjustable_axes:
         fmt = chart_format(job.kwargs["legacy"])
-        title = {"value": typed.get("title", "") if typed is not None else settings.get("title", ""),
-                 "legacy": _legacy_title(fmt)}
+        title = {"value": typed.get("title", "") if typed is not None else settings.get("title", _legacy_title(fmt))}
         for key in ("x_axis", "y_axis"):
             legacy, mine = fmt[key], settings.get(key, {})
             row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")),
-                   "log": mine.get("log", bool(legacy.get("log"))), "title": mine.get("title", "")}
+                   "log": mine.get("log", bool(legacy.get("log"))), "title": mine.get("title", _legacy_title(legacy))}
             if typed is not None:
                 row = {"min": typed.get(f"{key}_min", ""), "max": typed.get(f"{key}_max", ""),
                        "log": typed.get(f"{key}_log") is not None, "title": typed.get(f"{key}_title", "")}
             axes.append({**row, "key": key, "label": _legacy_title(legacy) or f"{key[0]} axis",
-                         "legacy_title": _legacy_title(legacy),
                          "legacy_min": _shown(legacy.get("min")) or "auto",
                          "legacy_max": _shown(legacy.get("max")) or "auto"})
     return {"run_id": run_id, "project": run["project"], "job": job, "version": run["versions"].get(job.name, 0),

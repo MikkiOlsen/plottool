@@ -58,7 +58,8 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
 
     axes: {"title": str, "x_axis" / "y_axis": {"min": ..., "max": ..., "log": bool, "title": str}},
     each key optional. A limit is a number, or "auto" to let the data decide; a key left out keeps the
-    legacy setting. A title is the user's own text in place of the legacy one (in every language). A
+    legacy setting. A title is the user's own text in place of the legacy one (in every language), or
+    "" for none. A
     limit set by the user also drops the legacy tick step (made for the legacy range), and changing the
     scale (log / linear) drops the legacy limits too. Raises ValueError for settings that can't be drawn."""
     if not axes:
@@ -68,14 +69,14 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
     fmt = dict(fmt)
     for key, user in axes.items():
         if key == "title":
-            fmt["title"] = {**(fmt.get("title") or {}), "text": _title(user)}
+            _set_title(fmt, user)
             continue
         if (key not in ("x_axis", "y_axis") or not isinstance(user, dict)
                 or not set(user) <= {"min", "max", "log", "title"}):
             raise ValueError(f"unknown axis setting: {key}: {user!r}")
         axis = dict(fmt[key])
         if "title" in user:
-            axis["title"] = {**(axis.get("title") or {}), "text": _title(user["title"])}
+            _set_title(axis, user["title"])
         if "log" in user and bool(user["log"]) != bool(axis.get("log")):
             for k in ("min", "max", "major_unit"):
                 axis.pop(k, None)
@@ -99,10 +100,11 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
     return fmt
 
 
-def _title(user) -> str:
-    if not isinstance(user, str) or not user.strip():
+def _set_title(part: dict, user):
+    """The user's title on the chart or an axis (`part`, a copy of its format); "" removes it."""
+    if not isinstance(user, str):
         raise ValueError(f"a title must be some text, not {user!r}")
-    return user.strip()
+    part["title"] = {**(part.get("title") or {}), "text": user.strip()} if user.strip() else None
 
 
 def excel_number(v: float, number_format: str = "General") -> str:

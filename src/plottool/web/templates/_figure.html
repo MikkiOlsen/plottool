@@ -18,11 +18,11 @@
   <details class="axes-edit"{% if card.error %} open{% endif %}>
     <summary class="small">Options{% if card.settings != "{}" %} (changed){% endif %}</summary>
     <form hx-post="/axes/{{ card.run_id }}/{{ job.name }}" hx-target="closest figure" hx-swap="outerHTML" hx-include="#lang">
-      <label class="title">Title <input name="title" value="{{ card.title.value }}" placeholder="{{ card.title.legacy or 'none' }}"></label>
+      <label class="title">Title <input name="title" value="{{ card.title.value }}" placeholder="No title"></label>
       {% for a in card.axes %}
       <fieldset>
         <legend title="{{ a.label }}">{{ a.label }}</legend>
-        <label class="title">Title <input name="{{ a.key }}_title" value="{{ a.title }}" placeholder="{{ a.legacy_title or 'none' }}"></label>
+        <label class="title">Title <input name="{{ a.key }}_title" value="{{ a.title }}" placeholder="No title"></label>
         <label>Min <input name="{{ a.key }}_min" value="{{ a.min }}" placeholder="{{ a.legacy_min }}" inputmode="decimal"></label>
         <label>Max <input name="{{ a.key }}_max" value="{{ a.max }}" placeholder="{{ a.legacy_max }}" inputmode="decimal"></label>
         <label class="check"><input type="checkbox" name="{{ a.key }}_log" value="1"{% if a.log %} checked{% endif %}> Log</label>
