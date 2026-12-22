@@ -44,10 +44,7 @@ def fix_flint(geol: pl.DataFrame, flint: str, column: str = "GEOL_GEOL") -> pl.D
     The legacy macro (fncFindFlint) does this on column 5 of the GEOL sheet, which in the
     AGS 4.1 export is GEOL_GEOL; the legend code used in the charts (GEOL_LEG) is unchanged."""
     geol = geol.sort("LOCA_ID", "GEOL_TOP")
-    next_value = (
-        pl.when(pl.col(column) != flint).then(pl.col(column))
-        .backward_fill().shift(-1).over("LOCA_ID")
-    )
+    next_value = pl.when(pl.col(column) != flint).then(pl.col(column)).backward_fill().shift(-1).over("LOCA_ID")
     return geol.with_columns(
         pl.when((pl.col(column) == flint) & next_value.is_not_null())
         .then(pl.lit(flint) + " (" + next_value + ")")
@@ -60,18 +57,26 @@ def interval_lookup(df: pl.DataFrame, layers: pl.DataFrame, top: str, base: str,
     """For each row, take `values` from the layer of the same location with top <= Depth <= base.
 
     Where two layers touch, the deeper one wins (as in the legacy macro)."""
-    right = layers.select(
-        "LOCA_ID", pl.col(top).cast(pl.Float64).alias("_top"),
-        pl.col(base).cast(pl.Float64).alias("_base"), *values,
-    ).drop_nulls("_top").sort("_top")
+    right = (
+        layers.select(
+            "LOCA_ID",
+            pl.col(top).cast(pl.Float64).alias("_top"),
+            pl.col(base).cast(pl.Float64).alias("_base"),
+            *values,
+        )
+        .drop_nulls("_top")
+        .sort("_top")
+    )
     left = df.with_row_index("_row").with_columns(pl.col("Depth").cast(pl.Float64))
     has_depth = left.filter(pl.col("Depth").is_not_null()).sort("Depth")
-    joined = has_depth.join_asof(right, left_on="Depth", right_on="_top", by="LOCA_ID", strategy="backward",
-                                 check_sortedness=False)  # both sides are sorted on the key above
+    joined = has_depth.join_asof(
+        right, left_on="Depth", right_on="_top", by="LOCA_ID", strategy="backward", check_sortedness=False
+    )  # both sides are sorted on the key above
     inside = pl.col("Depth") <= pl.col("_base")
     joined = joined.with_columns(pl.when(inside).then(pl.col(v)).otherwise(None).alias(v) for v in values)
     no_depth = left.filter(pl.col("Depth").is_null()).with_columns(
-        pl.lit(None, dtype=right.schema[v]).alias(v) for v in values)
+        pl.lit(None, dtype=right.schema[v]).alias(v) for v in values
+    )
     return pl.concat([joined.drop("_top", "_base"), no_depth], how="diagonal").sort("_row").drop("_row")
 
 
@@ -86,10 +91,17 @@ def level_category(level: pl.Expr, bands: list[float]) -> pl.Expr:
     return expr.otherwise(pl.lit(f"< {fmt(bands[-1])}"))
 
 
-def enrich(df: pl.DataFrame, depth_col: str, loca: pl.DataFrame, geol: pl.DataFrame,
-           weth: pl.DataFrame, bands: list[float] | None = None) -> pl.DataFrame:
+def enrich(
+    df: pl.DataFrame,
+    depth_col: str,
+    loca: pl.DataFrame,
+    geol: pl.DataFrame,
+    weth: pl.DataFrame,
+    bands: list[float] | None = None,
+) -> pl.DataFrame:
     df = df.rename({depth_col: "Depth"}).join(
-        loca.select("LOCA_ID", pl.col("LOCA_LOCZ").alias("Elevation")), on="LOCA_ID", how="left")
+        loca.select("LOCA_ID", pl.col("LOCA_LOCZ").alias("Elevation")), on="LOCA_ID", how="left"
+    )
     df = df.with_columns((pl.col("Elevation") - pl.col("Depth")).alias("Level"))
     df = interval_lookup(df, geol, "GEOL_TOP", "GEOL_BASE", ["GEOL_LEG_C"])
     weth_c = weth.with_columns(("H" + pl.col("WETH_WETH").cast(pl.String)).alias("WETH_WETH_C"))
@@ -106,17 +118,25 @@ def enrich(df: pl.DataFrame, depth_col: str, loca: pl.DataFrame, geol: pl.DataFr
 
 def _stack(df: pl.DataFrame, value: str, kinds: dict[str, str]) -> pl.DataFrame:
     """One copy of the rows per kind, with `value` taken from that kind's column."""
-    return pl.concat([df.with_columns(pl.lit(kind).alias("TYPE"), pl.col(col).alias(value))
-                      for kind, col in kinds.items()])
+    return pl.concat(
+        [df.with_columns(pl.lit(kind).alias("TYPE"), pl.col(col).alias(value)) for kind, col in kinds.items()]
+    )
 
 
 def with_core_loss(weth: pl.DataFrame) -> pl.DataFrame:
     """Gaps between weathering intervals in the same location become core loss, class 0."""
     w = weth.sort("LOCA_ID", "WETH_TOP")
     prev_base = pl.col("WETH_BASE").shift(1).over("LOCA_ID")
-    gaps = w.with_columns(prev_base.alias("_prev")).filter(pl.col("_prev") < pl.col("WETH_TOP")).select(
-        "LOCA_ID", pl.col("_prev").alias("WETH_TOP"), pl.col("WETH_TOP").alias("WETH_BASE"),
-        pl.lit(0, dtype=w.schema["WETH_WETH"]).alias("WETH_WETH"))
+    gaps = (
+        w.with_columns(prev_base.alias("_prev"))
+        .filter(pl.col("_prev") < pl.col("WETH_TOP"))
+        .select(
+            "LOCA_ID",
+            pl.col("_prev").alias("WETH_TOP"),
+            pl.col("WETH_TOP").alias("WETH_BASE"),
+            pl.lit(0, dtype=w.schema["WETH_WETH"]).alias("WETH_WETH"),
+        )
+    )
     return pl.concat([w, gaps], how="diagonal").sort("LOCA_ID", "WETH_TOP")
 
 
@@ -146,32 +166,55 @@ def build(raw: dict[str, pl.DataFrame]) -> dict[str, pl.DataFrame]:
         source = raw[group] if df is None else df
         return enrich(source, depth_col, loca, geol, weth, bands.get(group))
 
-    out = {name: make(name) for name in ("LNMC", "LLPL", "GRAG", "GRAT", "ISPT", "IVAN",
-                                         "RUCS_WETH", "RUCS_GEO", "RWCO", "RDEN", "IDEN", "CORE")}
+    out = {
+        name: make(name)
+        for name in (
+            "LNMC",
+            "LLPL",
+            "GRAG",
+            "GRAT",
+            "ISPT",
+            "IVAN",
+            "RUCS_WETH",
+            "RUCS_GEO",
+            "RWCO",
+            "RDEN",
+            "IDEN",
+            "CORE",
+        )
+    }
     out["GRAG"] = out["GRAG"].with_columns((pl.col("GEOL_LEG_C") + "#" + pl.col("SAMP_ID")).alias("LEGEND"))
     out["GRAT"] = out["GRAT"].with_columns((pl.col("GEOL_LEG_C") + "#" + pl.col("SAMP_ID")).alias("LEGEND"))
     out["IDEN"] = out["IDEN"].with_columns((pl.col("LOCA_ID") + " - " + pl.col("GEOL_LEG_C")).alias("LEGEND"))
 
     yng = _stack(raw["RUCS"], "RUCS_E50", {"End plates": "RUCS_LRE50", "Strain gauges": "RUCS_SRE50"})
-    yng = yng.with_columns(pl.when(pl.col("TYPE") == "End plates").then(pl.col("RUCS_LSTR"))
-                           .otherwise(pl.col("RUCS_SSTR")).alias("RUCS_STR"))
-    out["RUCS_YNG"] = make("RUCS_YNG", yng).with_columns(
-        (pl.col("WETH_GEOL") + " - " + pl.col("TYPE")).alias("LEGEND"))
-    for name, group, kinds in (("RUCS_DEN", "RUCS", {"Bulk": "RUCS_BUW", "Dry": "RUCS_DUW"}),
-                               ("RDEN_DEN", "RDEN", {"Bulk": "RDEN_BUW", "Dry": "RDEN_DUW"})):
+    yng = yng.with_columns(
+        pl.when(pl.col("TYPE") == "End plates")
+        .then(pl.col("RUCS_LSTR"))
+        .otherwise(pl.col("RUCS_SSTR"))
+        .alias("RUCS_STR")
+    )
+    out["RUCS_YNG"] = make("RUCS_YNG", yng).with_columns((pl.col("WETH_GEOL") + " - " + pl.col("TYPE")).alias("LEGEND"))
+    for name, group, kinds in (
+        ("RUCS_DEN", "RUCS", {"Bulk": "RUCS_BUW", "Dry": "RUCS_DUW"}),
+        ("RDEN_DEN", "RDEN", {"Bulk": "RDEN_BUW", "Dry": "RDEN_DUW"}),
+    ):
         out[name] = make(name, _stack(raw[group], "DUW_BUW", kinds)).with_columns(
-            (pl.col("GEOL_LEG_C") + " - " + pl.col("TYPE")).alias("LEGEND"))
+            (pl.col("GEOL_LEG_C") + " - " + pl.col("TYPE")).alias("LEGEND")
+        )
     out["RTEN"] = make("RTEN").with_columns(pl.col("RTEN_BDEN").alias("Bulk_Density"))
 
     out["FRAC"] = make("FRAC").with_columns(
         (pl.col("FRAC_TO") - pl.col("Depth")).alias("Layer_Thickness"),
-        ("FI" + pl.col("FRAC_FI").cast(pl.String)).alias("FI_CLASS"))
+        ("FI" + pl.col("FRAC_FI").cast(pl.String)).alias("FI_CLASS"),
+    )
     # As in the legacy import: WETH keeps whole intervals (each counted under the geology at its
     # top, for the distributions and the weights of the averages table); WETH_CL is sliced.
     for name, source in (("WETH", weth), ("WETH_CL", slice_intervals(with_core_loss(weth), "WETH_TOP", "WETH_BASE"))):
         df = make(name, source).with_columns(
             ("H" + pl.col("WETH_WETH").cast(pl.String)).alias("WETH_WETH_C"),  # own class, not a lookup
-            (pl.col("WETH_BASE") - pl.col("Depth")).alias("Layer_Thickness"))
+            (pl.col("WETH_BASE") - pl.col("Depth")).alias("Layer_Thickness"),
+        )
         out[name] = df.with_columns((pl.col("WETH_WETH_C") + " - " + pl.col("GEOL_LEG_C")).alias("WETH_GEOL"))
     return out
 
@@ -193,8 +236,9 @@ def legacy_chart_rows(name: str, df: pl.DataFrame) -> pl.DataFrame:
     return df.filter(cond)
 
 
-def apply_filters(datasets: dict[str, pl.DataFrame], locations=None, geology=None,
-                  weathering=None) -> dict[str, pl.DataFrame]:
+def apply_filters(
+    datasets: dict[str, pl.DataFrame], locations=None, geology=None, weathering=None
+) -> dict[str, pl.DataFrame]:
     """The legacy slicers: soil datasets ignore the weathering filter; WETH/WETH_CL ignore
     both geology and weathering (as 'Other' in the legacy tool)."""
     out = {}

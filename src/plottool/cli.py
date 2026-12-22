@@ -21,9 +21,12 @@ def main(argv=None) -> None:
     demo.add_argument("path", type=Path, nargs="?", default=Path("data/demo.sqlite"))
     demo.add_argument("--size", choices=SIZES, default="small")
 
-    export = sub.add_parser("demo-export", help="create a synthetic AGS export (.xlsx), e.g. to try the "
-                                                "upload in the web app (for the legacy Excel tool: "
-                                                "tools/legacy/legacy_export.py)")
+    export = sub.add_parser(
+        "demo-export",
+        help="create a synthetic AGS export (.xlsx), e.g. to try the "
+        "upload in the web app (for the legacy Excel tool: "
+        "tools/legacy/legacy_export.py)",
+    )
     export.add_argument("path", type=Path, nargs="?", default=Path("data/demo-export.xlsx"))
     export.add_argument("--boreholes", type=int, default=4)
     export.add_argument("--seed", type=int, default=7)
@@ -31,18 +34,27 @@ def main(argv=None) -> None:
     run = sub.add_parser("render", help="render all figures and tables for one project into files")
     source = run.add_mutually_exclusive_group()
     source.add_argument("--db", default="sqlite:///data/demo.sqlite")
-    source.add_argument("--file", type=Path, help="AGS export workbook (.xlsx) from the conversion tool, "
-                                                  "the file the legacy tool imports")
+    source.add_argument(
+        "--file",
+        type=Path,
+        help="AGS export workbook (.xlsx) from the conversion tool, the file the legacy tool imports",
+    )
     run.add_argument("--project", help="project id (default: DEMO-001, or the project in --file)")
     run.add_argument("--out", type=Path, default=Path("out"))
     run.add_argument("--formats", default="svg,png")
     run.add_argument("--workers", type=int, default=2)
-    run.add_argument("--axes", type=Path, help="JSON file with your own axis settings per figure name, e.g. "
-                     '{"ucs_bden": {"y_axis": {"min": 1, "max": "auto", "log": true}}}')
+    run.add_argument(
+        "--axes",
+        type=Path,
+        help="JSON file with your own axis settings per figure name, e.g. "
+        '{"ucs_bden": {"y_axis": {"min": 1, "max": "auto", "log": true}}}',
+    )
 
     serve = sub.add_parser("serve", help="start the web app")
-    serve.add_argument("--db", help="database url, e.g. sqlite:///data/demo.sqlite "
-                                    "(without it, the app works on uploaded export files only)")
+    serve.add_argument(
+        "--db",
+        help="database url, e.g. sqlite:///data/demo.sqlite (without it, the app works on uploaded export files only)",
+    )
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.add_argument("--workers", type=int, default=2, help="figure render processes")

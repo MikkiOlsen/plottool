@@ -94,8 +94,7 @@ class AxesPanel(ttk.LabelFrame):
         self.axes = axes  # figure id -> {"x_axis": {"min", "max", "log"}, "y_axis": {...}}, only what was set
         self.on_change = on_change
         self.figure = tk.StringVar(value=SUPPORTED[0].id)
-        box = ttk.Combobox(self, textvariable=self.figure, values=[s.id for s in SUPPORTED], state="readonly",
-                           width=18)
+        box = ttk.Combobox(self, textvariable=self.figure, values=[s.id for s in SUPPORTED], state="readonly", width=18)
         box.grid(row=0, column=0, rowspan=2, padx=(0, 10))
         box.bind("<<ComboboxSelected>>", lambda e: self.show())
         self.fields, self.legacy = {}, {}
@@ -181,9 +180,11 @@ class App(tk.Tk):
         self.result = None  # (summary, projects, sheets) of the last Check, until a tick or the export changes
         self.tick_changes = self.checked_ticks = 0  # a Check's result is only kept if no tick changed meanwhile
         self.out = saved.get("out", "")  # the last saved .xlsx
-        self.saved_excluded = {"geology": set(saved.get("excluded_geology", [])),
-                               "boreholes": set(saved.get("excluded_boreholes", [])),
-                               "projects": set(saved.get("excluded_projects", []))}
+        self.saved_excluded = {
+            "geology": set(saved.get("excluded_geology", [])),
+            "boreholes": set(saved.get("excluded_boreholes", [])),
+            "projects": set(saved.get("excluded_projects", [])),
+        }
 
         self.export = tk.StringVar(value=saved.get("export", ""))
         self.status = tk.StringVar(value="Choose an export workbook and press Load.")
@@ -214,14 +215,21 @@ class App(tk.Tk):
         self.boreholes = CheckList(lists, "Boreholes (ticked = included)", self.stale)
         self.figures = CheckList(lists, "Figures", self.stale)
         self.projects_box.grid(row=0, column=0, sticky="nsew")
-        ttk.Label(lists, text="The export doesn't link rows to projects: all rows are used.",
-                  foreground="gray", wraplength=200).grid(row=1, column=0, sticky="w", pady=(2, 4))
+        ttk.Label(
+            lists,
+            text="The export doesn't link rows to projects: all rows are used.",
+            foreground="gray",
+            wraplength=200,
+        ).grid(row=1, column=0, sticky="w", pady=(2, 4))
         self.geology.grid(row=2, column=0, sticky="nsew")
         for col, box in ((1, self.boreholes), (2, self.figures)):
             box.grid(row=0, column=col, rowspan=3, sticky="nsew", padx=(5, 0))
         ticked = set(saved.get("figures", [s.id for s in SUPPORTED]))
-        self.figures.set_items({s.id: f"{s.id}  {s.title}" for s in SUPPORTED},
-                               {s.id for s in SUPPORTED} - ticked, {s.id: s.section for s in SUPPORTED})
+        self.figures.set_items(
+            {s.id: f"{s.id}  {s.title}" for s in SUPPORTED},
+            {s.id for s in SUPPORTED} - ticked,
+            {s.id: s.section for s in SUPPORTED},
+        )
 
         buttons = ttk.Frame(main)
         buttons.grid(row=3, column=0, columnspan=4, sticky="ew", pady=4)
@@ -252,8 +260,10 @@ class App(tk.Tk):
 
     def browse_export(self):
         current = Path(self.export.get())
-        path = filedialog.askopenfilename(initialdir=current.parent if self.export.get() else None,
-                                          filetypes=[("Excel workbook", "*.xlsx"), ("All files", "*.*")])
+        path = filedialog.askopenfilename(
+            initialdir=current.parent if self.export.get() else None,
+            filetypes=[("Excel workbook", "*.xlsx"), ("All files", "*.*")],
+        )
         if path:
             self.export.set(str(Path(path)))
             self.load()
@@ -306,7 +316,8 @@ class App(tk.Tk):
         if self.busy("Checking..."):
             return
         projects = self.projects.with_columns(
-            selected=pl.col("PROJ_ID").is_in(self.projects_box.ticked()).replace_strict({True: "yes", False: "no"}))
+            selected=pl.col("PROJ_ID").is_in(self.projects_box.ticked()).replace_strict({True: "yes", False: "no"})
+        )
         self.checked_ticks = self.tick_changes
         axes = {f: a for f, a in self.axes.axes.items() if f in figure_ids}
         self.start(check_export, self.raw, projects, figure_ids, exclude_geology, exclude_boreholes, axes)
@@ -321,8 +332,12 @@ class App(tk.Tk):
         if self.result is None:
             return self.error("Press Check first.")
         current = Path(self.out or self.default_out())
-        path = filedialog.asksaveasfilename(initialdir=current.parent, initialfile=current.name,
-                                            defaultextension=".xlsx", filetypes=[("Excel workbook", "*.xlsx")])
+        path = filedialog.asksaveasfilename(
+            initialdir=current.parent,
+            initialfile=current.name,
+            defaultextension=".xlsx",
+            filetypes=[("Excel workbook", "*.xlsx")],
+        )
         if not path:  # cancelled
             return
         out = Path(path)
@@ -355,13 +370,13 @@ class App(tk.Tk):
     def loaded(self, path: Path, raw, projects: pl.DataFrame, codes: list, boreholes: list):
         self.save_settings()  # the exclusions on screen carry over to the new export
         self.raw, self.raw_path, self.projects, self.result = raw, path, projects, None
-        self.projects_box.set_items({p: f"{p}  {name}" for p, name in projects.rows()},
-                                    self.saved_excluded["projects"])
+        self.projects_box.set_items({p: f"{p}  {name}" for p, name in projects.rows()}, self.saved_excluded["projects"])
         self.geology.set_items({c: str(c) for c in codes}, self.saved_excluded["geology"])
         self.boreholes.set_items({b: str(b) for b in boreholes}, self.saved_excluded["boreholes"])
         n = projects.height
-        self.status.set(f"Loaded {path.name}: {n} project{'s' * (n != 1)}, {len(codes)} geology codes, "
-                        f"{len(boreholes)} boreholes.")
+        self.status.set(
+            f"Loaded {path.name}: {n} project{'s' * (n != 1)}, {len(codes)} geology codes, {len(boreholes)} boreholes."
+        )
 
     def checked(self, table: pl.DataFrame, projects: pl.DataFrame, sheets: dict):
         self.tree.delete(*self.tree.get_children())
@@ -372,13 +387,19 @@ class App(tk.Tk):
             self.tree.column(c, width=220 if wide else 90, anchor="w" if wide else "e", stretch=False)
         flags = highlights(table, {})["Summary"]
         for row, flag in zip(table.rows(), flags, strict=True):
-            self.tree.insert("", "end", values=["" if v is None else v for v in row],  # curves: PSD only
-                             tags=("issue",) if flag else ())
+            self.tree.insert(
+                "",
+                "end",
+                values=["" if v is None else v for v in row],  # curves: PSD only
+                tags=("issue",) if flag else (),
+            )
         totals = table.filter(pl.col("entry") == "TOTAL")
         hidden = sum(totals[c].sum() for c in issue_columns(table))
-        self.status.set(f"Checked {len(sheets)} figure{'s' * (len(sheets) != 1)}: {totals['shown'].sum()} points "
-                        f"shown" + (f", {hidden} not shown because of NA, missing values or the axes "
-                                    "(highlighted)." if hidden else "."))
+        self.status.set(
+            f"Checked {len(sheets)} figure{'s' * (len(sheets) != 1)}: {totals['shown'].sum()} points "
+            f"shown"
+            + (f", {hidden} not shown because of NA, missing values or the axes (highlighted)." if hidden else ".")
+        )
         if self.tick_changes != self.checked_ticks:
             self.status.set("The ticks changed during Check: press Check again.")
             return
@@ -400,17 +421,25 @@ class App(tk.Tk):
             self.error(f"Can't open {self.last_out}: {e}")
 
     def save_settings(self):
-        for name, box in (("geology", self.geology), ("boreholes", self.boreholes),
-                          ("projects", self.projects_box)):
+        for name, box in (("geology", self.geology), ("boreholes", self.boreholes), ("projects", self.projects_box)):
             if box.vars:  # before the first load, keep the saved exclusions
                 self.saved_excluded[name] = {str(v) for v in box.unticked()}
         try:
-            self.settings.write_text(json.dumps({
-                "export": self.export.get().strip(), "out": self.out,
-                "figures": self.figures.ticked(), "axes": self.axes.axes,
-                "excluded_geology": sorted(self.saved_excluded["geology"]),
-                "excluded_boreholes": sorted(self.saved_excluded["boreholes"]),
-                "excluded_projects": sorted(self.saved_excluded["projects"])}, indent=1), encoding="utf-8")
+            self.settings.write_text(
+                json.dumps(
+                    {
+                        "export": self.export.get().strip(),
+                        "out": self.out,
+                        "figures": self.figures.ticked(),
+                        "axes": self.axes.axes,
+                        "excluded_geology": sorted(self.saved_excluded["geology"]),
+                        "excluded_boreholes": sorted(self.saved_excluded["boreholes"]),
+                        "excluded_projects": sorted(self.saved_excluded["projects"]),
+                    },
+                    indent=1,
+                ),
+                encoding="utf-8",
+            )
         except OSError:
             pass
 
@@ -440,8 +469,9 @@ def write_result(result, out: Path):
     """The summary, the projects, then one sheet of rows per figure."""
     table, projects, sheets = result
     try:
-        out.write_bytes(to_xlsx([("Summary", table), ("Projects", projects), *sheets.items()],
-                                highlight=highlights(table, sheets)))
+        out.write_bytes(
+            to_xlsx([("Summary", table), ("Projects", projects), *sheets.items()], highlight=highlights(table, sheets))
+        )
     except PermissionError as e:  # name the file also when the open succeeded and the write failed
         raise PermissionError(e.errno, e.strerror, str(out)) from e
     return "saved", out

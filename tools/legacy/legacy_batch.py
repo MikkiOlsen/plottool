@@ -41,9 +41,19 @@ def run_legacy(legacy: Path, export: Path) -> None:
     t = time.perf_counter()
     print(f"{time.strftime('%H:%M:%S')} start {export.stem}", flush=True)
     with open(out / "run.log", "w", encoding="utf-8") as log:
-        subprocess.run([sys.executable, "-u", str(HERE / "legacy_run.py"), str(legacy), str(export), str(out),
-                        "single"],  # one import, as a user does it: minutes instead of half an hour
-                       stdout=log, stderr=subprocess.STDOUT)
+        subprocess.run(
+            [
+                sys.executable,
+                "-u",
+                str(HERE / "legacy_run.py"),
+                str(legacy),
+                str(export),
+                str(out),
+                "single",
+            ],  # one import, as a user does it: minutes instead of half an hour
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
     state = "done" if legacy_done(export) else "FAILED (see run.log)"
     print(f"{time.strftime('%H:%M:%S')} {state} {export.stem} in Excel, {time.perf_counter() - t:.0f} s", flush=True)
 
@@ -52,8 +62,13 @@ def compare(export: Path) -> str:
     out = out_dir(export)
     if not legacy_done(export):
         return f"{export.stem}: no finished legacy run"
-    result = subprocess.run([sys.executable, str(HERE / "legacy_compare.py"), str(export), str(out)],
-                            capture_output=True, text=True, encoding="utf-8", env=ENV)
+    result = subprocess.run(
+        [sys.executable, str(HERE / "legacy_compare.py"), str(export), str(out)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=ENV,
+    )
     text = result.stdout + result.stderr
     (out / "comparison.txt").write_text(text, encoding="utf-8")
     lines = text.splitlines()
@@ -70,8 +85,10 @@ def main() -> None:
     parser.add_argument("--compare-only", action="store_true", help="don't run Excel; compare finished runs")
     args = parser.parse_args()
     todo = [] if args.compare_only else [e for e in args.exports if not legacy_done(e)]
-    print(f"{len(args.exports) - len(todo)} of {len(args.exports)} exports already run in Excel; "
-          f"{len(todo)} to go", flush=True)
+    print(
+        f"{len(args.exports) - len(todo)} of {len(args.exports)} exports already run in Excel; {len(todo)} to go",
+        flush=True,
+    )
     with ThreadPoolExecutor(args.workers) as pool:
         list(pool.map(lambda e: run_legacy(args.legacy, e), todo))
     with ThreadPoolExecutor(os.cpu_count()) as pool:

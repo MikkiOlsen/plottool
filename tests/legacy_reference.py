@@ -21,13 +21,26 @@ from statistics import mean, stdev
 
 CONFIG = json.loads((Path(__file__).parents[1] / "src/plottool/config/styles.json").read_text(encoding="utf-8"))
 
-DEPTH_COLUMN = {"LNMC": "SPEC_DPTH", "LLPL": "SPEC_DPTH", "GRAG": "SPEC_DPTH", "GRAT": "SPEC_DPTH",
-                "ISPT": "ISPT_TOP", "IVAN": "IVAN_DPTH", "RUCS": "SPEC_DPTH", "RWCO": "SPEC_DPTH",
-                "RDEN": "SPEC_DPTH", "RTEN": "SPEC_DPTH", "IDEN": "IDEN_DPTH", "CORE": "CORE_TOP",
-                "FRAC": "FRAC_FROM", "WETH": "WETH_TOP"}
+DEPTH_COLUMN = {
+    "LNMC": "SPEC_DPTH",
+    "LLPL": "SPEC_DPTH",
+    "GRAG": "SPEC_DPTH",
+    "GRAT": "SPEC_DPTH",
+    "ISPT": "ISPT_TOP",
+    "IVAN": "IVAN_DPTH",
+    "RUCS": "SPEC_DPTH",
+    "RWCO": "SPEC_DPTH",
+    "RDEN": "SPEC_DPTH",
+    "RTEN": "SPEC_DPTH",
+    "IDEN": "IDEN_DPTH",
+    "CORE": "CORE_TOP",
+    "FRAC": "FRAC_FROM",
+    "WETH": "WETH_TOP",
+}
 
 
 # ---------------------------------------------------------------- import (fncGetData)
+
 
 def layer_value(point, depth, rows, top, base, value):
     """The VBA loop: the first layer with top <= d < base wins; d = base also matches but the
@@ -93,8 +106,9 @@ def datasets(tables):
     yng = []
     for kind, e50, strain in (("End plates", "RUCS_LRE50", "RUCS_LSTR"), ("Strain gauges", "RUCS_SRE50", "RUCS_SSTR")):
         for r in ds["RUCS_WETH"]:
-            yng.append({**r, "TYPE": kind, "RUCS_E50": r[e50], "RUCS_STR": r[strain],
-                        "LEGEND": f"{r['WETH_GEOL']} - {kind}"})
+            yng.append(
+                {**r, "TYPE": kind, "RUCS_E50": r[e50], "RUCS_STR": r[strain], "LEGEND": f"{r['WETH_GEOL']} - {kind}"}
+            )
     ds["RUCS_YNG"] = yng
     for name, source, prefix in (("RUCS_DEN", "RUCS_WETH", "RUCS"), ("RDEN_DEN", "RDEN", "RDEN")):
         rows = []
@@ -108,22 +122,29 @@ def datasets(tables):
 # ---------------------------------------------------------------- filter (proApplyFilters)
 
 # Settings tblSoilType: which slicers filter which data sheet
-SHEET_KIND = {**dict.fromkeys(("LNMC", "LLPL", "GRAG", "GRAT", "ISPT", "IVAN"), "Soil"),
-              **dict.fromkeys(("RUCS_WETH", "RUCS_GEO", "RUCS_YNG", "RUCS_DEN", "RWCO", "RDEN", "RDEN_DEN",
-                               "RTEN", "IDEN", "CORE", "FRAC"), "Rock"),
-              "WETH": "Other", "WETH_CL": "Other"}
+SHEET_KIND = {
+    **dict.fromkeys(("LNMC", "LLPL", "GRAG", "GRAT", "ISPT", "IVAN"), "Soil"),
+    **dict.fromkeys(
+        ("RUCS_WETH", "RUCS_GEO", "RUCS_YNG", "RUCS_DEN", "RWCO", "RDEN", "RDEN_DEN", "RTEN", "IDEN", "CORE", "FRAC"),
+        "Rock",
+    ),
+    "WETH": "Other",
+    "WETH_CL": "Other",
+}
 
 
 def after_apply_filter(name, rows):
-    """"Apply filter" with nothing deselected: each sheet is AutoFiltered to the slicer items (the
+    """ "Apply filter" with nothing deselected: each sheet is AutoFiltered to the slicer items (the
     codes in GEOL / WETH), which never include "NA"; Soil sheets ignore the weathering slicer,
     "Other" sheets both. Charts skip the hidden rows."""
     kind = SHEET_KIND[name]
-    return [r for r in rows if kind == "Other" or (
-        r["GEOL_LEG_C"] != "NA" and (kind == "Soil" or r["WETH_WETH_C"] != "NA"))]
+    return [
+        r for r in rows if kind == "Other" or (r["GEOL_LEG_C"] != "NA" and (kind == "Soil" or r["WETH_WETH_C"] != "NA"))
+    ]
 
 
 # ---------------------------------------------------------------- figures (proCategorize)
+
 
 def excel_sort_key(v):
     return (str(v).lower(), str(v))  # Excel sorts text case-insensitively
@@ -137,8 +158,18 @@ def marker(category, value, values):
     s = table.get(value)
     if s:
         return s["marker"], float(s["size"]), s["fill"].upper(), s["edge"].upper()
-    tab10 = ["#1F77B4", "#FF7F0E", "#2CA02C", "#D62728", "#9467BD",
-             "#8C564B", "#E377C2", "#7F7F7F", "#BCBD22", "#17BECF"]
+    tab10 = [
+        "#1F77B4",
+        "#FF7F0E",
+        "#2CA02C",
+        "#D62728",
+        "#9467BD",
+        "#8C564B",
+        "#E377C2",
+        "#7F7F7F",
+        "#BCBD22",
+        "#17BECF",
+    ]
     colour = tab10[[v for v in values if v not in table].index(value) % 10]
     return "o", 6.0, colour, colour
 
@@ -156,6 +187,7 @@ def series(rows, x, y, category, xlog=False, ylog=False):
 
 
 # ---------------------------------------------------------------- tables (Data Model measures)
+
 
 def excel_round(v, decimals):
     """ROUND: halves away from zero, on the number as Excel shows it (15 significant digits)."""
@@ -178,10 +210,16 @@ def percentile_inc(values, p):
 def stats(values, decimals):
     p = [q / 100 for q in CONFIG["range_percentiles"]]
     r = lambda v: excel_round(v, decimals) if decimals is not None else v  # noqa: E731
-    return {"n": len(values), "min": min(values), "max": max(values), "mean": r(mean(values)),
-            "sd": r(stdev(values)) if len(values) > 1 else None,
-            "p_lo": r(percentile_inc(values, p[0])), "p_mid": r(percentile_inc(values, p[1])),
-            "p_hi": r(percentile_inc(values, p[2]))}
+    return {
+        "n": len(values),
+        "min": min(values),
+        "max": max(values),
+        "mean": r(mean(values)),
+        "sd": r(stdev(values)) if len(values) > 1 else None,
+        "p_lo": r(percentile_inc(values, p[0])),
+        "p_mid": r(percentile_inc(values, p[1])),
+        "p_hi": r(percentile_inc(values, p[2])),
+    }
 
 
 def geology_index(geol_rows):
@@ -199,9 +237,23 @@ def band_top(label):
 
 
 # The _Decimal measures of the legacy Data Model, per pivot (docs/legacy/rules.md)
-DECIMALS = {"t_lnmc": 1, "t_ivan": 0, "t_ivan_lvl": 0, "t_llpl": 1, "t_ispt": 1, "t_rwco": 1, "t_rucs_mc": 1,
-            "t_iden": 1, "t_rden": 1, "t_ucs_weth": 1, "t_ucs_lvl": 1, "t_rten": 1, "t_e50_ep": 0, "t_e50_sg": 0,
-            "t_rqd": 0}
+DECIMALS = {
+    "t_lnmc": 1,
+    "t_ivan": 0,
+    "t_ivan_lvl": 0,
+    "t_llpl": 1,
+    "t_ispt": 1,
+    "t_rwco": 1,
+    "t_rucs_mc": 1,
+    "t_iden": 1,
+    "t_rden": 1,
+    "t_ucs_weth": 1,
+    "t_ucs_lvl": 1,
+    "t_rten": 1,
+    "t_e50_ep": 0,
+    "t_e50_sg": 0,
+    "t_rqd": 0,
+}
 
 
 def depth_ordered(by):
@@ -245,6 +297,7 @@ def thickness_shares(intervals, cls, top="WETH_TOP", base="WETH_BASE"):
 
 def grag_compact(grag_rows, depth_index, columns):
     """measAverage: FORMAT(mean; 0) & line break & " (" min "-" max "), (" st. dev or "-" ")"."""
+
     def fmt(v):
         return str(int(excel_round(v, 0)))
 
@@ -260,8 +313,11 @@ def grag_compact(grag_rows, depth_index, columns):
         row = [u]
         for col in columns:
             v = cells.get((u, col))
-            row.append(None if not v else
-                       f"{fmt(mean(v))}\n ({fmt(min(v))}-{fmt(max(v))}), ({fmt(stdev(v)) if len(v) > 1 else '-'})")
+            row.append(
+                None
+                if not v
+                else f"{fmt(mean(v))}\n ({fmt(min(v))}-{fmt(max(v))}), ({fmt(stdev(v)) if len(v) > 1 else '-'})"
+            )
         out.append(tuple(row))
     return out
 
@@ -287,16 +343,18 @@ def averages(ds, tables):
                 acc.setdefault((r["GEOL_LEG_C"], r["WETH_WETH_C"]), []).append(r[value])
         return {k: mean(v) for k, v in acc.items()}
 
-    sources = [(class_means(ds["RTEN"], "RTEN_TENS"), False), (class_means(ds["RUCS_WETH"], "RUCS_UCS"), False),
-               (class_means(ds["RUCS_YNG"], "RUCS_E50", "End plates"), True),
-               (class_means(ds["RUCS_YNG"], "RUCS_E50", "Strain gauges"), True)]
+    sources = [
+        (class_means(ds["RTEN"], "RTEN_TENS"), False),
+        (class_means(ds["RUCS_WETH"], "RUCS_UCS"), False),
+        (class_means(ds["RUCS_YNG"], "RUCS_E50", "End plates"), True),
+        (class_means(ds["RUCS_YNG"], "RUCS_E50", "Strain gauges"), True),
+    ]
     out = {}
     for unit, classes in thick.items():
         total = sum(classes.values())
         row = []
         for means, harmonic in sources:
-            terms = [(classes[c] / total, means[(unit, c)]) for c in classes
-                     if classes[c] > 0 and (unit, c) in means]
+            terms = [(classes[c] / total, means[(unit, c)]) for c in classes if classes[c] > 0 and (unit, c) in means]
             if not terms:
                 row.append(None)
             elif harmonic:
@@ -314,7 +372,8 @@ def with_core_loss(weth_rows):
     out = []
     for prev, cur in zip([None, *rows], rows):
         if prev and prev["LOCA_ID"] == cur["LOCA_ID"] and prev["WETH_BASE"] < cur["WETH_TOP"]:
-            out.append({"LOCA_ID": cur["LOCA_ID"], "WETH_TOP": prev["WETH_BASE"], "WETH_BASE": cur["WETH_TOP"],
-                        "WETH_WETH": 0})
+            out.append(
+                {"LOCA_ID": cur["LOCA_ID"], "WETH_TOP": prev["WETH_BASE"], "WETH_BASE": cur["WETH_TOP"], "WETH_WETH": 0}
+            )
         out.append(cur)
     return out

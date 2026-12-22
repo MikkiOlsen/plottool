@@ -47,9 +47,13 @@ def drawn_series(spec, data):
             continue
         out[line.get_label()] = {
             "points": Counter(zip(map(norm, line.get_xdata()), map(norm, line.get_ydata()))),
-            "style": (line.get_marker(), float(line.get_markersize()),
-                      matplotlib.colors.to_hex(line.get_markerfacecolor()).upper(),
-                      matplotlib.colors.to_hex(line.get_markeredgecolor()).upper())}
+            "style": (
+                line.get_marker(),
+                float(line.get_markersize()),
+                matplotlib.colors.to_hex(line.get_markerfacecolor()).upper(),
+                matplotlib.colors.to_hex(line.get_markeredgecolor()).upper(),
+            ),
+        }
     return out
 
 
@@ -60,11 +64,15 @@ def test_derived_columns_follow_legacy_import(tables):
     expected = ref.datasets(tables)
     cols = ["LOCA_ID", "Depth", "Level", "GEOL_LEG_C", "WETH_WETH_C", "WETH_GEOL", "LVL_CAT", "Level_ID", "Depth_ID"]
     for name, rows in expected.items():
-        extra = [c for c in ("TYPE", "LEGEND", "DUW_BUW", "RUCS_E50", "RUCS_STR") if c in data[name].columns
-                 and rows and c in rows[0]]
+        extra = [
+            c
+            for c in ("TYPE", "LEGEND", "DUW_BUW", "RUCS_E50", "RUCS_STR")
+            if c in data[name].columns and rows and c in rows[0]
+        ]
         want = Counter(tuple(norm(r[c]) if isinstance(r[c], float) else r[c] for c in cols + extra) for r in rows)
-        got = Counter(tuple(norm(v) if isinstance(v, float) else v for v in row)
-                      for row in data[name].select(cols + extra).rows())
+        got = Counter(
+            tuple(norm(v) if isinstance(v, float) else v for v in row) for row in data[name].select(cols + extra).rows()
+        )
         assert got == want, name
 
 
@@ -87,8 +95,9 @@ def test_every_scatter_series_like_legacy(tables):
             assert got[cat]["points"] == Counter((norm(x), norm(y)) for x, y in pts), f"{spec.id}: {cat}"
             marker, size, fill, edge = ref.marker(p["category"], cat, values)
             # matplotlib size that draws as large as Excel's (measured, figures/scatter.py)
-            assert got[cat]["style"] == (marker, pytest.approx(scatter.marker_size(marker, size)), fill, edge), \
+            assert got[cat]["style"] == (marker, pytest.approx(scatter.marker_size(marker, size)), fill, edge), (
                 f"{spec.id}: {cat} style"
+            )
 
 
 @given(ags_export())
@@ -102,14 +111,28 @@ def test_every_statistics_table_like_legacy(tables):
         if spec.kind != "stats":
             continue
         p = spec.params
-        want = ref.stats_table(expected[spec.dataset], p["value"], p["by"], ref.DECIMALS[spec.id],
-                               depth_index if ref.depth_ordered(p["by"]) else None, p.get("where"))
+        want = ref.stats_table(
+            expected[spec.dataset],
+            p["value"],
+            p["by"],
+            ref.DECIMALS[spec.id],
+            depth_index if ref.depth_ordered(p["by"]) else None,
+            p.get("where"),
+        )
         df = results[spec.id]
         key_cols = [stats.GROUP_LABELS.get(b, b) for b in p["by"]]
         assert [tuple(r) for r in df.select(key_cols).rows()] == [k for k, _ in want], f"{spec.id}: rows"
         u = f" [{p['unit']}]"
-        names = {"n": "No. Tests", "min": f"Min{u}", "max": f"Max{u}", "mean": f"Mean{u}", "sd": f"St. Dev{u}",
-                 "p_lo": f"P5{u}", "p_mid": f"P40{u}", "p_hi": f"P95{u}"}
+        names = {
+            "n": "No. Tests",
+            "min": f"Min{u}",
+            "max": f"Max{u}",
+            "mean": f"Mean{u}",
+            "sd": f"St. Dev{u}",
+            "p_lo": f"P5{u}",
+            "p_mid": f"P40{u}",
+            "p_hi": f"P95{u}",
+        }
         for row, (_, s) in zip(df.to_dicts(), want):
             for key, col in names.items():
                 same = row[col] == pytest.approx(s[key], abs=1e-9, nan_ok=True)
@@ -123,9 +146,10 @@ def test_weathering_distribution_like_legacy(tables):
     results = {spec.id: df for spec, df in report.tables(data, raw, ["t_weth", "t_weth_cl", "t_frac"])}
     weth = lambda rows: [{**r, "cls": f"H{r['WETH_WETH']}"} for r in rows]  # noqa: E731
     for tid, intervals, top, base in (
-            ("t_weth", weth(tables["WETH"]), "WETH_TOP", "WETH_BASE"),
-            ("t_weth_cl", weth(ref.with_core_loss(tables["WETH"])), "WETH_TOP", "WETH_BASE"),
-            ("t_frac", [{**r, "cls": f"FI{r['FRAC_FI']}"} for r in tables["FRAC"]], "FRAC_FROM", "FRAC_TO")):
+        ("t_weth", weth(tables["WETH"]), "WETH_TOP", "WETH_BASE"),
+        ("t_weth_cl", weth(ref.with_core_loss(tables["WETH"])), "WETH_TOP", "WETH_BASE"),
+        ("t_frac", [{**r, "cls": f"FI{r['FRAC_FI']}"} for r in tables["FRAC"]], "FRAC_FROM", "FRAC_TO"),
+    ):
         df = results[tid]
         want = ref.thickness_shares(intervals, "cls", top, base)
         if not want:

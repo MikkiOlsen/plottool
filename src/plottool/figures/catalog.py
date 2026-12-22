@@ -34,11 +34,17 @@ def _class_columns(p: dict) -> list[str]:
 
 
 TYPES = {
-    "scatter": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, background=True,
-                          adjustable_axes=True),
+    "scatter": FigureType(
+        scatter.category_scatter, _xy_columns, from_sheet=True, background=True, adjustable_axes=True
+    ),
     "plasticity": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, adjustable_axes=True),
-    "grain_size": FigureType(special.grain_size, lambda _p: ["LEGEND", "GEOL_LEG_C", "GRAT_SIZE", "GRAT_PERP"],
-                             from_sheet=True, adjustable_axes=True, ranges=True),
+    "grain_size": FigureType(
+        special.grain_size,
+        lambda _p: ["LEGEND", "GEOL_LEG_C", "GRAT_SIZE", "GRAT_PERP"],
+        from_sheet=True,
+        adjustable_axes=True,
+        ranges=True,
+    ),
     "class_distribution": FigureType(special.class_distribution, _class_columns, from_sheet=False),
     "class_vs_level": FigureType(special.class_vs_level, _class_columns, from_sheet=False),
 }
@@ -47,10 +53,10 @@ TYPES = {
 @dataclass(frozen=True)
 class FigureSpec:
     id: str
-    section: str          # "Soil", "Rock" or "Weathering" (UI grouping)
+    section: str  # "Soil", "Rock" or "Weathering" (UI grouping)
     title: str
-    dataset: str          # key of calc.datasets.DATASETS
-    legacy: str           # chart name in the Excel tool: its axes, titles and decorations (config/chart_formats.json)
+    dataset: str  # key of calc.datasets.DATASETS
+    legacy: str  # chart name in the Excel tool: its axes, titles and decorations (config/chart_formats.json)
     kind: str = "scatter"  # key of TYPES
     params: dict = field(default_factory=dict)
 
@@ -62,8 +68,14 @@ class FigureSpec:
 def _vs(id_, section, title, dataset, x, category, legacy):
     """The legacy pattern: the same parameter plotted against Level and against Depth."""
     return [
-        FigureSpec(f"{id_}_{axis.lower()}", section, f"{title} vs {axis.lower()}", dataset,
-                   params=dict(x=x, y=axis, category=category), legacy=legacy.format(axis))
+        FigureSpec(
+            f"{id_}_{axis.lower()}",
+            section,
+            f"{title} vs {axis.lower()}",
+            dataset,
+            params=dict(x=x, y=axis, category=category),
+            legacy=legacy.format(axis),
+        )
         for axis in ("Level", "Depth")
     ]
 
@@ -77,64 +89,197 @@ FIGURES: list[FigureSpec] = [
     FigureSpec("psd", "Soil", "Particle size distribution", "GRAT", kind="grain_size", legacy="PSD_Chart"),
     *_vs("spt", "Soil", "Standard Penetration Test", "ISPT", "ISPT_NVAL", "GEOL_LEG_C", "Chart_StdPen{}"),
     *_vs("vane", "Soil", "Vane test", "IVAN", "IVAN_IVAN", "GEOL_LEG_C", "Chart_VaneTest{}"),
-    FigureSpec("plasticity", "Soil", "Plasticity chart", "LLPL", kind="plasticity",
-               params=dict(x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C"), legacy="PLA_Chart1"),
+    FigureSpec(
+        "plasticity",
+        "Soil",
+        "Plasticity chart",
+        "LLPL",
+        kind="plasticity",
+        params=dict(x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C"),
+        legacy="PLA_Chart1",
+    ),
     *_vs("soil_mc", "Soil", "Moisture content of soil", "LNMC", "LNMC_MC", "GEOL_LEG_C", "Chart_MoistContSoil{}"),
-
     # ---- Rock (Dashboard_Rock)
     *_vs("ucs", "Rock", "UCS", "RUCS_WETH", "RUCS_UCS", "WETH_GEOL", "Chart_USCvs{}"),
-    _xy("ucs_bden", "Rock", "UCS vs bulk density", "RUCS_WETH", "RUCS_BDEN", "RUCS_UCS", "WETH_GEOL",
-        "Chart_USCvsBulkDen"),
-    _xy("ucs_mc", "Rock", "UCS vs moisture content", "RUCS_WETH", "RUCS_MC", "RUCS_UCS", "WETH_GEOL",
-        "Chart_USCvsMoisCont"),
-    *_vs("rucs_mc", "Rock", "Moisture content of rock (RUCS)", "RUCS_GEO", "RUCS_MC", "GEOL_LEG_C",
-         "Chart_RUCS_MoistRock{}"),
-    *_vs("rwco_mc", "Rock", "Moisture content of rock (RWCO)", "RWCO", "RWCO_MC", "GEOL_LEG_C",
-         "Chart_RWCO_MoistRock{}"),
+    _xy(
+        "ucs_bden",
+        "Rock",
+        "UCS vs bulk density",
+        "RUCS_WETH",
+        "RUCS_BDEN",
+        "RUCS_UCS",
+        "WETH_GEOL",
+        "Chart_USCvsBulkDen",
+    ),
+    _xy(
+        "ucs_mc",
+        "Rock",
+        "UCS vs moisture content",
+        "RUCS_WETH",
+        "RUCS_MC",
+        "RUCS_UCS",
+        "WETH_GEOL",
+        "Chart_USCvsMoisCont",
+    ),
+    *_vs(
+        "rucs_mc",
+        "Rock",
+        "Moisture content of rock (RUCS)",
+        "RUCS_GEO",
+        "RUCS_MC",
+        "GEOL_LEG_C",
+        "Chart_RUCS_MoistRock{}",
+    ),
+    *_vs(
+        "rwco_mc", "Rock", "Moisture content of rock (RWCO)", "RWCO", "RWCO_MC", "GEOL_LEG_C", "Chart_RWCO_MoistRock{}"
+    ),
     *_vs("rden", "Rock", "Density of rock (RDEN)", "RDEN_DEN", "DUW_BUW", "LEGEND", "Chart_RDEN_DensRock{}"),
-    _xy("rden_bden_level", "Rock", "Bulk density of rock vs level", "RDEN", "RDEN_BDEN", "Level", "GEOL_LEG_C",
-        "Chart_RDEN_BulkDensLevel"),
+    _xy(
+        "rden_bden_level",
+        "Rock",
+        "Bulk density of rock vs level",
+        "RDEN",
+        "RDEN_BDEN",
+        "Level",
+        "GEOL_LEG_C",
+        "Chart_RDEN_BulkDensLevel",
+    ),
     *_vs("iden", "Rock", "Density of rock – geophysical", "IDEN", "IDEN_BUW", "GEOL_LEG_C", "Chart_IDEN_DensRock{}"),
     *_vs("rucs_den", "Rock", "Density of rock (RUCS)", "RUCS_DEN", "DUW_BUW", "LEGEND", "Chart_RUCS_DensRock{}"),
     *_vs("bts", "Rock", "Brazilian tensile strength", "RTEN", "RTEN_TENS", "WETH_GEOL", "Chart_BrazileVs{}"),
-    _xy("bts_mc", "Rock", "Brazilian tensile strength vs moisture content", "RTEN", "RTEN_MC", "RTEN_TENS",
-        "WETH_GEOL", "Chart_BrazileVsMoisCont"),
-    _xy("bts_bden", "Rock", "Brazilian tensile strength vs bulk density", "RTEN", "Bulk_Density", "RTEN_TENS",
-        "WETH_GEOL", "Chart_BrazileVsBulkDens"),
-    _xy("e50_strain_ep", "Rock", "Youngs modulus vs axial strain (end plates)", "RUCS_WETH", "RUCS_LSTR",
-        "RUCS_LRE50", "WETH_GEOL", "Chart_YngVsAxial_EndPlates"),
-    _xy("e50_strain_sg", "Rock", "Youngs modulus vs axial strain (strain gauges)", "RUCS_WETH", "RUCS_SSTR",
-        "RUCS_SRE50", "WETH_GEOL", "Chart_YngVsAxial_Strain"),
-    _xy("e50_strain_both", "Rock", "Youngs modulus vs axial strain (end plates / strain gauges)", "RUCS_YNG",
-        "RUCS_STR", "RUCS_E50", "LEGEND", "Chart_YngVsAxial_EndPlatesStrain"),
-    *_vs("e50_ep", "Rock", "Youngs modulus (end plates)", "RUCS_WETH", "RUCS_LRE50", "WETH_GEOL",
-         "Chart_YngVsAxial_EndPlates{}"),
-    *_vs("e50_sg", "Rock", "Youngs modulus (strain gauges)", "RUCS_WETH", "RUCS_SRE50", "WETH_GEOL",
-         "Chart_YngVsAxial_Strains{}"),
-    *_vs("e50_both", "Rock", "Youngs modulus (end plates / strain gauges)", "RUCS_YNG", "RUCS_E50", "LEGEND",
-         "Chart_YngVsAxial_EP_Strain{}"),
+    _xy(
+        "bts_mc",
+        "Rock",
+        "Brazilian tensile strength vs moisture content",
+        "RTEN",
+        "RTEN_MC",
+        "RTEN_TENS",
+        "WETH_GEOL",
+        "Chart_BrazileVsMoisCont",
+    ),
+    _xy(
+        "bts_bden",
+        "Rock",
+        "Brazilian tensile strength vs bulk density",
+        "RTEN",
+        "Bulk_Density",
+        "RTEN_TENS",
+        "WETH_GEOL",
+        "Chart_BrazileVsBulkDens",
+    ),
+    _xy(
+        "e50_strain_ep",
+        "Rock",
+        "Youngs modulus vs axial strain (end plates)",
+        "RUCS_WETH",
+        "RUCS_LSTR",
+        "RUCS_LRE50",
+        "WETH_GEOL",
+        "Chart_YngVsAxial_EndPlates",
+    ),
+    _xy(
+        "e50_strain_sg",
+        "Rock",
+        "Youngs modulus vs axial strain (strain gauges)",
+        "RUCS_WETH",
+        "RUCS_SSTR",
+        "RUCS_SRE50",
+        "WETH_GEOL",
+        "Chart_YngVsAxial_Strain",
+    ),
+    _xy(
+        "e50_strain_both",
+        "Rock",
+        "Youngs modulus vs axial strain (end plates / strain gauges)",
+        "RUCS_YNG",
+        "RUCS_STR",
+        "RUCS_E50",
+        "LEGEND",
+        "Chart_YngVsAxial_EndPlatesStrain",
+    ),
+    *_vs(
+        "e50_ep",
+        "Rock",
+        "Youngs modulus (end plates)",
+        "RUCS_WETH",
+        "RUCS_LRE50",
+        "WETH_GEOL",
+        "Chart_YngVsAxial_EndPlates{}",
+    ),
+    *_vs(
+        "e50_sg",
+        "Rock",
+        "Youngs modulus (strain gauges)",
+        "RUCS_WETH",
+        "RUCS_SRE50",
+        "WETH_GEOL",
+        "Chart_YngVsAxial_Strains{}",
+    ),
+    *_vs(
+        "e50_both",
+        "Rock",
+        "Youngs modulus (end plates / strain gauges)",
+        "RUCS_YNG",
+        "RUCS_E50",
+        "LEGEND",
+        "Chart_YngVsAxial_EP_Strain{}",
+    ),
     *_vs("rqd", "Rock", "RQD", "CORE", "CORE_RQD", "GEOL_LEG_C", "Chart_RQDvs{}"),
-
     # ---- Weathering (Tables_Rock bar charts)
-    FigureSpec("weth_dist", "Weathering", "Induration distribution", "WETH", kind="class_distribution",
-               params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"]), legacy="Chart 6"),
-    FigureSpec("weth_dist_cl", "Weathering", "Induration distribution incl. core loss", "WETH_CL",
-               kind="class_distribution", params=dict(cls="WETH_WETH_C",
-                                                      classes=["H0", "H1", "H2", "H3", "H4", "H5"]),
-               legacy="Chart 16"),
-    FigureSpec("weth_dist_geol", "Weathering", "Induration distribution per geology unit", "WETH",
-               kind="class_distribution", params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"],
-                                                      by_geology=True), legacy="Chart 5"),
-    FigureSpec("weth_dist_geol_cl", "Weathering", "Induration distribution per geology unit incl. core loss",
-               "WETH_CL", kind="class_distribution",
-               params=dict(cls="WETH_WETH_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"], by_geology=True),
-               legacy="Chart 15"),
-    FigureSpec("weth_level", "Weathering", "Induration distribution vs level", "WETH", kind="class_vs_level",
-               params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"]), legacy="Chart 14"),
-    FigureSpec("weth_level_cl", "Weathering", "Induration distribution vs level incl. core loss", "WETH_CL",
-               kind="class_vs_level", params=dict(cls="WETH_WETH_C",
-                                                  classes=["H0", "H1", "H2", "H3", "H4", "H5"]),
-               legacy="Chart 17"),
+    FigureSpec(
+        "weth_dist",
+        "Weathering",
+        "Induration distribution",
+        "WETH",
+        kind="class_distribution",
+        params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"]),
+        legacy="Chart 6",
+    ),
+    FigureSpec(
+        "weth_dist_cl",
+        "Weathering",
+        "Induration distribution incl. core loss",
+        "WETH_CL",
+        kind="class_distribution",
+        params=dict(cls="WETH_WETH_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"]),
+        legacy="Chart 16",
+    ),
+    FigureSpec(
+        "weth_dist_geol",
+        "Weathering",
+        "Induration distribution per geology unit",
+        "WETH",
+        kind="class_distribution",
+        params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"], by_geology=True),
+        legacy="Chart 5",
+    ),
+    FigureSpec(
+        "weth_dist_geol_cl",
+        "Weathering",
+        "Induration distribution per geology unit incl. core loss",
+        "WETH_CL",
+        kind="class_distribution",
+        params=dict(cls="WETH_WETH_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"], by_geology=True),
+        legacy="Chart 15",
+    ),
+    FigureSpec(
+        "weth_level",
+        "Weathering",
+        "Induration distribution vs level",
+        "WETH",
+        kind="class_vs_level",
+        params=dict(cls="WETH_WETH_C", classes=["H1", "H2", "H3", "H4", "H5"]),
+        legacy="Chart 14",
+    ),
+    FigureSpec(
+        "weth_level_cl",
+        "Weathering",
+        "Induration distribution vs level incl. core loss",
+        "WETH_CL",
+        kind="class_vs_level",
+        params=dict(cls="WETH_WETH_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"]),
+        legacy="Chart 17",
+    ),
 ]
 
 BY_ID = {f.id: f for f in FIGURES}

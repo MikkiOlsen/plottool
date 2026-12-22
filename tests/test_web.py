@@ -23,17 +23,23 @@ def test_full_flow(client):
     filters = client.get("/filters", params={"project": "DEMO-001"})
     assert "B001" in filters.text and "BZ" in filters.text and "H2" in filters.text
     assert 'data-filter="locations"' in filters.text  # search box above the points
-    assert 'name="soil_type" value="cohesive"' in filters.text and 'value="ML" data-soil="cohesive"' in filters.text
+    assert (
+        'name="soil_type" value="cohesive"' in filters.text and 'value="ML" data-soil="cohesive water"' in filters.text
+    )
+    assert 'name="soil_type" value="water"' in filters.text
 
-    result = client.post("/run", data={
-        "project": "DEMO-001",
-        "locations": ["B001", "B002"],
-        "geology": ["ML", "BZ"],
-        "weathering": ["H2", "H3"],
-        "figures": ["soil_mc_level", "ucs_level", "psd"],
-        "tables": ["t_lnmc", "t_ucs_weth"],
-        "background": "true",
-    })
+    result = client.post(
+        "/run",
+        data={
+            "project": "DEMO-001",
+            "locations": ["B001", "B002"],
+            "geology": ["ML", "BZ"],
+            "weathering": ["H2", "H3"],
+            "figures": ["soil_mc_level", "ucs_level", "psd"],
+            "tables": ["t_lnmc", "t_ucs_weth"],
+            "background": "true",
+        },
+    )
     assert result.status_code == 200
     figures = re.findall(r'<img src="(/fig/[^"]+\.svg)"', result.text)
     assert len(figures) == 3
@@ -51,8 +57,9 @@ def test_full_flow(client):
     archive = client.get(f"/download/{run_id}.zip")
     with zipfile.ZipFile(io.BytesIO(archive.content)) as zf:
         names = set(zf.namelist())
-        assert names == {f"{fmt}/{f.split('/')[3].removesuffix('.svg')}.{fmt}"
-                         for f in figures for fmt in ("svg", "png", "pdf")} | {"tables.xlsx"}
+        assert names == {
+            f"{fmt}/{f.split('/')[3].removesuffix('.svg')}.{fmt}" for f in figures for fmt in ("svg", "png", "pdf")
+        } | {"tables.xlsx"}
         assert zf.read(figures[0].replace("/fig/" + run_id, "svg").lstrip("/")) == svg.content  # same render
 
 
@@ -77,8 +84,15 @@ def test_own_axes(client):
     assert "above 0" in bad.text and 'value="-1"' in bad.text  # as typed, to correct
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"]["y_axis"]["min"] == 0.5  # unchanged
 
+    # the form shows a negative limit with a printed minus sign, and applying it again keeps it
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_min": "-10", "y_axis_log": "1"})
+    assert 'name="x_axis_min" value="−10"' in card.text
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_min": "−10", "y_axis_log": "1"})
+    assert "not a number" not in card.text
+    assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"x_axis": {"min": -10}}
+
     card = client.post(f"/axes/{run_id}/ucs_bden", data={"reset": "1"})
-    assert "?v=3" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
+    assert "?v=5" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
     assert client.post(f"/axes/{run_id}/nope", data={}).status_code == 404
 
     # the next run draws a figure with the axes the browser kept; settings that no longer fit are dropped
@@ -171,9 +185,16 @@ def test_upload_flow(file_client, export_bytes):
     filters = file_client.get("/filters", params={"project": "DEMO-CMP", "source": source})
     assert "B001" in filters.text and "E001" in filters.text
 
-    result = file_client.post("/run", data={
-        "project": "DEMO-CMP", "source": source, "locations": ["B001", "B002", "E001"],
-        "figures": ["soil_mc_level", "ucs_level"], "tables": ["t_lnmc"]})
+    result = file_client.post(
+        "/run",
+        data={
+            "project": "DEMO-CMP",
+            "source": source,
+            "locations": ["B001", "B002", "E001"],
+            "figures": ["soil_mc_level", "ucs_level"],
+            "tables": ["t_lnmc"],
+        },
+    )
     figures = re.findall(r'<img src="(/fig/[^"]+\.svg)"', result.text)
     assert len(figures) == 2 and "My export.xlsx" in result.text
     assert file_client.get(figures[0]).headers["content-type"].startswith("image/svg+xml")
@@ -181,8 +202,9 @@ def test_upload_flow(file_client, export_bytes):
 
 def test_figures_without_data_are_listed(file_client, export_bytes):
     _, source = _upload(file_client, export_bytes)
-    result = file_client.post("/run", data={
-        "project": "DEMO-CMP", "source": source, "locations": ["no-such-point"], "figures": ["ucs_level"]})
+    result = file_client.post(
+        "/run", data={"project": "DEMO-CMP", "source": source, "locations": ["no-such-point"], "figures": ["ucs_level"]}
+    )
     assert "No data for these figures" in result.text
 
 
@@ -193,6 +215,7 @@ def test_upload_rejects_wrong_files(file_client, monkeypatch, export_bytes):
     assert source is None and "AGS export workbook" in page.text
 
     import xlsxwriter
+
     buf = io.BytesIO()
     with xlsxwriter.Workbook(buf) as wb:
         wb.add_worksheet("GEOL").write_row(0, 0, ["LOCA_ID", "GEOL_TOP"])
@@ -207,8 +230,12 @@ def test_upload_rejects_wrong_files(file_client, monkeypatch, export_bytes):
 
 def test_expired_and_evicted_sources(file_client, monkeypatch, export_bytes):
     assert "Upload an export file first" in file_client.post("/run", data={"figures": ["psd"]}).text
-    assert "has expired" in file_client.post("/run", data={
-        "project": "DEMO-CMP", "source": "gone", "locations": ["B001"], "figures": ["psd"]}).text
+    assert (
+        "has expired"
+        in file_client.post(
+            "/run", data={"project": "DEMO-CMP", "source": "gone", "locations": ["B001"], "figures": ["psd"]}
+        ).text
+    )
     assert file_client.get("/filters", params={"project": "DEMO-CMP", "source": "gone"}).status_code == 404
 
     monkeypatch.setattr(web, "MAX_SOURCES", 1)

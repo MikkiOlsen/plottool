@@ -31,5 +31,5 @@ def test_series_order_is_alphabetical_like_excel_sort():
 def test_psd_line_styles():
     looks = styles.psd_styles(["FYG", "DG", "NOPE"])
     assert looks["FYG"].dashes == (4, 3, 1, 3) and looks["FYG"].width == 1.4  # dash-dot
-    assert looks["DG"].cap == "round"                                          # round dot
+    assert looks["DG"].cap == "round"  # round dot
     assert looks["NOPE"].colour == "#B4B4B4" and looks["NOPE"].dashes is None  # legacy fallback

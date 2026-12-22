@@ -30,8 +30,13 @@ def main(out: Path, count: int, start_seed: int = 1) -> None:
             break
 
         @seed(s)
-        @settings(max_examples=200, phases=[Phase.generate], database=None, deadline=None,
-                  suppress_health_check=list(HealthCheck))
+        @settings(
+            max_examples=200,
+            phases=[Phase.generate],
+            database=None,
+            deadline=None,
+            suppress_health_check=list(HealthCheck),
+        )
         @given(ags_export())
         def draw(tables):  # called right below, so s is this iteration's seed
             if rich(tables) and len(written) < count and not any(p.stem.endswith(f"-{s}") for p in written):  # noqa: B023

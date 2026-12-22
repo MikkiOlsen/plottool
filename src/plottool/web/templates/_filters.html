@@ -24,18 +24,16 @@
 
 <details class="group">
   <summary class="field-label">Geology <span class="count" data-count="geology"></span>{{ presets("geology") }}</summary>
-  {% set classes = geology.values() | list %}
-  {% if "cohesive" in classes or "frictional" in classes or "rock" in classes %}
-  <div class="segmented small" role="radiogroup" aria-label="Soil type" title="Ticks only these codes; organic soils and fill are unticked">
-    {% for cls, label in [("all", "All"), ("cohesive", "Cohesive"), ("frictional", "Frictional"), ("rock", "Limestone")]
-       if cls == "all" or cls in classes %}
-    <label><input type="radio" name="soil_type" value="{{ cls }}" data-soil-type{% if cls == "all" %} checked{% endif %}> {{ label }}</label>
+  {% if soil_types %}
+  <div class="segmented small" role="radiogroup" aria-label="Soil type" title="Ticks only the codes of this soil type">
+    {% for t, label in [("all", "All")] + soil_types %}
+    <label><input type="radio" name="soil_type" value="{{ t }}" data-soil-type{% if t == "all" %} checked{% endif %}> {{ label }}</label>
     {% endfor %}
   </div>
   {% endif %}
   <div class="check-list scroll chips">
-    {% for code, cls in geology.items() %}
-    <label class="check chip"><input type="checkbox" name="geology" value="{{ code }}"{% if cls %} data-soil="{{ cls }}"{% endif %} checked> {{ code }}</label>
+    {% for code, types in geology.items() %}
+    <label class="check chip"><input type="checkbox" name="geology" value="{{ code }}"{% if types %} data-soil="{{ types | join(' ') }}"{% endif %} checked> {{ code }}</label>
     {% else %}
     <p class="muted small">No geology logged.</p>
     {% endfor %}

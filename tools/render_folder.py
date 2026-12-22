@@ -12,8 +12,11 @@ from plottool.tables.export import to_xlsx
 
 
 def workbooks(folder: Path, out: Path) -> list[Path]:
-    return sorted(p for p in folder.rglob("*.xlsx")
-                  if not p.name.startswith("~$") and not p.resolve().is_relative_to(out.resolve()))
+    return sorted(
+        p
+        for p in folder.rglob("*.xlsx")
+        if not p.name.startswith("~$") and not p.resolve().is_relative_to(out.resolve())
+    )
 
 
 def render_file(path: Path, dest: Path, formats, pool, axes=None, tables=False, figure_ids=None) -> int | None:
@@ -32,21 +35,27 @@ def render_file(path: Path, dest: Path, formats, pool, axes=None, tables=False, 
         for fmt, content in files.items():
             (dest / f"{name}.{fmt}").write_bytes(content)
     if tables:
-        (dest / "tables.xlsx").write_bytes(to_xlsx([(spec.title, df) for spec, df in report.tables(data, raw)],
-                                                   stats.NOTE))
+        (dest / "tables.xlsx").write_bytes(
+            to_xlsx([(spec.title, df) for spec, df in report.tables(data, raw)], stats.NOTE)
+        )
     return len(figures)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Render the figures of every AGS export workbook (.xlsx) in a folder and its subfolders.")
+        description="Render the figures of every AGS export workbook (.xlsx) in a folder and its subfolders."
+    )
     parser.add_argument("folder", type=Path, help="folder to search for .xlsx export workbooks")
     parser.add_argument("out", type=Path, help="folder to write the figures to")
     parser.add_argument("--formats", default="svg,png")
     parser.add_argument("--workers", type=int, default=2, help="figure render processes")
     parser.add_argument("--tables", action="store_true", help="also write tables.xlsx for each workbook")
-    parser.add_argument("--axes", type=Path, help="JSON file with your own axis settings per figure name "
-                                                  "(as plottool render --axes), used for every workbook")
+    parser.add_argument(
+        "--axes",
+        type=Path,
+        help="JSON file with your own axis settings per figure name "
+        "(as plottool render --axes), used for every workbook",
+    )
     args = parser.parse_args()
     if not args.folder.is_dir():
         parser.error(f"not a folder: {args.folder}")
@@ -76,8 +85,10 @@ def main() -> None:
     finally:
         if pool:
             pool.shutdown()
-    print(f"Done: {len(paths) - len(failed) - len(skipped)} of {len(paths)} workbooks rendered"
-          + (f", {len(skipped)} skipped" if skipped else ""))
+    print(
+        f"Done: {len(paths) - len(failed) - len(skipped)} of {len(paths)} workbooks rendered"
+        + (f", {len(skipped)} skipped" if skipped else "")
+    )
     if failed:
         print("Failed:\n  " + "\n  ".join(map(str, failed)))
         sys.exit(1)

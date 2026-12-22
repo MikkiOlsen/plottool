@@ -44,7 +44,7 @@ from ..figures import catalog
 from ..figures.excel import chart_format
 from ..figures.language import Lang
 from ..figures.style import dk_number
-from ..figures.styles import soil_class
+from ..figures.styles import SOIL_TYPES, soil_types
 from ..tables import stats
 from ..tables.export import to_xlsx
 
@@ -123,20 +123,29 @@ def _source_context(source: str) -> dict:
     with _connection(source) as conn:
         projects = queries.projects(conn).to_dicts()
     info = sources.get(source, {})
-    return {"source": source, "projects": projects, "filename": info.get("filename"),
-            "check": info.get("check"), "db": DB_URL is not None}
+    return {
+        "source": source,
+        "projects": projects,
+        "filename": info.get("filename"),
+        "check": info.get("check"),
+        "db": DB_URL is not None,
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    return templates.TemplateResponse(request, "index.html", {
-        **(_source_context("") if DB_URL else {"source": None, "db": False}),
-        "figure_sections": _sections(catalog.FIGURES, catalog.SECTIONS),
-        "table_sections": _sections(stats.TABLES, stats.SECTIONS),
-        "db_url": DB_URL,
-        "max_upload_mb": MAX_UPLOAD_MB,
-        "version": __version__,
-    })
+    return templates.TemplateResponse(
+        request,
+        "index.html",
+        {
+            **(_source_context("") if DB_URL else {"source": None, "db": False}),
+            "figure_sections": _sections(catalog.FIGURES, catalog.SECTIONS),
+            "table_sections": _sections(stats.TABLES, stats.SECTIONS),
+            "db_url": DB_URL,
+            "max_upload_mb": MAX_UPLOAD_MB,
+            "version": __version__,
+        },
+    )
 
 
 @app.get("/source", response_class=HTMLResponse)
@@ -148,6 +157,7 @@ def database_source(request: Request):
 @app.post("/upload", response_class=HTMLResponse)
 def upload(request: Request, file: UploadFile = File()):
     """Keep an uploaded export workbook as a new source, check it, and show its projects."""
+
     def error(message: str):
         return templates.TemplateResponse(request, "_source.html", {"error": message, "db": DB_URL is not None})
 
@@ -171,9 +181,15 @@ def upload(request: Request, file: UploadFile = File()):
         return error(f"{filename} isn't an AGS export workbook (no LOCA sheet, or it can't be read).")
 
     source = uuid.uuid4().hex
-    sources[source] = {"path": str(path), "filename": filename, "check": {
-        "groups": len(check), "rows": sum(c["rows"] for c in check.values()),
-        "problems": AgsWorkbook.remarks(check)}}
+    sources[source] = {
+        "path": str(path),
+        "filename": filename,
+        "check": {
+            "groups": len(check),
+            "rows": sum(c["rows"] for c in check.values()),
+            "problems": AgsWorkbook.remarks(check),
+        },
+    }
     while len(sources) > MAX_SOURCES:
         _drop_source(next(iter(sources)))
     return templates.TemplateResponse(request, "_source.html", _source_context(source))
@@ -185,8 +201,13 @@ def filters(request: Request, project: str, source: str = ""):
         locs = queries.group(conn, "LOCA", project).to_dicts()
         geology = queries.geology_codes(conn, project)
         weathering = queries.weathering_classes(conn, project)
-    return templates.TemplateResponse(request, "_filters.html", {
-        "locations": locs, "geology": {code: soil_class(code) for code in geology}, "weathering": weathering})
+    geology = {code: soil_types(code) for code in geology}
+    offered = [(t, label) for t, (label, _) in SOIL_TYPES.items() if any(t in ts for ts in geology.values())]
+    return templates.TemplateResponse(
+        request,
+        "_filters.html",
+        {"locations": locs, "geology": geology, "soil_types": offered, "weathering": weathering},
+    )
 
 
 @app.post("/run", response_class=HTMLResponse)
@@ -238,32 +259,45 @@ def run(
     calc_s = time.perf_counter() - t
 
     run_id = uuid.uuid4().hex
-    runs[run_id] = {"project": project, "jobs": {job.name: job for job in jobs}, "cache": {}, "versions": {},
-                    "tables": [(spec.title, df) for spec, df in table_results]}
+    runs[run_id] = {
+        "project": project,
+        "jobs": {job.name: job for job in jobs},
+        "cache": {},
+        "versions": {},
+        "tables": [(spec.title, df) for spec, df in table_results],
+    }
     while len(runs) > MAX_RUNS:
         runs.popitem(last=False)
 
     # figures asked for that have nothing to show with this data and these filters
-    no_data = [spec.title for spec in catalog.FIGURES if spec.id in figures
-               and not any(job.spec_id == spec.id and job.df.height for job in jobs)]
-    return templates.TemplateResponse(request, "_results.html", {
-        "run_id": run_id,
-        "lang": lang,
-        "project": project,
-        "project_name": names.get(project),
-        "filename": sources[source]["filename"] if source else None,
-        "no_data": no_data,
-        # one catalog entry can give several figures (e.g. one per geology unit)
-        "figure_sections": [(s, [_card(run_id, runs[run_id], job) for f in specs
-                                 for job in jobs if job.spec_id == f.id])
-                            for s, specs in _sections(catalog.FIGURES, catalog.SECTIONS)],
-        "n_figures": len(jobs),
-        "tables": [(spec, df.columns, df.rows()) for spec, df in table_results],
-        "note": stats.NOTE,
-        "rows": sum(df.height for df in filtered.values()),
-        "query_s": query_s,
-        "calc_s": calc_s,
-    })
+    no_data = [
+        spec.title
+        for spec in catalog.FIGURES
+        if spec.id in figures and not any(job.spec_id == spec.id and job.df.height for job in jobs)
+    ]
+    return templates.TemplateResponse(
+        request,
+        "_results.html",
+        {
+            "run_id": run_id,
+            "lang": lang,
+            "project": project,
+            "project_name": names.get(project),
+            "filename": sources[source]["filename"] if source else None,
+            "no_data": no_data,
+            # one catalog entry can give several figures (e.g. one per geology unit)
+            "figure_sections": [
+                (s, [_card(run_id, runs[run_id], job) for f in specs for job in jobs if job.spec_id == f.id])
+                for s, specs in _sections(catalog.FIGURES, catalog.SECTIONS)
+            ],
+            "n_figures": len(jobs),
+            "tables": [(spec, df.columns, df.rows()) for spec, df in table_results],
+            "note": stats.NOTE,
+            "rows": sum(df.height for df in filtered.values()),
+            "query_s": query_s,
+            "calc_s": calc_s,
+        },
+    )
 
 
 def _get_run(run_id: str) -> dict:
@@ -275,6 +309,7 @@ def _get_run(run_id: str) -> dict:
 
 # ---------------------------------------------------------------- the user's own axes
 
+
 def _saved_axes(text: str) -> dict:
     """The axis settings the browser kept ({figure name: settings}); anything unreadable is ignored."""
     try:
@@ -285,7 +320,9 @@ def _saved_axes(text: str) -> dict:
 
 
 def _number(text: str) -> float:
-    """A number as typed, with a decimal comma or point (1.234,5 / 1234.5)."""
+    """A number as typed or as shown (style.dk_number), with a decimal comma or point (1.234,5 / 1234.5)
+    and a hyphen or minus sign."""
+    text = text.replace("−", "-")
     if "," in text:
         text = text.replace(".", "").replace(",", ".")
     try:
@@ -346,18 +383,41 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
         title = {"value": typed.get("title", "") if typed is not None else settings.get("title", _legacy_title(fmt))}
         for key in ("x_axis", "y_axis"):
             legacy, mine = fmt[key], settings.get(key, {})
-            row = {"min": _shown(mine.get("min")), "max": _shown(mine.get("max")), "step": _shown(mine.get("step")),
-                   "log": mine.get("log", bool(legacy.get("log"))), "title": mine.get("title", _legacy_title(legacy))}
+            row = {
+                "min": _shown(mine.get("min")),
+                "max": _shown(mine.get("max")),
+                "step": _shown(mine.get("step")),
+                "log": mine.get("log", bool(legacy.get("log"))),
+                "title": mine.get("title", _legacy_title(legacy)),
+            }
             if typed is not None:
-                row = {"min": typed.get(f"{key}_min", ""), "max": typed.get(f"{key}_max", ""),
-                       "step": typed.get(f"{key}_step", ""),
-                       "log": typed.get(f"{key}_log") is not None, "title": typed.get(f"{key}_title", "")}
-            axes.append({**row, "key": key, "label": _legacy_title(legacy) or f"{key[0]} axis",
-                         "legacy_min": _shown(legacy.get("min")) or "auto",
-                         "legacy_max": _shown(legacy.get("max")) or "auto",
-                         "legacy_step": _shown(legacy.get("major_unit")) or "auto"})
-    return {"run_id": run_id, "project": run["project"], "job": job, "version": run["versions"].get(job.name, 0),
-            "title": title, "axes": axes, "settings": json.dumps(settings), "error": error}
+                row = {
+                    "min": typed.get(f"{key}_min", ""),
+                    "max": typed.get(f"{key}_max", ""),
+                    "step": typed.get(f"{key}_step", ""),
+                    "log": typed.get(f"{key}_log") is not None,
+                    "title": typed.get(f"{key}_title", ""),
+                }
+            axes.append(
+                {
+                    **row,
+                    "key": key,
+                    "label": _legacy_title(legacy) or f"{key[0]} axis",
+                    "legacy_min": _shown(legacy.get("min")) or "auto",
+                    "legacy_max": _shown(legacy.get("max")) or "auto",
+                    "legacy_step": _shown(legacy.get("major_unit")) or "auto",
+                }
+            )
+    return {
+        "run_id": run_id,
+        "project": run["project"],
+        "job": job,
+        "version": run["versions"].get(job.name, 0),
+        "title": title,
+        "axes": axes,
+        "settings": json.dumps(settings),
+        "error": error,
+    }
 
 
 @app.post("/axes/{run_id}/{name}", response_class=HTMLResponse)
@@ -378,8 +438,9 @@ async def set_axes(request: Request, run_id: str, name: str):
         for key in [key for key in run["cache"] if key[0] == name]:
             del run["cache"][key]
         run["versions"][name] = run["versions"].get(name, 0) + 1  # a new image URL, so the browser fetches it
-    return templates.TemplateResponse(request, "_figure.html",
-                                      {"card": _card(run_id, run, job, error, typed), "lang": lang})
+    return templates.TemplateResponse(
+        request, "_figure.html", {"card": _card(run_id, run, job, error, typed), "lang": lang}
+    )
 
 
 async def _render(run_id: str, name: str, fmts: tuple[str, ...], lang: Lang) -> dict[str, bytes]:
@@ -414,16 +475,19 @@ async def figure(run_id: str, name: str, fmt: str, download: bool = False, lang:
 
 
 def _attachment(content: bytes, media_type: str, filename: str) -> Response:
-    return Response(content, media_type=media_type,
-                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+    return Response(
+        content, media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
 
 
 @app.get("/tables/{run_id}.xlsx")
 def tables_xlsx(run_id: str):
     run = _get_run(run_id)
-    return _attachment(to_xlsx(run["tables"], stats.NOTE),
-                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                       f"{run['project']}_tables.xlsx")
+    return _attachment(
+        to_xlsx(run["tables"], stats.NOTE),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        f"{run['project']}_tables.xlsx",
+    )
 
 
 @app.get("/download/{run_id}.zip")

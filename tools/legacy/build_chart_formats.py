@@ -13,24 +13,34 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "src/plottool/config/chart_formats.json"
-EXCEL_DASH = {1: None, 2: [1, 1], 3: [0.001, 2], 4: [4, 3], 5: [4, 3, 1, 3], 6: [4, 3, 1, 3, 1, 3],
-              7: [8, 3], 8: [8, 3, 1, 3], 9: [8, 3, 1, 3, 1, 3]}
+EXCEL_DASH = {
+    1: None,
+    2: [1, 1],
+    3: [0.001, 2],
+    4: [4, 3],
+    5: [4, 3, 1, 3],
+    6: [4, 3, 1, 3, 1, 3],
+    7: [8, 3],
+    8: [8, 3, 1, 3],
+    9: [8, 3, 1, 3, 1, 3],
+}
 OFFICE_PALETTE = ["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000", "#5B9BD5", "#70AD47"]
 # Charts the tool has that the legacy workbook has not: name -> (base chart, chart title, x-axis title).
-DERIVED = {"Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)",
-                                        "Bulk density (g/cm3)")}
+DERIVED = {
+    "Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)")
+}
 TICK_LABEL_POSITION = {4: "next_to", -4127: "high", -4134: "low", -4142: "none"}
-
-
-
 
 
 def line(d: dict | None) -> dict | None:
     if not d or d.get("visible") != -1 or d.get("dash") == -2:
         return None
     weight = d.get("weight")
-    return {"colour": d["colour"], "width": weight if isinstance(weight, float) and weight > 0 else 0.75,
-            "dashes": EXCEL_DASH.get(d.get("dash"))}
+    return {
+        "colour": d["colour"],
+        "width": weight if isinstance(weight, float) and weight > 0 else 0.75,
+        "dashes": EXCEL_DASH.get(d.get("dash")),
+    }
 
 
 def fill(d: dict | None) -> str | None:
@@ -70,7 +80,8 @@ def axis(a: dict) -> dict:
         "major_grid": line(a.get("major_grid")),
         "minor_grid": line(a.get("minor_grid")),
         "title": {"text": a["title"]["text"], "font": font(a["title"]["font"]), "box": a["title"].get("box")}
-        if a.get("title") else None,
+        if a.get("title")
+        else None,
         # where the OTHER axis crosses this one: auto (at 0, or the minimum), max, min or a value
         "crosses": {-4105: "auto", 2: "max", 4: "min", -4114: "value"}.get(a.get("crosses"), "auto"),
         "crosses_at": a.get("crosses_at"),
@@ -101,19 +112,30 @@ def decorations(series: list[dict]) -> list[dict]:
 
 def main(first: Path) -> None:
     formats = json.loads(first.read_text(encoding="utf-8"))
-    out = {"_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by "
-                      "tools/legacy/legacy_chart_format.py and converted by tools/legacy/build_chart_formats.py.",
-           "charts": {}}
+    out = {
+        "_source": "Formatting of the charts in gINT_Plotting_Tool_v3.11.xlsm, read from Excel by "
+        "tools/legacy/legacy_chart_format.py and converted by tools/legacy/build_chart_formats.py.",
+        "charts": {},
+    }
     for name, c in formats.items():
         entry = {
             "size_pt": c["size_pt"],
             "chart_area": {"fill": fill(c["chart_area"]["fill"]) or "#FFFFFF", "line": line(c["chart_area"]["line"])},
-            "plot_area": {"inside": c["plot_area"]["inside"], "fill": fill(c["plot_area"]["fill"]),
-                          "line": line(c["plot_area"]["line"])},
+            "plot_area": {
+                "inside": c["plot_area"]["inside"],
+                "fill": fill(c["plot_area"]["fill"]),
+                "line": line(c["plot_area"]["line"]),
+            },
             "title": {"text": c["title"]["text"], "font": font(c["title"]["font"]), "box": c["title"].get("box")}
-            if c.get("title") else None,
-            "legend": {"font": font(c["legend"]["font"]), "box": c["legend"]["box"],
-                       "entries": len(c["legend"]["entries"])} if c.get("legend") else None,
+            if c.get("title")
+            else None,
+            "legend": {
+                "font": font(c["legend"]["font"]),
+                "box": c["legend"]["box"],
+                "entries": len(c["legend"]["entries"]),
+            }
+            if c.get("legend")
+            else None,
             "x_axis": axis(c["x_axis"]),
             "y_axis": axis(c["y_axis"]),
             "decorations": decorations(c["series"]),

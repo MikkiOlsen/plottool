@@ -28,8 +28,9 @@ def _runs(flags: list[bool]) -> list[tuple[int, int]]:
     return runs
 
 
-def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "",
-            highlight: dict[str, list[bool]] | None = None) -> bytes:
+def to_xlsx(
+    tables: list[tuple[str, pl.DataFrame]], note: str = "", highlight: dict[str, list[bool]] | None = None
+) -> bytes:
     """highlight: table title -> one flag per row; flagged rows get a yellow fill."""
     buf = io.BytesIO()
     book = xlsxwriter.Workbook(buf, {"in_memory": True, "nan_inf_to_errors": True})
@@ -57,8 +58,13 @@ def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "",
             sheet.set_column(c, c, max(10, min(28, len(name) + 2)))
         flags = (highlight or {}).get(title, [])
         for start, end in _runs(flags):  # a conditional format keeps each cell's number format
-            sheet.conditional_format(top + 1 + start, 0, top + end, max(df.width - 1, 0),
-                                     {"type": "formula", "criteria": "TRUE", "format": fill})
+            sheet.conditional_format(
+                top + 1 + start,
+                0,
+                top + end,
+                max(df.width - 1, 0),
+                {"type": "formula", "criteria": "TRUE", "format": fill},
+            )
         sheet.freeze_panes(top + 1, 0)
     book.close()
     return buf.getvalue()

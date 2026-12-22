@@ -70,8 +70,15 @@ def category_scatter(
         size = marker_size("s", min((looks[c].size for c in cats), default=5))
         kw = dict(linestyle="none", marker="s", markersize=size, color=styles.config()["point_cloud"])
         shown = chart.inside(bg[x], bg[y])
-        ax.plot(bg[x].to_numpy(), bg[y].to_numpy(), zorder=2.5, label=chart.text("Background"), clip_on=False,
-                markevery=list(shown), **kw)[0].set_in_layout(False)
+        ax.plot(
+            bg[x].to_numpy(),
+            bg[y].to_numpy(),
+            zorder=2.5,
+            label=chart.text("Background"),
+            clip_on=False,
+            markevery=list(shown),
+            **kw,
+        )[0].set_in_layout(False)
         if shown.any():
             handles.append(Line2D([], [], **kw))
             labels.append(chart.text("Background"))
@@ -84,8 +91,14 @@ def category_scatter(
     parts = data.partition_by(category, as_dict=True)
     for cat in cats:
         s = looks[cat]
-        kw = dict(linestyle="none", marker=s.marker, markerfacecolor=s.fill, markeredgecolor=s.edge,
-                  markeredgewidth=MARKER_EDGE_WIDTH, markersize=marker_size(s.marker, s.size))
+        kw = dict(
+            linestyle="none",
+            marker=s.marker,
+            markerfacecolor=s.fill,
+            markeredgecolor=s.edge,
+            markeredgewidth=MARKER_EDGE_WIDTH,
+            markersize=marker_size(s.marker, s.size),
+        )
         part = parts.get((cat,))
         if part is None:
             continue
@@ -93,14 +106,16 @@ def category_scatter(
         # drawn whole (clip_on=False); the series keeps all its points, but not in the layout (hidden
         # points far outside would squeeze the plot)
         shown = chart.inside(part[x], part[y])
-        ax.plot(part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False,
-                markevery=list(shown), **kw)[0].set_in_layout(False)
+        ax.plot(
+            part[x].to_numpy(), part[y].to_numpy(), zorder=3, label=str(cat), clip_on=False, markevery=list(shown), **kw
+        )[0].set_in_layout(False)
         if shown.any():  # in the legend only with a point drawn
             handles.append(Line2D([], [], **kw))
             labels.append(str(cat))
     if not data.height:
-        ax.text(0.5, 0.5, chart.text("No data for the current selection"), transform=ax.transAxes,
-                ha="center", va="center")
+        ax.text(
+            0.5, 0.5, chart.text("No data for the current selection"), transform=ax.transAxes, ha="center", va="center"
+        )
     title = _legend_title(category)
     chart.legend(handles, labels, title=title and chart.text(title))
     return chart.fig

@@ -48,14 +48,18 @@ def main(export: Path, legacy_dir: Path, out: Path, ids=None) -> None:
             both.text(i * 0.5 + 0.25, 0.97, label, ha="center", va="center", fontsize=9)
         both.savefig(out / f"{spec.id}.png")
         new_png.unlink()
-    pages = "\n".join(f'<h2>{spec.title} <small>({spec.id} / Excel: {spec.legacy})</small></h2>'
-                       f'<img src="{spec.id}.png" alt="{spec.id}">'
-                       for spec in catalog.FIGURES if (out / f"{spec.id}.png").exists())
+    pages = "\n".join(
+        f"<h2>{spec.title} <small>({spec.id} / Excel: {spec.legacy})</small></h2>"
+        f'<img src="{spec.id}.png" alt="{spec.id}">'
+        for spec in catalog.FIGURES
+        if (out / f"{spec.id}.png").exists()
+    )
     (out / "index.html").write_text(
         "<!doctype html><meta charset='utf-8'><title>Excel vs new figures</title>"
         "<style>body{font:14px Segoe UI,Arial;margin:16px;max-width:1800px}img{width:100%;border:1px solid #ddd}"
-        "small{color:#666;font-weight:normal}</style><h1>Legacy Excel chart (left) and new figure (right)</h1>"
-        + pages, encoding="utf-8")
+        "small{color:#666;font-weight:normal}</style><h1>Legacy Excel chart (left) and new figure (right)</h1>" + pages,
+        encoding="utf-8",
+    )
     print(f"side-by-side images in {out} (open index.html)")
 
 

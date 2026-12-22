@@ -1,6 +1,6 @@
 """A small window for render_folder.py: pick the folders, tick the figures, press Render.
 
-    uv run python tools/render_folder_gui.py
+uv run python tools/render_folder_gui.py
 """
 
 import json
@@ -134,13 +134,24 @@ class App(tk.Tk):
         if not figure_ids and not self.tables.get():
             return messagebox.showerror("plottool", "Tick at least one figure.")
         try:
-            SETTINGS.write_text(json.dumps({"folder": str(folder), "out": str(out), "formats": list(formats),
-                                            "tables": self.tables.get(), "figures": figure_ids}), encoding="utf-8")
+            SETTINGS.write_text(
+                json.dumps(
+                    {
+                        "folder": str(folder),
+                        "out": str(out),
+                        "formats": list(formats),
+                        "tables": self.tables.get(),
+                        "figures": figure_ids,
+                    }
+                ),
+                encoding="utf-8",
+            )
         except OSError:
             pass
         self.run_button.configure(state="disabled")
-        self.worker = threading.Thread(target=self.render, args=(folder, out, formats, figure_ids, self.tables.get()),
-                                       daemon=True)
+        self.worker = threading.Thread(
+            target=self.render, args=(folder, out, formats, figure_ids, self.tables.get()), daemon=True
+        )
         self.worker.start()
 
     def render(self, folder: Path, out: Path, formats, figure_ids, tables: bool):
@@ -188,8 +199,11 @@ class App(tk.Tk):
         self.after(100, self.poll)
 
     def close(self):
-        if self.worker and self.worker.is_alive() and not messagebox.askyesno(
-                "plottool", "Still rendering. Close anyway?"):
+        if (
+            self.worker
+            and self.worker.is_alive()
+            and not messagebox.askyesno("plottool", "Still rendering. Close anyway?")
+        ):
             return
         self.destroy()
 

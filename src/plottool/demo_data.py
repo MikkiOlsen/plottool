@@ -9,8 +9,10 @@ import random
 import sqlite3
 from pathlib import Path
 
-SAMPLE_COLS = ("PROJ_ID TEXT, LOCA_ID TEXT, SAMP_TOP REAL, SAMP_REF TEXT, SAMP_TYPE TEXT, SAMP_ID TEXT, "
-               "SPEC_REF TEXT, SPEC_DPTH REAL")
+SAMPLE_COLS = (
+    "PROJ_ID TEXT, LOCA_ID TEXT, SAMP_TOP REAL, SAMP_REF TEXT, SAMP_TYPE TEXT, SAMP_ID TEXT, "
+    "SPEC_REF TEXT, SPEC_DPTH REAL"
+)
 
 SCHEMA = f"""
 CREATE TABLE PROJ (PROJ_ID TEXT PRIMARY KEY, PROJ_NAME TEXT);
@@ -52,8 +54,11 @@ SOIL_LAYERS = [
 ROCK_CODES = ["BZ", "CR", "BZ", "CR", "FLINT"]  # bryozoan limestone, chalk, flint bands
 GRAT_SIZES = [0.002, 0.0063, 0.02, 0.063, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 31.5, 63.0]
 SOIL_PROPS = {  # water content %, d50 mm, plastic?
-    "FYL": (18, 0.05, True), "PS": (15, 0.3, False), "PL": (28, 0.01, True),
-    "ML": (13, 0.03, True), "MS": (10, 0.4, False),
+    "FYL": (18, 0.05, True),
+    "PS": (15, 0.3, False),
+    "PL": (28, 0.01, True),
+    "ML": (13, 0.03, True),
+    "MS": (10, 0.4, False),
 }
 
 
@@ -89,8 +94,7 @@ def demo_tables(boreholes: int = 4, seed: int = 7) -> dict[str, list[dict]]:
     for b in range(1, boreholes + 1):
         Borehole(con, rng, proj, f"B{b:03d}").build()
     _edge_case_borehole(Borehole(con, rng, proj, "E001"))
-    tables = {t: [dict(r) for r in con.execute(f"SELECT * FROM {t} ORDER BY rowid")]
-              for t in ("PROJ", *_groups())}
+    tables = {t: [dict(r) for r in con.execute(f"SELECT * FROM {t} ORDER BY rowid")] for t in ("PROJ", *_groups())}
     con.close()
     return tables
 
@@ -108,8 +112,12 @@ def _groups() -> dict[str, list[str]]:
     return GROUPS
 
 
-def write_export(path: Path, tables: dict[str, list[dict]], copies: dict[str, str] | None = None,
-                 extra_columns: dict[str, dict] | None = None) -> Path:
+def write_export(
+    path: Path,
+    tables: dict[str, list[dict]],
+    copies: dict[str, str] | None = None,
+    extra_columns: dict[str, dict] | None = None,
+) -> Path:
     """Write AGS groups (group -> rows as dicts) as an export workbook in the gINT/GeoGIS layout:
     one sheet per group, in AGS column order.
 
@@ -143,9 +151,9 @@ def _edge_case_borehole(b: "Borehole") -> None:
         (1.0, 3.0, "Moræneler", "ML", "SOIL"),
         (3.0, 6.0, "Kalk BZ", "BZ", "ROCK"),
         (6.0, 6.2, "FLINT", "FLINT", "FLINT"),
-        (6.2, 8.0, "Kalk KSK1", "KSK1", "ROCK"),   # has WETH_GEOL styles in the legacy Settings
-        (8.0, 9.0, "Ukendt", "ZZ", "ROCK"),        # no style anywhere: fallback marker
-    ]:                                             # 9-10 m: no geology logged -> NA
+        (6.2, 8.0, "Kalk KSK1", "KSK1", "ROCK"),  # has WETH_GEOL styles in the legacy Settings
+        (8.0, 9.0, "Ukendt", "ZZ", "ROCK"),  # no style anywhere: fallback marker
+    ]:  # 9-10 m: no geology logged -> NA
         b.insert("GEOL", top, base, desc, leg, geol, leg[:1])
     for top, base, weth in [(3.0, 4.5, 2), (5.0, 6.2, 3), (6.2, 8.0, 4)]:  # 4.5-5.0: core loss
         b.insert("WETH", top, base, weth)
@@ -164,13 +172,15 @@ def _edge_case_borehole(b: "Borehole") -> None:
     b.psd(1.5, 0.03, True)
 
     #          depth  mc    ucs   bden  buw   duw   lre50  lstr   sre50  sstr
-    rucs = [(3.0, 22.0, 9.5, 2.05, 20.1, 17.4, 2800, 0.51, 4100, 0.35),   # top of rock, H2 starts
-            (4.5, 24.1, 6.2, 1.98, 19.4, 16.6, None, None, 2500, 0.37),  # end of H2: no end-plate E50
-            (4.7, 25.0, 3.1, None, None, 16.0, 900, 0.52, 1500, 0.31),   # core loss gap -> NA; no bulk
-            (6.2, 18.3, 15.4, 2.21, 21.7, 19.3, 4400, 0.52, 7000, 0.33),  # flint/KSK1 and H3/H4 boundary
-            (7.0, 20.5, 11.0, 2.10, 20.6, 18.0, 3000, 0.55, None, None),  # no strain gauges
-            (8.5, 26.0, 2.4, 1.90, 18.6, 15.5, 600, 0.6, 950, 0.38),      # ZZ, no weathering -> NA
-            (9.5, 27.2, 1.8, 1.85, 18.1, 15.1, 450, 0.6, 700, 0.39)]      # no geology -> NA
+    rucs = [
+        (3.0, 22.0, 9.5, 2.05, 20.1, 17.4, 2800, 0.51, 4100, 0.35),  # top of rock, H2 starts
+        (4.5, 24.1, 6.2, 1.98, 19.4, 16.6, None, None, 2500, 0.37),  # end of H2: no end-plate E50
+        (4.7, 25.0, 3.1, None, None, 16.0, 900, 0.52, 1500, 0.31),  # core loss gap -> NA; no bulk
+        (6.2, 18.3, 15.4, 2.21, 21.7, 19.3, 4400, 0.52, 7000, 0.33),  # flint/KSK1 and H3/H4 boundary
+        (7.0, 20.5, 11.0, 2.10, 20.6, 18.0, 3000, 0.55, None, None),  # no strain gauges
+        (8.5, 26.0, 2.4, 1.90, 18.6, 15.5, 600, 0.6, 950, 0.38),  # ZZ, no weathering -> NA
+        (9.5, 27.2, 1.8, 1.85, 18.1, 15.1, 450, 0.6, 700, 0.39),
+    ]  # no geology -> NA
     for d, *values in rucs:
         b.sample("RUCS", d, *values)
     for d, mc, bden in [(3.5, 23.0, 2.02), (6.1, 15.0, 2.40), (8.5, 26.0, 1.88)]:
@@ -217,8 +227,14 @@ class Borehole:
             depth = base
 
         gl = round(rng.uniform(2, 25), 2)
-        self.insert("LOCA", final, "2026-01-01", round(700000 + rng.uniform(0, 2000), 1),
-                    round(6170000 + rng.uniform(0, 2000), 1), gl)
+        self.insert(
+            "LOCA",
+            final,
+            "2026-01-01",
+            round(700000 + rng.uniform(0, 2000), 1),
+            round(6170000 + rng.uniform(0, 2000), 1),
+            gl,
+        )
         for top, base, code, desc, kind in layers:
             geol = "FLINT" if code == "FLINT" else kind.upper()  # flint rule works on GEOL_GEOL
             self.insert("GEOL", top, base, desc, code, geol, code[:1])
@@ -252,10 +268,15 @@ class Borehole:
     def psd(self, depth, d50, plastic):
         spread = 1.6 if plastic else 0.8
         passing = [100 / (1 + math.exp(-(math.log(s) - math.log(d50)) / spread)) for s in GRAT_SIZES]
-        samp_id = self.sample("GRAG", depth, round(100 - passing[GRAT_SIZES.index(2.0)], 1),
-                              round(passing[GRAT_SIZES.index(2.0)] - passing[GRAT_SIZES.index(0.063)], 1),
-                              round(passing[GRAT_SIZES.index(0.063)] - passing[0], 1),
-                              round(passing[0], 1), round(passing[GRAT_SIZES.index(0.063)], 1))
+        samp_id = self.sample(
+            "GRAG",
+            depth,
+            round(100 - passing[GRAT_SIZES.index(2.0)], 1),
+            round(passing[GRAT_SIZES.index(2.0)] - passing[GRAT_SIZES.index(0.063)], 1),
+            round(passing[GRAT_SIZES.index(0.063)] - passing[0], 1),
+            round(passing[0], 1),
+            round(passing[GRAT_SIZES.index(0.063)], 1),
+        )
         for size, perp in zip(GRAT_SIZES, passing):
             self.insert("GRAT", depth, str(self.n_samples), "U", samp_id, "1", depth, size, round(perp, 1))
 
@@ -288,15 +309,33 @@ class Borehole:
             bden = max(1.4, rng.gauss(1.9 + 0.05 * math.log(ucs), 0.08))
             e_end = ucs * rng.uniform(150, 400)
             e_gauge = e_end * rng.uniform(1.2, 2.0)
-            self.sample("RUCS", round(d, 2), round(mc, 1), round(ucs, 2), round(bden, 2), round(bden * 9.81, 1),
-                        round((bden - mc / 100 * 0.6) * 9.81, 1), round(e_end, 0),
-                        round(ucs / e_end * 100 * 1.5, 3), round(e_gauge, 0), round(ucs / e_gauge * 100 * 1.5, 3))
+            self.sample(
+                "RUCS",
+                round(d, 2),
+                round(mc, 1),
+                round(ucs, 2),
+                round(bden, 2),
+                round(bden * 9.81, 1),
+                round((bden - mc / 100 * 0.6) * 9.81, 1),
+                round(e_end, 0),
+                round(ucs / e_end * 100 * 1.5, 3),
+                round(e_gauge, 0),
+                round(ucs / e_gauge * 100 * 1.5, 3),
+            )
             if rng.random() < 0.7:
-                self.sample("RDEN", round(d + 0.2, 2), round(mc, 1), round(bden, 2), round(bden * 0.85, 2),
-                            round(bden * 9.81, 1), round(bden * 0.85 * 9.81, 1))
+                self.sample(
+                    "RDEN",
+                    round(d + 0.2, 2),
+                    round(mc, 1),
+                    round(bden, 2),
+                    round(bden * 0.85, 2),
+                    round(bden * 9.81, 1),
+                    round(bden * 0.85 * 9.81, 1),
+                )
             if rng.random() < 0.6:
-                self.sample("RTEN", round(d + 0.4, 2), round(mc, 1), round(ucs / rng.uniform(6, 12), 2),
-                            round(bden * 9.81, 1))
+                self.sample(
+                    "RTEN", round(d + 0.4, 2), round(mc, 1), round(ucs / rng.uniform(6, 12), 2), round(bden * 9.81, 1)
+                )
             self.sample("RWCO", round(d + 0.6, 2), round(max(4.0, rng.gauss(mc, 2)), 1))
             d += rng.uniform(1.0, 2.5)
         if rng.random() < 0.3:  # geophysical density log in some boreholes

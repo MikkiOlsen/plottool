@@ -54,11 +54,16 @@ def main(path: Path) -> None:
         return
     # legacy: by position; new tool: by name
     legacy = layers_by_point(geol, cols[0], cols[1], cols[2], cols[4])
-    new = layers_by_point(geol, "LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG") if {
-        "LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG"} <= set(cols) else {}
+    new = (
+        layers_by_point(geol, "LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG")
+        if {"LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG"} <= set(cols)
+        else {}
+    )
     if (cols[1], cols[2], cols[4]) != ("GEOL_TOP", "GEOL_BASE", "GEOL_LEG"):
-        print(f"! the legacy tool reads top/base/code from columns {cols[1]} / {cols[2]} / {cols[4]}; "
-              "the new tool from GEOL_TOP / GEOL_BASE / GEOL_LEG")
+        print(
+            f"! the legacy tool reads top/base/code from columns {cols[1]} / {cols[2]} / {cols[4]}; "
+            "the new tool from GEOL_TOP / GEOL_BASE / GEOL_LEG"
+        )
     norm = {str(p).strip().upper(): p for p in new}
 
     groups = {}
@@ -91,8 +96,9 @@ def main(path: Path) -> None:
             elif p not in new:
                 same_after_trim = str(p).strip().upper() in norm
                 why["borehole not in GEOL" + (" (differs in spaces/case)" if same_after_trim else "")] += 1
-            elif lookup(new[p], d) is not None or any(t is not None and b is not None and t <= d <= b
-                                                      for t, b, _ in new[p]):
+            elif lookup(new[p], d) is not None or any(
+                t is not None and b is not None and t <= d <= b for t, b, _ in new[p]
+            ):
                 why["layer found, GEOL_LEG empty (legacy column 5 has a value)"] += 1
             else:
                 why["depth outside the layers by name, inside by position"] += 1

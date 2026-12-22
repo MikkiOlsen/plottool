@@ -67,10 +67,12 @@ DANISH = {
     "Bulk density (kN/m3)": "Rumvægt (kN/m3)",
     "Youngs modulus vs. Axial strain (End plates)": "Elasticitetsmodul vs. aksial tøjning (endeplader)",
     "Youngs modulus vs. Axial strain (Strain gauges)": "Elasticitetsmodul vs. aksial tøjning (tøjningsmålere)",
-    "Youngs modulus vs. Axial strain (End plates /Strain gauges)":
-        "Elasticitetsmodul vs. aksial tøjning (endeplader / tøjningsmålere)",
-    "Youngs modulus vs. Axial strain (End plates / Strain gauges)":
-        "Elasticitetsmodul vs. aksial tøjning (endeplader / tøjningsmålere)",
+    "Youngs modulus vs. Axial strain (End plates /Strain gauges)": (
+        "Elasticitetsmodul vs. aksial tøjning (endeplader / tøjningsmålere)"
+    ),
+    "Youngs modulus vs. Axial strain (End plates / Strain gauges)": (
+        "Elasticitetsmodul vs. aksial tøjning (endeplader / tøjningsmålere)"
+    ),
     "Youngs modulus E50 (Mpa)": "Elasticitetsmodul E50 (MPa)",
     "Axial strain (%)": "Aksial tøjning (%)",
     "RQD vs Level": "RQD vs. kote",

@@ -8,22 +8,28 @@ from plottool.data import queries
 from plottool.data.db import check_read_only, query
 
 
-@pytest.mark.parametrize("sql", [
-    "SELECT * FROM LOCA",
-    "  select LOCA_ID from LOCA;",
-    "WITH x AS (SELECT 1 AS a) SELECT a FROM x",
-])
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT * FROM LOCA",
+        "  select LOCA_ID from LOCA;",
+        "WITH x AS (SELECT 1 AS a) SELECT a FROM x",
+    ],
+)
 def test_select_allowed(sql):
     check_read_only(sql)
 
 
-@pytest.mark.parametrize("sql", [
-    "DELETE FROM LOCA",
-    "UPDATE LOCA SET LOCA_GL = 0",
-    "SELECT 1; DROP TABLE LOCA",
-    "INSERT INTO LOCA VALUES (1)",
-    "",
-])
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "DELETE FROM LOCA",
+        "UPDATE LOCA SET LOCA_GL = 0",
+        "SELECT 1; DROP TABLE LOCA",
+        "INSERT INTO LOCA VALUES (1)",
+        "",
+    ],
+)
 def test_writes_refused(sql):
     with pytest.raises(PermissionError):
         check_read_only(sql)
@@ -95,8 +101,10 @@ def test_export_check_reports_what_did_not_read(tmp_path):
         for r, row in enumerate(rows):
             loca.write_row(r, 0, row)
         geol = wb.add_worksheet("GEOL")  # no GEOL_DESC column
-        rows = [["LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "LOCA_STAR"],
-                ["B1", 0, "1,5", "ML", "", "", ""]]
+        rows = [
+            ["LOCA_ID", "GEOL_TOP", "GEOL_BASE", "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "LOCA_STAR"],
+            ["B1", 0, "1,5", "ML", "", "", ""],
+        ]
         for r, row in enumerate(rows):
             geol.write_row(r, 0, row)
         wb.add_worksheet("LNMC").write_row(0, 0, queries.GROUPS["LNMC"])  # header only
@@ -107,8 +115,13 @@ def test_export_check_reports_what_did_not_read(tmp_path):
     assert check["LOCA"]["missing_columns"] == ["LOCA_STAR", "LOCA_LOCX", "LOCA_LOCY"]
     assert check["GEOL"]["missing_columns"] == ["GEOL_DESC"] and check["GEOL"]["not_numbers"] == {}  # "1,5" reads
     assert check["WETH"]["missing_sheet"] and check["WETH"]["missing_columns"] == []
-    assert check["LNMC"] == {"missing_sheet": False, "missing_columns": [], "not_numbers": {},
-                             "no_loca_id": 0, "rows": 0}
+    assert check["LNMC"] == {
+        "missing_sheet": False,
+        "missing_columns": [],
+        "not_numbers": {},
+        "no_loca_id": 0,
+        "rows": 0,
+    }
     remarks = dict(AgsWorkbook.remarks(check))
     assert remarks["WETH"] == ["no sheet"] and remarks["LNMC"] == ["no rows"]
     assert "1 rows without LOCA_ID (skipped)" in remarks["LOCA"]

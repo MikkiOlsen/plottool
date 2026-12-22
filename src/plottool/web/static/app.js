@@ -6,17 +6,17 @@ function updateCounts() {
     const checked = [...boxes].filter((b) => b.checked).length;
     el.textContent = boxes.length ? `${checked}/${boxes.length}` : "";
   });
-  // All / Cohesive / Frictional stays selected only while the geology ticks still match it.
+  // A soil type stays selected only while the geology ticks still match it.
   document.querySelectorAll("[data-soil-type]").forEach((radio) => {
     radio.checked = [...document.querySelectorAll('input[name="geology"]')]
       .every((box) => box.checked === soilTypeWants(radio.value, box));
   });
 }
 
-// Which geology codes a soil type ticks: only its own (cohesive, frictional or limestone), never
-// organic soils, fill or unknown codes.
+// Which geology codes a soil type ticks: only those listing it in data-soil (a code can list
+// several), never unknown codes.
 function soilTypeWants(type, box) {
-  return type === "all" || box.dataset.soil === type;
+  return type === "all" || (box.dataset.soil ?? "").split(" ").includes(type);
 }
 
 // "Generate" only works once there is a project (an uploaded file, or the database).

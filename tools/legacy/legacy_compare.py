@@ -26,8 +26,17 @@ from plottool.figures import catalog, scatter, styles
 
 EXCEL_MARKERS = {1: "s", 2: "D", 3: "^", 5: "*", 8: "o", 9: "+", -4168: "x", -4115: "_", -4118: "."}
 # MsoLineDashStyle -> the dash pattern styles.json uses (in line widths)
-EXCEL_DASH = {1: None, 2: (1, 1), 3: (0.001, 2), 4: (4, 3), 5: (4, 3, 1, 3), 6: (4, 3, 1, 3, 1, 3),
-              7: (8, 3), 8: (8, 3, 1, 3), 9: (8, 3, 1, 3, 1, 3)}
+EXCEL_DASH = {
+    1: None,
+    2: (1, 1),
+    3: (0.001, 2),
+    4: (4, 3),
+    5: (4, 3, 1, 3),
+    6: (4, 3, 1, 3, 1, 3),
+    7: (8, 3),
+    8: (8, 3, 1, 3),
+    9: (8, 3, 1, 3, 1, 3),
+}
 
 
 def excel_colour(c) -> str | None:
@@ -88,11 +97,13 @@ def legacy_pivot_order(keys: list[tuple], legacy_label: str | None) -> list[tupl
     """Legacy bug 2: the pivots sort zero-padded band labels as text, ignoring the minus sign,
     descending ("06 to 04", "-02 to -04", "00 to -02"), and give every level outside the limits one
     label (legacy_label, e.g. "-6 to NA"). Other columns: alphabetical, NA last."""
+
     def text(label):
         if out_of_range_band(label) and legacy_label:
             label = legacy_label
-        return " to ".join(f"{abs(float(p)):02g}" if p.lstrip("-").replace(".", "").isdigit() else p
-                           for p in str(label).split(" to "))
+        return " to ".join(
+            f"{abs(float(p)):02g}" if p.lstrip("-").replace(".", "").isdigit() else p for p in str(label).split(" to ")
+        )
 
     def compare(a: tuple, b: tuple) -> int:
         for x, y in zip(a, b):
@@ -127,11 +138,20 @@ def new_series(spec, data) -> tuple[list[dict], list[str]]:
                 continue  # fraction band ticks
         elif line.get_label().startswith("_") or line.get_label() in ("A-line", "U-line"):
             continue
-        out.append({"name": line.get_label(), "x": list(line.get_xdata()), "y": list(line.get_ydata()),
-                    "marker": line.get_marker(), "size": line.get_markersize(),
-                    "fill": mpl_colour(line.get_markerfacecolor()), "edge": mpl_colour(line.get_markeredgecolor()),
-                    "line_colour": mpl_colour(line.get_color()), "line_weight": line.get_linewidth(),
-                    "dashes": tuple(line._unscaled_dash_pattern[1]) if line.get_linestyle() == "--" else None})
+        out.append(
+            {
+                "name": line.get_label(),
+                "x": list(line.get_xdata()),
+                "y": list(line.get_ydata()),
+                "marker": line.get_marker(),
+                "size": line.get_markersize(),
+                "fill": mpl_colour(line.get_markerfacecolor()),
+                "edge": mpl_colour(line.get_markeredgecolor()),
+                "line_colour": mpl_colour(line.get_color()),
+                "line_weight": line.get_linewidth(),
+                "dashes": tuple(line._unscaled_dash_pattern[1]) if line.get_linestyle() == "--" else None,
+            }
+        )
     legend = [t.get_text() for t in fig.legends[0].get_texts()] if fig.legends else []
     return out, [name for name in legend if name != "Background"]
 
@@ -141,8 +161,11 @@ def compare_legend(rep: Report, name: str, legacy: dict, new_legend: list[str]):
     only lists the series it draws, so the legacy entries without points (bug 8's phantom "H - NA"
     among them) are left out here. The legacy tool deletes its helper series (Keep_, Cloud_) and the
     PSD's repeated sample names (X9X9)."""
-    old_all = [s for s in sorted(legacy["series"], key=lambda s: s["plot_order"])
-               if s["name"] and not s["name"].startswith(("Keep_", "Cloud_", "Background", "X9X9"))]
+    old_all = [
+        s
+        for s in sorted(legacy["series"], key=lambda s: s["plot_order"])
+        if s["name"] and not s["name"].startswith(("Keep_", "Cloud_", "Background", "X9X9"))
+    ]
     drawn = {s["name"] for s in old_all if points(s["x"], s["y"])}
     old = [n for n in dict.fromkeys(s["name"] for s in old_all) if n in drawn]
     if old == new_legend:
@@ -171,7 +194,8 @@ def compare_scatter(rep: Report, name: str, legacy: dict, new: list[dict], last:
             # bug 1: one point too many (borrowed from the row above) or too few (the table's last row)
             (bug1 if o["name"] == last and sum(((po - pn) + (pn - po)).values()) == 1 else bad).append(
                 f"{o['name']}: points legacy-only {sorted((po - pn).elements())[:4]} "
-                f"new-only {sorted((pn - po).elements())[:4]}")
+                f"new-only {sorted((pn - po).elements())[:4]}"
+            )
         marker = EXCEL_MARKERS.get(o["marker"], o["marker"])
         # the new tool draws Excel's size N with the matplotlib size that looks as large (figures/scatter.py)
         size_o = round(scatter.marker_size(marker, float(o["size"])), 6)
@@ -196,13 +220,15 @@ def compare_psd(rep: Report, name: str, legacy: dict, new: list[dict]):
     new_curves = Counter(frozenset(points(s["x"], s["y"]).items()) for s in new)
     if old_curves != new_curves:
         missing = [dict(c) for c in old_curves - new_curves]
-        detail = (f"legacy {len(old)} curves, new {len(new)}; legacy curves not in new: "
-                  + "; ".join(f"{len(c)} points" for c in missing))
+        detail = f"legacy {len(old)} curves, new {len(new)}; legacy curves not in new: " + "; ".join(
+            f"{len(c)} points" for c in missing
+        )
         # bug 1: the last curve (last sample in the table) lacks its last point (largest sieve size)
         last = points(new[-1]["x"], new[-1]["y"]) if new else Counter()
         cut = Counter(dict(sorted(last.items())[:-1]))
-        if old_curves - new_curves == Counter([frozenset(cut.items())]) and \
-                new_curves - old_curves == Counter([frozenset(last.items())]):
+        if old_curves - new_curves == Counter([frozenset(cut.items())]) and new_curves - old_curves == Counter(
+            [frozenset(last.items())]
+        ):
             rep.known(f"{name}: last curve", 1, detail)
         else:
             rep.diff(f"{name}: curves", detail)
@@ -213,8 +239,11 @@ def compare_psd(rep: Report, name: str, legacy: dict, new: list[dict]):
         if n is None:
             continue
         matched += 1
-        look_o = (excel_colour(o["line_colour"]), round(float(o["line_weight"]), 2),
-                  EXCEL_DASH.get(o["line_dash"], o["line_dash"]))
+        look_o = (
+            excel_colour(o["line_colour"]),
+            round(float(o["line_weight"]), 2),
+            EXCEL_DASH.get(o["line_dash"], o["line_dash"]),
+        )
         look_n = (n["line_colour"], round(n["line_weight"], 2), n["dashes"])
         if look_o != look_n:
             bad.append(f"{o['name']}: legacy {look_o} new {look_n}")
@@ -290,18 +319,35 @@ def compare_figures(rep: Report, charts: dict, data: dict):
 
 # new table id -> legacy pivot (Tables_Soil / Tables_Rock)
 STATS_PIVOTS = {
-    "t_lnmc": "Tables_Soil!PivotTable1", "t_ivan": "Tables_Soil!PivotTable5",
-    "t_ivan_lvl": "Tables_Soil!PivotTable2", "t_llpl": "Tables_Soil!PivotTable3",
-    "t_ispt": "Tables_Soil!PivotTable6", "t_rwco": "Tables_Rock!PivotTable5",
-    "t_rucs_mc": "Tables_Rock!PivotTable6", "t_iden": "Tables_Rock!pvtIDEN",
-    "t_rden": "Tables_Rock!PivotTable7", "t_ucs_weth": "Tables_Rock!PivotTable3",
-    "t_ucs_lvl": "Tables_Rock!PivotTable4", "t_rten": "Tables_Rock!PivotTable10",
-    "t_e50_ep": "Tables_Rock!PivotTable8", "t_e50_sg": "Tables_Rock!PivotTable14",
+    "t_lnmc": "Tables_Soil!PivotTable1",
+    "t_ivan": "Tables_Soil!PivotTable5",
+    "t_ivan_lvl": "Tables_Soil!PivotTable2",
+    "t_llpl": "Tables_Soil!PivotTable3",
+    "t_ispt": "Tables_Soil!PivotTable6",
+    "t_rwco": "Tables_Rock!PivotTable5",
+    "t_rucs_mc": "Tables_Rock!PivotTable6",
+    "t_iden": "Tables_Rock!pvtIDEN",
+    "t_rden": "Tables_Rock!PivotTable7",
+    "t_ucs_weth": "Tables_Rock!PivotTable3",
+    "t_ucs_lvl": "Tables_Rock!PivotTable4",
+    "t_rten": "Tables_Rock!PivotTable10",
+    "t_e50_ep": "Tables_Rock!PivotTable8",
+    "t_e50_sg": "Tables_Rock!PivotTable14",
     "t_rqd": "Tables_Rock!PivotTable9",
 }
-STAT_NAMES = {"No. Tests": "n", "Min": "min", "Max": "max", "Mean": "mean", "St. Dev": "sd",
-              "xth percentile": "p_lo", "yth percentile": "p_mid", "zth percentile": "p_hi",
-              "P5": "p_lo", "P40": "p_mid", "P95": "p_hi"}
+STAT_NAMES = {
+    "No. Tests": "n",
+    "Min": "min",
+    "Max": "max",
+    "Mean": "mean",
+    "St. Dev": "sd",
+    "xth percentile": "p_lo",
+    "yth percentile": "p_mid",
+    "zth percentile": "p_hi",
+    "P5": "p_lo",
+    "P40": "p_mid",
+    "P95": "p_hi",
+}
 
 
 def stat_name(header: str) -> str | None:
@@ -356,8 +402,10 @@ def compare_stats(rep: Report, tid: str, pivot: dict, df: pl.DataFrame):
     new_stat_cols = {c: stat_name(c) for c in df.columns if stat_name(c)}
     key_cols = [c for c in df.columns if c not in new_stat_cols]
     new_keys = [tuple(norm_key(v) for v in row) for row in df.select(key_cols).rows()]
-    new_stats = [{new_stat_cols[c]: v for c, v in row.items() if c in new_stat_cols}
-                 for row in df.select(list(new_stat_cols)).to_dicts()]
+    new_stats = [
+        {new_stat_cols[c]: v for c, v in row.items() if c in new_stat_cols}
+        for row in df.select(list(new_stat_cols)).to_dicts()
+    ]
     clean = True
     if set(keys) != set(new_keys):
         clean = False
@@ -371,8 +419,11 @@ def compare_stats(rep: Report, tid: str, pivot: dict, df: pl.DataFrame):
     # bug 2: levels above and below the limits are one legacy row, two new rows: not comparable
     merged = {k for k, c in Counter(tuple(map(band_key, k)) for k in new_keys).items() if c > 1}
     if merged:
-        rep.known(f"{tid}: values of {sorted(merged)}", 2, "levels above and below the band limits are one "
-                  "legacy group (one label), two new groups")
+        rep.known(
+            f"{tid}: values of {sorted(merged)}",
+            2,
+            "levels above and below the band limits are one legacy group (one label), two new groups",
+        )
     bad, swapped = [], []
     for k, s in zip(keys, stats):
         n = by_key.get(tuple(map(band_key, k)))
@@ -398,8 +449,11 @@ def compare_stats(rep: Report, tid: str, pivot: dict, df: pl.DataFrame):
         detail = f"legacy {common}\n          new    {new_order}"
         legacy_label = next((v for k in keys for v in k if out_of_range_band(v)), None)
         wanted = set(keyed)
-        expected = [tuple(map(band_key, k)) for k in legacy_pivot_order(new_keys, legacy_label)
-                    if tuple(map(band_key, k)) in wanted]
+        expected = [
+            tuple(map(band_key, k))
+            for k in legacy_pivot_order(new_keys, legacy_label)
+            if tuple(map(band_key, k)) in wanted
+        ]
         if common == list(dict.fromkeys(expected)):  # out-of-range bands of one unit are one legacy row
             rep.known(f"{tid}: row order (band labels sorted as text)", 2, detail)
         else:
@@ -435,14 +489,21 @@ def compare_matrix(rep: Report, tid: str, legacy: dict, df: pl.DataFrame, key: s
     nk = [k for k in new if (k not in skip_keys and k in legacy) or (k == "All" and "All" in legacy)]
     if set(lk) - set(new):
         rep.diff(f"{tid}: rows", f"legacy-only {sorted(set(lk) - set(new))}")
-    bad = [f"{k} {c}: legacy {v} new {new[k][c]}" for k in lk if k in new
-           for c, v in legacy[k].items() if not close(v, new[k][c])]
+    bad = [
+        f"{k} {c}: legacy {v} new {new[k][c]}"
+        for k in lk
+        if k in new
+        for c, v in legacy[k].items()
+        if not close(v, new[k][c])
+    ]
     cols = sorted({c for row in legacy.values() for c in row})
     if bad:
         rep.diff(f"{tid}: values", "\n          ".join(bad[:8]))
     else:
-        rep.ok(f"{tid}: {len(lk)} rows x {len(cols)} columns, same values" + (
-            "" if [k for k in lk if k in new] == [k for k in nk if k in lk] else " (row order differs)"))
+        rep.ok(
+            f"{tid}: {len(lk)} rows x {len(cols)} columns, same values"
+            + ("" if [k for k in lk if k in new] == [k for k in nk if k in lk] else " (row order differs)")
+        )
 
 
 def compare_tables(rep: Report, pivots: dict, data, raw):
@@ -453,8 +514,13 @@ def compare_tables(rep: Report, pivots: dict, data, raw):
 
     # GRAG: the legacy pivot has a total row per fraction ("GRAG_CLAY") above its units
     grag = pivots["Tables_Soil!pvtGRAG_Full"]["values"]
-    fractions = {"GRAG_CLAY": "Clay", "GRAG_FINE": "Fines", "GRAG_GRAV": "Gravel", "GRAG_SAND": "Sand",
-                 "GRAG_SILT": "Silt"}
+    fractions = {
+        "GRAG_CLAY": "Clay",
+        "GRAG_FINE": "Fines",
+        "GRAG_GRAV": "Gravel",
+        "GRAG_SAND": "Sand",
+        "GRAG_SILT": "Silt",
+    }
     if isinstance(grag, list) and len(grag) > 1:
         rows, frac = [grag[0][:1] + ["Fraction"] + grag[0][1:]], None
         for r in grag[1:]:
@@ -476,30 +542,52 @@ def compare_tables(rep: Report, pivots: dict, data, raw):
         rep.diff("t_grag_compact (pvtGRAG_Compact): legacy pivot is empty")
 
     # points: the legacy macro labels LOCA_LOCY "East" and LOCA_LOCX "North" (swapped)
-    points = pivot_matrix(pivots["Tables_Soil!pvtPointTable"], {
-        "East [m UTM32]": "North", "North [m UTM32]": "East", "Ground level [m DVR90]": "Elevation",
-        "Borehole Depth [m]": "Hole depth", "Depth top [m DVR90]": "Top (m)", "Depth base [m DVR90]": "Base (m)",
-        "Thickness [m]": "Thickness (m)"})
+    points = pivot_matrix(
+        pivots["Tables_Soil!pvtPointTable"],
+        {
+            "East [m UTM32]": "North",
+            "North [m UTM32]": "East",
+            "Ground level [m DVR90]": "Elevation",
+            "Borehole Depth [m]": "Hole depth",
+            "Depth top [m DVR90]": "Top (m)",
+            "Depth base [m DVR90]": "Base (m)",
+            "Thickness [m]": "Thickness (m)",
+        },
+    )
     compare_matrix(rep, "t_points (pvtPointTable)", points, results["t_points"], "Point")
     rep.note("t_points: the legacy table also has Level top / Level base [m DVR90] columns")
 
     for tid, overall, per_unit, classes in [
-            ("t_weth", "PivotTable1", "pivIndDist", ["H1", "H2", "H3", "H4", "H5"]),
-            ("t_weth_cl", "PivotTable15", "PivotTable18", ["H0", "H1", "H2", "H3", "H4", "H5"]),
-            ("t_frac", "PivotTable13", "PivotTable16", ["FI1", "FI2", "FI3", "FI4", "FI5"])]:
-        names = {"H0": "Core Loss", "FI1": "FI [0,1]", "FI2": "FI ]1,2]", "FI3": "FI ]2,3]", "FI4": "FI ]3,4]",
-                 "FI5": "FI ]4,5]"}
+        ("t_weth", "PivotTable1", "pivIndDist", ["H1", "H2", "H3", "H4", "H5"]),
+        ("t_weth_cl", "PivotTable15", "PivotTable18", ["H0", "H1", "H2", "H3", "H4", "H5"]),
+        ("t_frac", "PivotTable13", "PivotTable16", ["FI1", "FI2", "FI3", "FI4", "FI5"]),
+    ]:
+        names = {
+            "H0": "Core Loss",
+            "FI1": "FI [0,1]",
+            "FI2": "FI ]1,2]",
+            "FI3": "FI ]2,3]",
+            "FI4": "FI ]3,4]",
+            "FI5": "FI ]4,5]",
+        }
         cols = {names.get(c, c): f"{c} (%)" for c in classes}
-        legacy = {**pivot_matrix(pivots[f"Tables_Rock!{overall}"], cols, key_col=None),
-                  **pivot_matrix(pivots[f"Tables_Rock!{per_unit}"], cols)}
+        legacy = {
+            **pivot_matrix(pivots[f"Tables_Rock!{overall}"], cols, key_col=None),
+            **pivot_matrix(pivots[f"Tables_Rock!{per_unit}"], cols),
+        }
         if legacy and all(v is None for row in legacy.values() for v in row.values()):
             legacy = {}
         compare_matrix(rep, f"{tid} ({overall} + {per_unit})", legacy, results[tid], "Geology")
 
-    averages = pivot_matrix(pivots["Tables_Rock!PivotTable2"], {
-        "RTEN TENS UCSavg": "Tensile strength (MPa)", "RUCS UCS UCSavg": "UCS (MPa)",
-        "RUCS YNG \nLarge Strain (Eavg)": "E50 end plates (MPa)",
-        "RUCS YNG \nSmall Strain (Eavg)": "E50 strain gauges (MPa)"})
+    averages = pivot_matrix(
+        pivots["Tables_Rock!PivotTable2"],
+        {
+            "RTEN TENS UCSavg": "Tensile strength (MPa)",
+            "RUCS UCS UCSavg": "UCS (MPa)",
+            "RUCS YNG \nLarge Strain (Eavg)": "E50 end plates (MPa)",
+            "RUCS YNG \nSmall Strain (Eavg)": "E50 strain gauges (MPa)",
+        },
+    )
     compare_matrix(rep, "t_averages (PivotTable2)", averages, results["t_averages"], "Geology")
 
 
@@ -544,7 +632,7 @@ def compare_datasets(rep: Report, tables: dict, data: dict):
             i = cols.index("LVL_CAT")
 
             def relax(rows: Counter, i: int = i) -> Counter:
-                return Counter(r[:i] + (band_key(r[i]),) + r[i + 1:] for r in rows.elements())
+                return Counter(r[:i] + (band_key(r[i]),) + r[i + 1 :] for r in rows.elements())
 
             if relax(old) == relax(got):
                 rep.known(f"{name}: LVL_CAT of levels outside the band limits", 2)

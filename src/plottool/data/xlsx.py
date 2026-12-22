@@ -12,8 +12,21 @@ from pathlib import Path
 import fastexcel
 import polars as pl
 
-TEXT_COLUMNS = {"LOCA_ID", "LOCA_STAR", "SAMP_REF", "SAMP_TYPE", "SAMP_ID", "SPEC_REF", "GEOL_DESC",
-                "GEOL_LEG", "GEOL_GEOL", "GEOL_GEO2", "IVAN_TYPE", "PROJ_ID", "PROJ_NAME"}
+TEXT_COLUMNS = {
+    "LOCA_ID",
+    "LOCA_STAR",
+    "SAMP_REF",
+    "SAMP_TYPE",
+    "SAMP_ID",
+    "SPEC_REF",
+    "GEOL_DESC",
+    "GEOL_LEG",
+    "GEOL_GEOL",
+    "GEOL_GEO2",
+    "IVAN_TYPE",
+    "PROJ_ID",
+    "PROJ_NAME",
+}
 INTEGER_COLUMNS = {"WETH_WETH", "FRAC_FI"}
 
 
@@ -52,9 +65,11 @@ class AgsWorkbook:
     def read_group(self, name: str, columns: list[str]) -> pl.DataFrame:
         """The export holds one project, so the project argument isn't needed."""
         df = self.sheet(name)
-        issues = {"missing_sheet": name not in self.sheets,
-                  "missing_columns": [c for c in columns if c not in df.columns] if name in self.sheets else [],
-                  "not_numbers": {}}
+        issues = {
+            "missing_sheet": name not in self.sheets,
+            "missing_columns": [c for c in columns if c not in df.columns] if name in self.sheets else [],
+            "not_numbers": {},
+        }
         out = {}
         for c in columns:
             col = df[c] if c in df.columns else pl.Series(c, [None] * df.height, dtype=pl.String)

@@ -36,7 +36,7 @@ RC = {
     "legend.fontsize": 7,
     "legend.frameon": False,
     "lines.linewidth": 1.0,
-    "svg.fonttype": "none",      # keep text as text in SVG
+    "svg.fonttype": "none",  # keep text as text in SVG
     "svg.hashsalt": "plottool",  # identical SVG output for identical input
     "savefig.dpi": 300,
 }

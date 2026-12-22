@@ -35,7 +35,7 @@ class MarkerStyle:
 @dataclass(frozen=True)
 class LineStyle:
     colour: str
-    dashes: tuple | None   # in units of line width, like Excel
+    dashes: tuple | None  # in units of line width, like Excel
     cap: str
     width: float
 
@@ -71,26 +71,55 @@ def marker_styles(category: str, values: list[str]) -> dict[str, MarkerStyle]:
     return out
 
 
-SOIL_CLASSES = {"cohesive": ("ler", "silt"), "frictional": ("sand", "grus", "sten")}
+def _soil_named(*endings):
+    """Soil (not the Kalk group, not topsoil) whose name in the Settings sheet ends in one of these
+    words ("Moræneler", "Fyld, sand"; not "Muld, ler")."""
 
-
-def soil_class(code: str) -> str | None:
-    """"cohesive" (clay, silt) or "frictional" (sand, gravel, stones) from the last word of the
-    soil name in the Settings sheet ("Moræneler", "Fyld, sand"); "rock" for the Kalk group; None
-    for organic soils, other fill and unknown codes. Sub-layers ("TL1", named "Øvre") take the
-    class of their parent code ("TL")."""
-    table = config()["GEOL_LEG_C"]
-    for key in (code, code.rstrip("0123456789")):
-        s = table.get(key)
-        if not s:
-            continue
-        if s.get("group") == "Kalk":
-            return "rock"
+    def rule(code, s):
         name = s["name"].strip().lower()
-        for cls, endings in SOIL_CLASSES.items():
-            if name.endswith(endings):
-                return cls
-    return None
+        return s.get("group") != "Kalk" and "muld" not in name and name.endswith(endings)
+
+    return rule
+
+
+_cohesive = _soil_named("ler", "silt")
+_frictional = _soil_named("sand", "grus", "sten")
+
+# Codes without a meaningful water content: hard surfacing, core loss, flint, industrial fill, stones
+NO_WATER_CONTENT = {"FBE", "FA", "FBT", "KT", "KFL", "KFK", "KFB", "KFS", "KFOV", "FYFA", "FYSL", "MST"}
+
+
+# Sands with enough clay to hold their water: greensand
+CLAYEY_SANDS = {"GS"}
+
+
+def _has_water_content(code, s):
+    """Not a clean sand or gravel: those drain while sampled. Till sand and gravel keep their clay
+    matrix, so they stay, as do the clayey sands."""
+    till = s.get("group", "").startswith("Moræne")
+    clean = _frictional(code, s) and not till and code not in CLAYEY_SANDS
+    return code not in NO_WATER_CONTENT and not clean
+
+
+# The geology presets in the filter: id -> (label, rule on a code's Settings row). A code can be
+# in any number of presets.
+SOIL_TYPES = {
+    "cohesive": ("Cohesive", _cohesive),
+    "frictional": ("Frictional", _frictional),
+    "rock": ("Limestone", lambda code, s: s.get("group") == "Kalk"),
+    "water": ("Water", _has_water_content),
+}
+
+
+def soil_types(code: str) -> list[str]:
+    """The presets a geology code is in. Unknown codes are in none. Sub-layers ("TL1", named
+    "Øvre") are in their parent code's presets ("TL")."""
+    table = config()["GEOL_LEG_C"]
+    parent = code.rstrip("0123456789")
+    key = parent if parent in table else code
+    if key not in table:
+        return []
+    return [t for t, (_, rule) in SOIL_TYPES.items() if rule(key, table[key])]
 
 
 def psd_styles(codes: list[str]) -> dict[str, LineStyle]:

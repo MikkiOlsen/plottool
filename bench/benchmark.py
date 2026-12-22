@@ -74,8 +74,11 @@ def main() -> None:
                 workers_rss = sum(c.memory_info().rss for c in PROC.children())
             note = f"+ {startup:.2f} s pool start, workers {mb(workers_rss).strip()} in total"
         size = sum(len(b) for files in figures.values() for b in files.values())
-        row(f"render ({workers} worker{'s' * (workers > 1)})", s,
-            f"{len(jobs) / s:5.1f} fig/s, {size / 2**20:.1f} MB output {note}")
+        row(
+            f"render ({workers} worker{'s' * (workers > 1)})",
+            s,
+            f"{len(jobs) / s:5.1f} fig/s, {size / 2**20:.1f} MB output {note}",
+        )
 
     peak = getattr(PROC.memory_info(), "peak_wset", None)  # Windows only
     if peak:

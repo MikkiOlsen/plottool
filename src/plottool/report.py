@@ -1,7 +1,7 @@
 """One report run, split into the stages the benchmark times separately:
 
-    load (database) -> calculate -> filter -> figure jobs -> render
-                                           -> tables
+load (database) -> calculate -> filter -> figure jobs -> render
+                                       -> tables
 """
 
 import multiprocessing
@@ -44,9 +44,14 @@ class FigureJob:
     spec_id: str = ""  # the catalog entry (one entry can give several figures, e.g. one per geology unit)
 
 
-def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
-                background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True,
-                axes: dict[str, dict] | None = None, ranges: bool = False) -> list[FigureJob]:
+def figure_jobs(
+    filtered: dict[str, pl.DataFrame],
+    figure_ids=None,
+    background: dict[str, pl.DataFrame] | None = None,
+    legacy_filter: bool = True,
+    axes: dict[str, dict] | None = None,
+    ranges: bool = False,
+) -> list[FigureJob]:
     """figure_ids: ids from figures.catalog (None = all). background: unfiltered datasets
     to show as a grey point cloud behind scatter plots (the legacy 'Show background data').
     ranges: grain size curves as one grey band per geology code (special.grain_size).
@@ -70,8 +75,10 @@ def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
         if ranges and kind.ranges:
             kwargs["ranges"] = True
         if kwargs.pop("by_geology", False):  # legacy Chart 5 / 15: one chart per geology unit
-            jobs.extend(FigureJob(f"{spec.id}_{unit}", f"{spec.title}: {unit}", kind.draw, df,
-                                  dict(kwargs, unit=unit), spec.id) for unit in special.units_in(df))
+            jobs.extend(
+                FigureJob(f"{spec.id}_{unit}", f"{spec.title}: {unit}", kind.draw, df, dict(kwargs, unit=unit), spec.id)
+                for unit in special.units_in(df)
+            )
             continue
         jobs.append(FigureJob(spec.id, spec.title, kind.draw, df, kwargs, spec.id))
     for job in jobs:
@@ -97,8 +104,11 @@ def set_axes(job: FigureJob, axes: dict | None) -> None:
 
 def tables(filtered, raw, table_ids=None, locations=None, geology=None) -> list[tuple[stats.TableSpec, pl.DataFrame]]:
     wanted = set(table_ids) if table_ids is not None else None
-    return [(spec, stats.build_table(spec, filtered, raw, locations, geology))
-            for spec in stats.TABLES if wanted is None or spec.id in wanted]
+    return [
+        (spec, stats.build_table(spec, filtered, raw, locations, geology))
+        for spec in stats.TABLES
+        if wanted is None or spec.id in wanted
+    ]
 
 
 def render(job: FigureJob, formats=("svg", "png"), lang: Lang = "en") -> tuple[str, dict[str, bytes]]:

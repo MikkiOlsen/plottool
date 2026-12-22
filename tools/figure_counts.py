@@ -37,13 +37,25 @@ from plottool.figures.scatter import _numbers
 from plottool.tables.export import to_xlsx
 
 KINDS = ("scatter", "plasticity", "grain_size")  # figures.scatter.category_scatter, figures.special.grain_size
-SUPPORTED = sorted((spec for spec in catalog.FIGURES if spec.kind in KINDS),
-                   key=lambda spec: catalog.SECTIONS.index(spec.section))  # grouped by section, in catalog order
+SUPPORTED = sorted(
+    (spec for spec in catalog.FIGURES if spec.kind in KINDS), key=lambda spec: catalog.SECTIONS.index(spec.section)
+)  # grouped by section, in catalog order
 PLOTTED = "plotted"
 CHOSEN = ("borehole excluded", "geology excluded")  # left out by the user's own ticks, not a data issue
 COUNTS = ("figure", "entry", "curves", "points", "shown", "rows")  # summary columns that aren't statuses
-ROW_COLUMNS = ["LOCA_ID", "Depth", "Level", "SAMP_ID", "SAMP_REF", "SAMP_TOP", "SPEC_REF", "SPEC_DPTH",
-               "GEOL_LEG_C", "WETH_WETH_C", "LEGEND"]
+ROW_COLUMNS = [
+    "LOCA_ID",
+    "Depth",
+    "Level",
+    "SAMP_ID",
+    "SAMP_REF",
+    "SAMP_TOP",
+    "SPEC_REF",
+    "SPEC_DPTH",
+    "GEOL_LEG_C",
+    "WETH_WETH_C",
+    "LEGEND",
+]
 
 
 def plotted_columns(job: report.FigureJob) -> tuple[str, str, str]:
@@ -73,9 +85,11 @@ def row_status(data, job: report.FigureJob, locations=None, geology=None) -> tup
         rest = keep(one(geology=geology), pl.lit("geology excluded"), ["geology excluded"])
     if spec.type.from_sheet:  # as report.figure_jobs
         na_geology = pl.col("GEOL_LEG_C").is_null() | (pl.col("GEOL_LEG_C") == "NA")
-        rest = keep(ds.legacy_chart_rows(spec.dataset, rest),
-                    pl.when(na_geology).then(pl.lit("geology NA")).otherwise(pl.lit("weathering NA")),
-                    ["geology NA", "weathering NA"])
+        rest = keep(
+            ds.legacy_chart_rows(spec.dataset, rest),
+            pl.when(na_geology).then(pl.lit("geology NA")).otherwise(pl.lit("weathering NA")),
+            ["geology NA", "weathering NA"],
+        )
     if not rest.select(job.df.columns).equals(job.df):
         raise RuntimeError(f"{job.name}: the filtered rows differ from the figure's rows")
 
@@ -87,8 +101,9 @@ def row_status(data, job: report.FigureJob, locations=None, geology=None) -> tup
         chart.setup_axes(drawn[x].to_list(), drawn[y].to_list())
     else:
         chart.setup_axes(_numbers(rest, x, xlog), _numbers(rest, y, ylog))
-    inside = pl.Series(chart.inside(rest[x].cast(pl.Float64).fill_null(float("nan")),
-                                    rest[y].cast(pl.Float64).fill_null(float("nan"))))
+    inside = pl.Series(
+        chart.inside(rest[x].cast(pl.Float64).fill_null(float("nan")), rest[y].cast(pl.Float64).fill_null(float("nan")))
+    )
     checks = [(pl.col(x).is_null(), f"no {x}"), (pl.col(y).is_null(), f"no {y}")]
     checks += [(pl.col(c) <= 0, f"{c} <= 0 on log axis") for c, log in ((x, xlog), (y, ylog)) if log]
     checks += [(pl.col(category).is_null(), f"no {category}"), (~pl.lit(inside), "outside axis limits")]
@@ -110,10 +125,17 @@ def summary(name: str, rows: pl.DataFrame, category: str, order: list[str], per_
         n = part["status"].value_counts()
         n = dict(zip(n["status"], n["count"], strict=True))
         curves = {"curves": part.filter(pl.col("status") == PLOTTED)["LEGEND"].n_unique()} if per_sample else {}
-        out.append({"figure": name, "entry": "(none)" if entry is None else str(entry), **curves,
-                    "points": n.get(PLOTTED, 0) + n.get("outside axis limits", 0),
-                    "shown": n.get(PLOTTED, 0), "rows": part.height,
-                    **{s: n.get(s, 0) for s in order}})
+        out.append(
+            {
+                "figure": name,
+                "entry": "(none)" if entry is None else str(entry),
+                **curves,
+                "points": n.get(PLOTTED, 0) + n.get("outside axis limits", 0),
+                "shown": n.get(PLOTTED, 0),
+                "rows": part.height,
+                **{s: n.get(s, 0) for s in order},
+            }
+        )
     total = {k: sum(r[k] for r in out) for k in out[0] if k not in ("figure", "entry")} if out else {}
     return [*out, {"figure": name, "entry": "TOTAL", **total}]
 
@@ -123,8 +145,9 @@ def row_sheet(rows: pl.DataFrame, job: report.FigureJob, order: list[str]) -> pl
     x, y, category = plotted_columns(job)
     cols = ["status", *ROW_COLUMNS, category, x, y]
     rank = {s: i for i, s in enumerate([PLOTTED, *order])}
-    return (rows.select(list(dict.fromkeys(c for c in cols if c in rows.columns)))
-            .sort(pl.col("status").replace_strict(rank), "LOCA_ID", "Depth", nulls_last=True))
+    return rows.select(list(dict.fromkeys(c for c in cols if c in rows.columns))).sort(
+        pl.col("status").replace_strict(rank), "LOCA_ID", "Depth", nulls_last=True
+    )
 
 
 def counts(raw, figure_ids, exclude_geology=(), exclude_boreholes=(), axes=None) -> tuple[pl.DataFrame, dict]:
@@ -144,15 +167,18 @@ def counts(raw, figure_ids, exclude_geology=(), exclude_boreholes=(), axes=None)
     table, sheets, statuses = [], {}, []
     for job in report.figure_jobs(filtered, figure_ids, axes=axes):
         rows, order = row_status(data, job, boreholes, geology)
-        table += summary(job.name, rows, plotted_columns(job)[2], order,
-                         per_sample=catalog.BY_ID[job.spec_id].kind == "grain_size")
+        table += summary(
+            job.name, rows, plotted_columns(job)[2], order, per_sample=catalog.BY_ID[job.spec_id].kind == "grain_size"
+        )
         sheets[job.name] = row_sheet(rows, job, order)
         statuses += [s for s in order if s not in statuses]
     statuses = [s for s in statuses if any(r.get(s) for r in table)]  # only the statuses that occur
     curves = ["curves"] if any("curves" in r for r in table) else []
     columns = ["figure", "entry", *curves, "points", "shown", "rows", *statuses]
-    return pl.DataFrame([{c: r.get(c, None if c == "curves" else 0) for c in columns} for r in table],
-                        schema={c: pl.String if c in ("figure", "entry") else pl.Int64 for c in columns}), sheets
+    return pl.DataFrame(
+        [{c: r.get(c, None if c == "curves" else 0) for c in columns} for r in table],
+        schema={c: pl.String if c in ("figure", "entry") else pl.Int64 for c in columns},
+    ), sheets
 
 
 def issue_columns(table: pl.DataFrame) -> list[str]:
@@ -164,8 +190,11 @@ def highlights(table: pl.DataFrame, sheets: dict) -> dict[str, list[bool]]:
     """Per sheet of the .xlsx, the rows to highlight: summary rows with an issue, data rows not shown
     for a reason in the data."""
     issues = issue_columns(table)
-    out = {"Summary": table.select(pl.any_horizontal(pl.col(c) > 0 for c in issues))[:, 0].to_list() if issues
-           else [False] * table.height}
+    out = {
+        "Summary": table.select(pl.any_horizontal(pl.col(c) > 0 for c in issues))[:, 0].to_list()
+        if issues
+        else [False] * table.height
+    }
     for name, rows in sheets.items():
         out[name] = (~rows["status"].is_in([PLOTTED, *CHOSEN])).to_list()
     return out
@@ -196,7 +225,8 @@ def warn_missing(what: str, excluded, present: set) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Show why each row of a scatter-type or PSD figure's dataset is plotted or not.")
+        description="Show why each row of a scatter-type or PSD figure's dataset is plotted or not."
+    )
     parser.add_argument("export", type=Path, help="AGS export workbook (.xlsx)")
     parser.add_argument("figures", nargs="*", metavar="FIGURE_ID", help="figure ids (see --list)")
     parser.add_argument("--list", action="store_true", help="print the supported figure ids and exit")
@@ -218,22 +248,29 @@ def main() -> None:
         parser.error("give at least one FIGURE_ID, or --list")
     supported = {spec.id for spec in SUPPORTED}
     if bad := [f for f in args.figures if f not in supported]:
-        parser.error(f"not a supported figure: {', '.join(bad)}. Only scatter, plasticity and PSD figures "
-                     "are supported; see --list")
+        parser.error(
+            f"not a supported figure: {', '.join(bad)}. Only scatter, plasticity and PSD figures "
+            "are supported; see --list"
+        )
     if args.out and args.out.suffix.lower() not in (".csv", ".xlsx"):
         parser.error("--out must end in .csv or .xlsx")
 
     raw, _ = load(args.export)
     table, sheets = counts(raw, args.figures, args.exclude_geology, args.exclude_boreholes)
-    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=1000, tbl_formatting="ASCII_MARKDOWN",
-                   tbl_hide_column_data_types=True, tbl_hide_dataframe_shape=True):
+    with pl.Config(
+        tbl_rows=-1,
+        tbl_cols=-1,
+        tbl_width_chars=1000,
+        tbl_formatting="ASCII_MARKDOWN",
+        tbl_hide_column_data_types=True,
+        tbl_hide_dataframe_shape=True,
+    ):
         print(table)
     if args.out:
         if args.out.suffix.lower() == ".csv":
             table.write_csv(args.out)
         else:
-            args.out.write_bytes(to_xlsx([("Summary", table), *sheets.items()],
-                                         highlight=highlights(table, sheets)))
+            args.out.write_bytes(to_xlsx([("Summary", table), *sheets.items()], highlight=highlights(table, sheets)))
         print(f"Wrote {args.out}")
 
 

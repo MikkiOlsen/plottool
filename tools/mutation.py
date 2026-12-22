@@ -37,8 +37,11 @@ TESTS = ["tests/test_styles.py", "tests/test_db.py", "tests/test_calc_and_figure
 TIMEOUT = 600  # s per mutant (a mutant can make a loop endless); the whole suite takes ~80 s
 FIRST_PORT = 9876
 # VIRTUAL_ENV dropped: each copy runs in its own .venv, not this repo's
-ENV = {**{k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"},
-       "HYPOTHESIS_PROFILE": "mutation", "PYTHONIOENCODING": "utf-8"}
+ENV = {
+    **{k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"},
+    "HYPOTHESIS_PROFILE": "mutation",
+    "PYTHONIOENCODING": "utf-8",
+}
 
 
 def kill_leftovers() -> None:
@@ -106,13 +109,33 @@ def cosmic_ray(*args, cwd: Path = OUT, **kwargs) -> subprocess.CompletedProcess:
 
 # through uv: on Windows a bare "python" started by cosmic-ray finds the base interpreter (the venv's
 # python.exe is only a launcher), which has no pytest, and every mutant would count as killed
-TEST_COMMAND = ["uv", "run", "--no-sync", "--project", ".", "python", "-m", "pytest", "-x", "-q",
-                "-p", "no:cacheprovider", *TESTS]
+TEST_COMMAND = [
+    "uv",
+    "run",
+    "--no-sync",
+    "--project",
+    ".",
+    "python",
+    "-m",
+    "pytest",
+    "-x",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    *TESTS,
+]
 
 
 def write_config(n_workers: int) -> None:
-    lines = ["[cosmic-ray]", f"module-path = {MODULES!r}", f"timeout = {TIMEOUT}.0", "excluded-modules = []",
-             f"test-command = {' '.join(TEST_COMMAND)!r}", "", "[cosmic-ray.distributor]"]
+    lines = [
+        "[cosmic-ray]",
+        f"module-path = {MODULES!r}",
+        f"timeout = {TIMEOUT}.0",
+        "excluded-modules = []",
+        f"test-command = {' '.join(TEST_COMMAND)!r}",
+        "",
+        "[cosmic-ray.distributor]",
+    ]
     if n_workers == 1:
         lines.append('name = "local"')
     else:
@@ -157,20 +180,25 @@ def init(args) -> None:
     # the way cosmic-ray runs it for each mutant, must pass on the unmutated code.
     print("baseline: the tests must pass on the unmutated code ...", flush=True)
     t = time.perf_counter()
-    check = ("from cosmic_ray.testing import run_tests; from cosmic_ray.work_item import TestOutcome; "
-             f"outcome, output = run_tests({' '.join(TEST_COMMAND)!r}, {TIMEOUT}); print(output[-3000:]); "
-             "raise SystemExit(outcome != TestOutcome.SURVIVED)")
+    check = (
+        "from cosmic_ray.testing import run_tests; from cosmic_ray.work_item import TestOutcome; "
+        f"outcome, output = run_tests({' '.join(TEST_COMMAND)!r}, {TIMEOUT}); print(output[-3000:]); "
+        "raise SystemExit(outcome != TestOutcome.SURVIVED)"
+    )
     if cosmic_ray("python", "-c", check, cwd=work_dir(1)).returncode:
         sys.exit("baseline FAILED: the tests don't pass without any mutation (output above)")
     s = time.perf_counter() - t
-    print(f"baseline passed in {s:.0f} s. At most {n * s / args.workers / 3600:.0f} h with {args.workers} "
-          f"worker(s) (killed mutants stop at the first failing test, so less). Now: tools/mutation.py run")
+    print(
+        f"baseline passed in {s:.0f} s. At most {n * s / args.workers / 3600:.0f} h with {args.workers} "
+        f"worker(s) (killed mutants stop at the first failing test, so less). Now: tools/mutation.py run"
+    )
 
 
 def pending() -> int:
     with sqlite3.connect(SESSION) as db:
-        return db.execute("select count(*) from work_items where job_id not in "
-                          "(select job_id from work_results)").fetchone()[0]
+        return db.execute(
+            "select count(*) from work_items where job_id not in (select job_id from work_results)"
+        ).fetchone()[0]
 
 
 def wait_for_port(port: int, seconds: float = 120) -> None:
@@ -187,14 +215,17 @@ def run(_args) -> None:
     if not SESSION.exists():
         sys.exit("no session yet: run `tools/mutation.py init` first")
     if changed := code_changed():
-        print(f"NOTE: the code changed since `init` ({', '.join(changed[:5])}); these results are for the "
-              "old code. `init --fresh` starts again on the current code.")
+        print(
+            f"NOTE: the code changed since `init` ({', '.join(changed[:5])}); these results are for the "
+            "old code. `init --fresh` starts again on the current code."
+        )
     db = sqlite3.connect(SESSION)
     # cut off (worker gone, shutdown during a request): not a result, so do it again
     retried = db.execute("delete from work_results where worker_outcome = 'ABNORMAL'").rowcount
     db.commit()
-    done, total = (db.execute(q).fetchone()[0] for q in ("select count(*) from work_results",
-                                                         "select count(*) from work_items"))
+    done, total = (
+        db.execute(q).fetchone()[0] for q in ("select count(*) from work_results", "select count(*) from work_items")
+    )
     db.close()
     print(f"{done} of {total} mutants done" + (f" ({retried} cut off earlier, done again)" if retried else ""))
     kill_leftovers()
@@ -207,17 +238,32 @@ def run(_args) -> None:
             for i in range(n):
                 # stays open while the worker runs in the background (closed when the process ends)
                 log = open(OUT / f"worker-{i + 1}.log", "a", encoding="utf-8")  # noqa: SIM115
-                servers.append(subprocess.Popen(
-                    ["uv", "run", "--project", str(work_dir(i + 1)), "cosmic-ray", "http-worker",
-                     "--port", str(FIRST_PORT + i)], cwd=work_dir(i + 1), env=ENV, stdout=log,
-                    stderr=subprocess.STDOUT))
+                servers.append(
+                    subprocess.Popen(
+                        [
+                            "uv",
+                            "run",
+                            "--project",
+                            str(work_dir(i + 1)),
+                            "cosmic-ray",
+                            "http-worker",
+                            "--port",
+                            str(FIRST_PORT + i),
+                        ],
+                        cwd=work_dir(i + 1),
+                        env=ENV,
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                    )
+                )
             for i in range(n):
                 wait_for_port(FIRST_PORT + i)
         print(f"running with {n} worker(s); stop any time with Ctrl+C, `run` again to resume", flush=True)
         # cosmic-ray's exec can stop with work left (it reads the pending list through a database query
         # while results are written to the same database), so start it again until nothing is left
-        while (left := pending()) and (result := cosmic_ray("cosmic-ray", "exec", str(CONFIG), str(SESSION),
-                                                             cwd=work_dir(1))):
+        while (left := pending()) and (
+            result := cosmic_ray("cosmic-ray", "exec", str(CONFIG), str(SESSION), cwd=work_dir(1))
+        ):
             if pending() == left:
                 sys.exit(f"cosmic-ray exec made no progress (exit code {result.returncode}); see output above")
     except KeyboardInterrupt:
@@ -243,13 +289,16 @@ def report(_args, brief: bool = False) -> None:
     survived = counts.get(("NORMAL", "SURVIVED"), 0)
     killed = sum(c for (w, t), c in counts.items() if t == "KILLED")
     timeouts = sum(c for (w, _), c in counts.items() if w == "TIMEOUT")
-    print(f"\n{done} of {total} mutants done: {killed} killed, {timeouts} timed out (counted as killed), "
-          f"{survived} survived" + (f" = {100 * survived / done:.1f} % survived" if done else ""))
+    print(
+        f"\n{done} of {total} mutants done: {killed} killed, {timeouts} timed out (counted as killed), "
+        f"{survived} survived" + (f" = {100 * survived / done:.1f} % survived" if done else "")
+    )
     if brief:
         return
     per_module = db.execute(
         "select m.module_path, count(*) from work_results r join mutation_specs m using (job_id) "
-        "where r.test_outcome = 'SURVIVED' group by 1").fetchall()
+        "where r.test_outcome = 'SURVIVED' group by 1"
+    ).fetchall()
     for module, c in per_module:
         print(f"  {c:4d} survived in {module}")
     html = OUT / "report.html"

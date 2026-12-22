@@ -4,7 +4,7 @@ import io
 
 from matplotlib.figure import Figure
 
-REPORT_DPI = 300   # PNG for Word
+REPORT_DPI = 300  # PNG for Word
 
 
 def to_bytes(fig: Figure, fmt: str = "svg", dpi: int = REPORT_DPI) -> bytes:

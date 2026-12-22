@@ -15,8 +15,14 @@ from plottool.demo_data import demo_tables, write_export
 # The legacy import reads a sheet named after each of its datasets, not after the AGS group
 # (modImportData.fncGetgINTData; legacy bug 5), so these copies must be in the export for those
 # charts to work.
-LEGACY_SHEET_COPIES = {"RUCS_WETH": "RUCS", "RUCS_GEO": "RUCS", "RUCS_YNG": "RUCS", "RUCS_DEN": "RUCS",
-                       "RDEN_DEN": "RDEN", "WETH_CL": "WETH"}
+LEGACY_SHEET_COPIES = {
+    "RUCS_WETH": "RUCS",
+    "RUCS_GEO": "RUCS",
+    "RUCS_YNG": "RUCS",
+    "RUCS_DEN": "RUCS",
+    "RDEN_DEN": "RDEN",
+    "WETH_CL": "WETH",
+}
 
 # Columns the export has besides those this tool reads (sheet -> column -> value(row, row number)).
 # The legacy Power Queries fail, leaving their pivot tables empty, if a column they type is

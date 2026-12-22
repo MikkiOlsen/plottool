@@ -309,9 +309,9 @@ button.link:hover { text-decoration-color: currentColor; }
   padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
 }
 .check-list.chips { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
-.segmented { display: inline-flex; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.segmented label { padding: 4px 12px; cursor: pointer; }
-.segmented label + label { border-left: 1px solid var(--border); }
+/* Wraps onto more rows as presets are added */
+.segmented { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.segmented label { padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented label:has(input:checked) { background: var(--ink); color: var(--ink-text); }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }

@@ -76,12 +76,17 @@ class DialogWatchdog(threading.Thread):
         win32gui.EnumChildWindows(hwnd, child, None)
         press = next((b for b in BUTTONS if b in buttons), None)
         if hwnd not in self.seen:
-            entry = {"time": time.strftime("%H:%M:%S"), "title": win32gui.GetWindowText(hwnd), "text": texts,
-                     "pressed": press}
+            entry = {
+                "time": time.strftime("%H:%M:%S"),
+                "title": win32gui.GetWindowText(hwnd),
+                "text": texts,
+                "pressed": press,
+            }
             self.seen[hwnd] = entry
             print(f"DIALOG {entry['title']!r}: {' | '.join(texts)} -> pressed {press!r}", flush=True)
-            self.log_file.write_text(json.dumps(list(self.seen.values()), indent=1, ensure_ascii=False),
-                                     encoding="utf-8")
+            self.log_file.write_text(
+                json.dumps(list(self.seen.values()), indent=1, ensure_ascii=False), encoding="utf-8"
+            )
         if press:
             win32gui.PostMessage(buttons[press], win32con.BM_CLICK, 0, 0)
         return True
@@ -98,14 +103,19 @@ def plain(v):
 
 def series_info(ser) -> dict:
     out = {"name": ser.Name, "plot_order": ser.PlotOrder, "chart_type": ser.ChartType}
-    for key, get in [("x", lambda: ser.XValues), ("y", lambda: ser.Values),
-                     ("marker", lambda: ser.MarkerStyle), ("size", lambda: ser.MarkerSize),
-                     ("fill", lambda: ser.MarkerBackgroundColor), ("edge", lambda: ser.MarkerForegroundColor),
-                     ("line_visible", lambda: ser.Format.Line.Visible),
-                     ("line_colour", lambda: ser.Format.Line.ForeColor.RGB),
-                     ("line_weight", lambda: ser.Format.Line.Weight),
-                     ("line_dash", lambda: ser.Format.Line.DashStyle),
-                     ("formula", lambda: ser.Formula)]:
+    for key, get in [
+        ("x", lambda: ser.XValues),
+        ("y", lambda: ser.Values),
+        ("marker", lambda: ser.MarkerStyle),
+        ("size", lambda: ser.MarkerSize),
+        ("fill", lambda: ser.MarkerBackgroundColor),
+        ("edge", lambda: ser.MarkerForegroundColor),
+        ("line_visible", lambda: ser.Format.Line.Visible),
+        ("line_colour", lambda: ser.Format.Line.ForeColor.RGB),
+        ("line_weight", lambda: ser.Format.Line.Weight),
+        ("line_dash", lambda: ser.Format.Line.DashStyle),
+        ("formula", lambda: ser.Formula),
+    ]:
         try:
             out[key] = plain(get())
         except Exception as e:
@@ -119,10 +129,15 @@ def axis_info(chart, kind) -> dict:
     except Exception:
         return {}
     out = {}
-    for key, get in [("min", lambda: ax.MinimumScale), ("max", lambda: ax.MaximumScale),
-                     ("min_auto", lambda: ax.MinimumScaleIsAuto), ("max_auto", lambda: ax.MaximumScaleIsAuto),
-                     ("log", lambda: ax.ScaleType == -4133), ("reversed", lambda: ax.ReversePlotOrder),
-                     ("title", lambda: ax.AxisTitle.Text if ax.HasTitle else None)]:
+    for key, get in [
+        ("min", lambda: ax.MinimumScale),
+        ("max", lambda: ax.MaximumScale),
+        ("min_auto", lambda: ax.MinimumScaleIsAuto),
+        ("max_auto", lambda: ax.MaximumScaleIsAuto),
+        ("log", lambda: ax.ScaleType == -4133),
+        ("reversed", lambda: ax.ReversePlotOrder),
+        ("title", lambda: ax.AxisTitle.Text if ax.HasTitle else None),
+    ]:
         try:
             out[key] = plain(get())
         except Exception as e:
@@ -136,10 +151,13 @@ def dump(wb, out: Path) -> None:
         for co in wb.Sheets(sh).ChartObjects():
             ch = co.Chart
             charts[co.Name] = {
-                "sheet": sh, "alt_text": co.ShapeRange.AlternativeText,
+                "sheet": sh,
+                "alt_text": co.ShapeRange.AlternativeText,
                 "title": ch.ChartTitle.Text if ch.HasTitle else None,
-                "width": co.Width, "height": co.Height,
-                "x_axis": axis_info(ch, 1), "y_axis": axis_info(ch, 2),
+                "width": co.Width,
+                "height": co.Height,
+                "x_axis": axis_info(ch, 1),
+                "y_axis": axis_info(ch, 2),
                 "series": [series_info(s) for s in ch.FullSeriesCollection()],
             }
     pivots = {}
@@ -148,8 +166,11 @@ def dump(wb, out: Path) -> None:
             top = pt.TableRange1.Row
             # the title the sheet shows above the pivot (two rows up), for mapping to the new tables
             label = wb.Sheets(sh).Cells(max(1, top - 2), pt.TableRange1.Column).Value
-            pivots[f"{sh}!{pt.Name}"] = {"address": pt.TableRange1.Address, "label": plain(label),
-                                         "values": plain(pt.TableRange1.Value)}
+            pivots[f"{sh}!{pt.Name}"] = {
+                "address": pt.TableRange1.Address,
+                "label": plain(label),
+                "values": plain(pt.TableRange1.Value),
+            }
     tables = {}
     for ws in wb.Worksheets:
         if ws.ListObjects.Count and ws.Name not in ("Settings", "Dashboard_Soil", "Dashboard_Rock"):
@@ -275,5 +296,10 @@ def main(legacy: Path, export: Path, out: Path, skip: int = 0, single: bool = Fa
 
 if __name__ == "__main__":
     extra = sys.argv[4] if len(sys.argv) > 4 else "0"
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), 0 if extra == "single" else int(extra),
-         single=extra == "single")
+    main(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        Path(sys.argv[3]),
+        0 if extra == "single" else int(extra),
+        single=extra == "single",
+    )

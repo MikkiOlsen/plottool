@@ -54,6 +54,7 @@ def chart_format(legacy_name: str) -> dict:
 
 # ---------------------------------------------------------------- the user's own axes
 
+
 def with_axes(fmt: dict, axes: dict | None) -> dict:
     """The chart format with the user's axis settings in place of the legacy ones.
 
@@ -72,8 +73,11 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
         if key == "title":
             _set_title(fmt, user)
             continue
-        if (key not in ("x_axis", "y_axis") or not isinstance(user, dict)
-                or not set(user) <= {"min", "max", "step", "log", "title"}):
+        if (
+            key not in ("x_axis", "y_axis")
+            or not isinstance(user, dict)
+            or not set(user) <= {"min", "max", "step", "log", "title"}
+        ):
             raise ValueError(f"unknown axis setting: {key}: {user!r}")
         axis = dict(fmt[key])
         if "title" in user:
@@ -131,6 +135,7 @@ def excel_number(v: float, number_format: str = "General") -> str:
 
 # ---------------------------------------------------------------- axis limits
 
+
 @dataclass
 class Scale:
     lo: float
@@ -147,8 +152,14 @@ def axis_scale(values, axis_fmt: dict, axis) -> Scale:
     (the scatter charts do too, figures/scatter.py). Where only one limit is fixed, the other is chosen
     from the points inside it."""
     fixed_lo, fixed_hi = axis_fmt.get("min"), axis_fmt.get("max")
-    vals = [float(v) for v in values if v is not None and not math.isnan(v)
-            and (fixed_lo is None or v >= fixed_lo) and (fixed_hi is None or v <= fixed_hi)]
+    vals = [
+        float(v)
+        for v in values
+        if v is not None
+        and not math.isnan(v)
+        and (fixed_lo is None or v >= fixed_lo)
+        and (fixed_hi is None or v <= fixed_hi)
+    ]
     if axis_fmt.get("log"):
         vals = [v for v in vals if v > 0] or [1.0]
         lo = fixed_lo or 10 ** math.floor(math.log10(min(vals)))
@@ -203,13 +214,20 @@ def _crossing(scale: Scale, crosses: str, crosses_at, reversed_: bool) -> tuple[
 
 # ---------------------------------------------------------------- figure
 
+
 class ExcelChart:
     """A figure with the axes, titles and decorations of the legacy chart `legacy_name`, and the
     user's own axis settings where there are any (with_axes), with its texts in `lang`
     (figures/language.py)."""
 
-    def __init__(self, legacy_name: str, width_cm: float = style.TEXT_WIDTH_CM,
-                 height_cm: float = 12.0, axes: dict | None = None, lang: Lang = "en"):
+    def __init__(
+        self,
+        legacy_name: str,
+        width_cm: float = style.TEXT_WIDTH_CM,
+        height_cm: float = 12.0,
+        axes: dict | None = None,
+        lang: Lang = "en",
+    ):
         self.fmt = with_axes(chart_format(legacy_name), axes)
         self.fig, self.ax = style.new_figure(width_cm, height_cm)
         self.lang = lang
@@ -226,18 +244,28 @@ class ExcelChart:
         self._value_axis(self.ax.xaxis, xf, self.xscale, horizontal=True)
         self._value_axis(self.ax.yaxis, yf, self.yscale, horizontal=False)
         # each axis sits where the other one says it crosses (level/depth charts: x axis at the top)
-        self._place(self.ax.xaxis, *_crossing(self.yscale, yf.get("crosses", "auto"), yf.get("crosses_at"),
-                                              yf.get("reversed", False)), horizontal=True)
-        self._place(self.ax.yaxis, *_crossing(self.xscale, xf.get("crosses", "auto"), xf.get("crosses_at"),
-                                              xf.get("reversed", False)), horizontal=False)
+        self._place(
+            self.ax.xaxis,
+            *_crossing(self.yscale, yf.get("crosses", "auto"), yf.get("crosses_at"), yf.get("reversed", False)),
+            horizontal=True,
+        )
+        self._place(
+            self.ax.yaxis,
+            *_crossing(self.xscale, xf.get("crosses", "auto"), xf.get("crosses_at"), xf.get("reversed", False)),
+            horizontal=False,
+        )
         self._titles(xf, yf)
 
     def inside(self, xs, ys) -> np.ndarray:
         """Which points lie within the axis limits (Excel draws only those)."""
         xs, ys = np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
         eps = lambda s: 1e-9 * (s.hi - s.lo)  # noqa: E731
-        return ((xs >= self.xscale.lo - eps(self.xscale)) & (xs <= self.xscale.hi + eps(self.xscale))
-                & (ys >= self.yscale.lo - eps(self.yscale)) & (ys <= self.yscale.hi + eps(self.yscale)))
+        return (
+            (xs >= self.xscale.lo - eps(self.xscale))
+            & (xs <= self.xscale.hi + eps(self.xscale))
+            & (ys >= self.yscale.lo - eps(self.yscale))
+            & (ys <= self.yscale.hi + eps(self.yscale))
+        )
 
     def _value_axis(self, axis, f: dict, scale: Scale, horizontal: bool):
         ax = self.ax
@@ -255,8 +283,13 @@ class ExcelChart:
         axis.set_major_locator(FixedLocator(ticks))
         if scale.log:  # gridlines at 2..9 too: a decade alone is too coarse to read a value off
             axis.set_minor_locator(LogLocator(base=10, subs=range(2, 10)))
-            self.ax.grid(True, which="minor", axis="x" if horizontal else "y",
-                         color=style.GRID_MINOR, linewidth=style.RC["grid.linewidth"] * 0.7)
+            self.ax.grid(
+                True,
+                which="minor",
+                axis="x" if horizontal else "y",
+                color=style.GRID_MINOR,
+                linewidth=style.RC["grid.linewidth"] * 0.7,
+            )
         axis.set_minor_formatter(NullFormatter())
         axis.set_major_formatter(FuncFormatter(lambda v, _p: excel_number(v, nf)))
 
@@ -276,10 +309,22 @@ class ExcelChart:
                 # the vertical gridlines only above the x axis, not through the fraction table below it
                 top = max(ax.get_ylim())
                 if self.xscale.log:
-                    ax.vlines(axis.get_minorticklocs(), value, top, colors=style.GRID_MINOR,
-                              linewidth=style.RC["grid.linewidth"] * 0.7, zorder=0.5)
-                ax.vlines(axis.get_majorticklocs(), value, top, colors=style.GRID,
-                          linewidth=style.RC["grid.linewidth"], zorder=0.5)
+                    ax.vlines(
+                        axis.get_minorticklocs(),
+                        value,
+                        top,
+                        colors=style.GRID_MINOR,
+                        linewidth=style.RC["grid.linewidth"] * 0.7,
+                        zorder=0.5,
+                    )
+                ax.vlines(
+                    axis.get_majorticklocs(),
+                    value,
+                    top,
+                    colors=style.GRID,
+                    linewidth=style.RC["grid.linewidth"],
+                    zorder=0.5,
+                )
                 axis.grid(False, which="both")
         else:
             if side == "high":
@@ -302,14 +347,18 @@ class ExcelChart:
         cf, vf = self.fmt["x_axis"], self.fmt["y_axis"]
         value_axis, cat_axis = (self.ax.xaxis, self.ax.yaxis) if bars_horizontal else (self.ax.yaxis, self.ax.xaxis)
         # bars start at 0, so the value axis always includes it
-        vs = Scale(0.0, 1.0, False, [i / 5 for i in range(6)]) if stacked100 else axis_scale(
-            [0.0, *values], vf, value_axis)
+        vs = (
+            Scale(0.0, 1.0, False, [i / 5 for i in range(6)])
+            if stacked100
+            else axis_scale([0.0, *values], vf, value_axis)
+        )
         self._value_axis(value_axis, vf, vs, horizontal=bars_horizontal)
         n = max(len(categories), 1)
         (self.ax.set_ylim if bars_horizontal else self.ax.set_xlim)(-0.5, n - 0.5)
         cat_axis.set_major_locator(FixedLocator(range(len(categories))))
-        cat_axis.set_major_formatter(FuncFormatter(
-            lambda v, _p: categories[round(v)] if 0 <= round(v) < len(categories) else ""))
+        cat_axis.set_major_formatter(
+            FuncFormatter(lambda v, _p: categories[round(v)] if 0 <= round(v) < len(categories) else "")
+        )
         cat_axis.grid(False)
         if self.title:
             self.ax.set_title(self.title)
@@ -333,9 +382,24 @@ class ExcelChart:
             if d["kind"] == "line":
                 xs = [v if v is not None else math.nan for v in d["x"]]
                 ys = [v if v is not None else math.nan for v in d["y"]]
-                ax.plot(xs, ys, color=d["colour"], linewidth=d["width"], zorder=2,
-                        linestyle=(0, d["dashes"]) if d["dashes"] else "-", solid_capstyle="butt")
+                ax.plot(
+                    xs,
+                    ys,
+                    color=d["colour"],
+                    linewidth=d["width"],
+                    zorder=2,
+                    linestyle=(0, d["dashes"]) if d["dashes"] else "-",
+                    solid_capstyle="butt",
+                )
             elif d["kind"] == "text":
-                ax.text(d["x"], d["y"], self.text(d["text"]), ha="center", va="center", zorder=4,
-                        fontsize=style.RC["font.size"] * d["font"]["size"] / 9, color=d["font"]["colour"],
-                        fontweight="bold" if d["font"].get("bold") else "normal")
+                ax.text(
+                    d["x"],
+                    d["y"],
+                    self.text(d["text"]),
+                    ha="center",
+                    va="center",
+                    zorder=4,
+                    fontsize=style.RC["font.size"] * d["font"]["size"] / 9,
+                    color=d["font"]["colour"],
+                    fontweight="bold" if d["font"].get("bold") else "normal",
+                )

@@ -16,8 +16,15 @@ LABELS = {"H0": "Core Loss"}  # the legacy pivots call class 0 "Core Loss"
 RANGE_FILL = "#d9d9d9"
 
 
-def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", axes: dict | None = None, lang: Lang = "en",
-               ranges: bool = False, **_unused) -> Figure:
+def grain_size(
+    df: pl.DataFrame,
+    *,
+    legacy: str = "PSD_Chart",
+    axes: dict | None = None,
+    lang: Lang = "en",
+    ranges: bool = False,
+    **_unused,
+) -> Figure:
     """One curve per sample (LEGEND = geology#sample), line style per geology code (legacy tblPSD),
     the fraction table under the curves (decorations of the legacy chart), one legend entry per code
     with a curve drawn. ranges: instead of the curves, one grey band per code from its lowest to its
@@ -34,19 +41,37 @@ def grain_size(df: pl.DataFrame, *, legacy: str = "PSD_Chart", axes: dict | None
             sizes, lo, hi = code_range(data.filter(pl.col("GEOL_LEG_C") == code))
             chart.ax.fill_between(sizes, lo, hi, color=RANGE_FILL, alpha=0.5, linewidth=0, zorder=2.5)
             for edge in (lo, hi):
-                chart.ax.plot(sizes, edge, color=s.colour, linestyle=s.linestyle, linewidth=s.width,
-                              dash_capstyle=s.cap, zorder=3)
+                chart.ax.plot(
+                    sizes, edge, color=s.colour, linestyle=s.linestyle, linewidth=s.width, dash_capstyle=s.cap, zorder=3
+                )
     else:
         for part in data.partition_by("LEGEND", maintain_order=True):
             s = looks[part["GEOL_LEG_C"][0]]
-            chart.ax.plot(part["GRAT_SIZE"].to_numpy(), part["GRAT_PERP"].to_numpy(), color=s.colour,
-                          linestyle=s.linestyle, linewidth=s.width, dash_capstyle=s.cap, zorder=3)
-    handles = [Line2D([], [], color=looks[c].colour, linestyle=looks[c].linestyle, linewidth=looks[c].width,
-                      dash_capstyle=looks[c].cap) for c in codes]
+            chart.ax.plot(
+                part["GRAT_SIZE"].to_numpy(),
+                part["GRAT_PERP"].to_numpy(),
+                color=s.colour,
+                linestyle=s.linestyle,
+                linewidth=s.width,
+                dash_capstyle=s.cap,
+                zorder=3,
+            )
+    handles = [
+        Line2D(
+            [],
+            [],
+            color=looks[c].colour,
+            linestyle=looks[c].linestyle,
+            linewidth=looks[c].width,
+            dash_capstyle=looks[c].cap,
+        )
+        for c in codes
+    ]
     chart.legend(handles, codes)
     if not data.height:
-        chart.ax.text(0.5, 0.55, chart.text("No data for the current selection"), transform=chart.ax.transAxes,
-                      ha="center")
+        chart.ax.text(
+            0.5, 0.55, chart.text("No data for the current selection"), transform=chart.ax.transAxes, ha="center"
+        )
     return chart.fig
 
 
@@ -69,7 +94,8 @@ def thickness_share(df: pl.DataFrame, cls: str, by: list[str] | None = None) -> 
     by = by or []
     totals = df.group_by([*by, cls]).agg(pl.col("Layer_Thickness").sum().alias("thickness"))
     return totals.with_columns(
-        (100 * pl.col("thickness") / pl.col("thickness").sum().over(by or pl.lit(1))).alias("percent"))
+        (100 * pl.col("thickness") / pl.col("thickness").sum().over(by or pl.lit(1))).alias("percent")
+    )
 
 
 def units_in(df: pl.DataFrame) -> list[str]:
@@ -77,8 +103,16 @@ def units_in(df: pl.DataFrame) -> list[str]:
     return sorted(u for u in df["GEOL_LEG_C"].unique().to_list() if u and u != "NA")
 
 
-def class_distribution(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, unit: str | None = None,
-                       lang: Lang = "en", **_unused) -> Figure:
+def class_distribution(
+    df: pl.DataFrame,
+    *,
+    cls: str,
+    classes: list[str],
+    legacy: str,
+    unit: str | None = None,
+    lang: Lang = "en",
+    **_unused,
+) -> Figure:
     """Column chart: % of logged thickness per class (Chart 6 / 16), or for one geology unit
     (Chart 5 / 15, unit=...). Titled like the legacy pivot chart: 'Induration Distribution - BZ / CR'."""
     if unit is not None:
@@ -96,8 +130,9 @@ def class_distribution(df: pl.DataFrame, *, cls: str, classes: list[str], legacy
     return chart.fig
 
 
-def class_vs_level(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, lang: Lang = "en",
-                   **_unused) -> Figure:
+def class_vs_level(
+    df: pl.DataFrame, *, cls: str, classes: list[str], legacy: str, lang: Lang = "en", **_unused
+) -> Figure:
     """100 % stacked horizontal bars: class distribution per 1 m level band (legacy Level_ID, the
     level rounded down), lowest band at the bottom, no gaps (Chart 14 / 17)."""
     chart = ExcelChart(legacy, height_cm=14.0, lang=lang)
@@ -114,8 +149,9 @@ def class_vs_level(df: pl.DataFrame, *, cls: str, classes: list[str], legacy: st
     lookup = {(b, c): p for b, c, p in zip(share["band"].to_list(), share[cls].to_list(), share["percent"].to_list())}
     for c, label in zip(present, labels):
         vals = np.array([lookup.get((b, c), 0.0) / 100 for b in bands])
-        bar = chart.ax.barh(np.arange(len(bands)), vals, height=width, left=left, color=colours.get(c), zorder=3,
-                            label=label)
+        bar = chart.ax.barh(
+            np.arange(len(bands)), vals, height=width, left=left, color=colours.get(c), zorder=3, label=label
+        )
         left += vals
         handles.append(bar.patches[0] if bar.patches else bar)
     chart.legend(handles, labels, title=chart.text("Class"))
