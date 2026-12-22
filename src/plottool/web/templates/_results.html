@@ -16,7 +16,7 @@
 </div>
 
 {% if no_data %}
-<p class="muted small no-data">No data for these figures with this data and these filters: {{ no_data | join(", ") }}.</p>
+<p class="muted small no-data">No data for these figures with the current filters: {{ no_data | join(", ") }}.</p>
 {% endif %}
 
 {% for section, cards in figure_sections if cards %}

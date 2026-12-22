@@ -16,7 +16,21 @@ def _sheet_name(title: str, used: set[str]) -> str:
     return name
 
 
-def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "") -> bytes:
+def _runs(flags: list[bool]) -> list[tuple[int, int]]:
+    """The stretches of True as (first, end) row indices, end exclusive."""
+    runs, start = [], None
+    for i, flag in enumerate([*flags, False]):
+        if flag and start is None:
+            start = i
+        elif not flag and start is not None:
+            runs.append((start, i))
+            start = None
+    return runs
+
+
+def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "",
+            highlight: dict[str, list[bool]] | None = None) -> bytes:
+    """highlight: table title -> one flag per row; flagged rows get a yellow fill."""
     buf = io.BytesIO()
     book = xlsxwriter.Workbook(buf, {"in_memory": True, "nan_inf_to_errors": True})
     bold = book.add_format({"bold": True})
@@ -24,6 +38,7 @@ def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "") -> bytes:
     number = book.add_format({"num_format": "0.00"})
     integer = book.add_format({"num_format": "0"})
     lines = book.add_format({"text_wrap": True, "valign": "top"})  # cells with a line break
+    fill = book.add_format({"bg_color": "#FFE699"})
     used: set[str] = set()
     for title, df in tables:
         sheet = book.add_worksheet(_sheet_name(title, used))
@@ -40,6 +55,10 @@ def to_xlsx(tables: list[tuple[str, pl.DataFrame]], note: str = "") -> bytes:
                     continue
                 sheet.write(r, c, value, lines if isinstance(value, str) and "\n" in value else fmt)
             sheet.set_column(c, c, max(10, min(28, len(name) + 2)))
+        flags = (highlight or {}).get(title, [])
+        for start, end in _runs(flags):  # a conditional format keeps each cell's number format
+            sheet.conditional_format(top + 1 + start, 0, top + end, max(df.width - 1, 0),
+                                     {"type": "formula", "criteria": "TRUE", "format": fill})
         sheet.freeze_panes(top + 1, 0)
     book.close()
     return buf.getvalue()

@@ -151,6 +151,9 @@ def axis_scale(values, axis_fmt: dict, axis) -> Scale:
     locator.set_axis(axis)  # nbins="auto": as many ticks as the axis length has room for
     if vals:
         dmin, dmax = min(vals), max(vals)
+        if dmin == dmax:  # one value (e.g. a single point): matplotlib would only widen it by ~1e-11
+            pad = max(1.0, abs(dmin) * 0.1) if abs(dmin) >= 1 else abs(dmin) * 0.1 or 1.0
+            dmin, dmax = dmin - pad, dmax + pad
     else:  # nothing inside the fixed limits
         dmin = fixed_lo if fixed_lo is not None else (fixed_hi - 1 if fixed_hi is not None else 0.0)
         dmax = fixed_hi if fixed_hi is not None else dmin + 1
@@ -234,8 +237,10 @@ class ExcelChart:
         if nf.startswith("#") and "[White]" in nf:  # hidden negative labels: no gridlines there either
             ticks = [t for t in ticks if t >= 0]
         axis.set_major_locator(FixedLocator(ticks))
-        if scale.log:
+        if scale.log:  # gridlines at 2..9 too: a decade alone is too coarse to read a value off
             axis.set_minor_locator(LogLocator(base=10, subs=range(2, 10)))
+            self.ax.grid(True, which="minor", axis="x" if horizontal else "y",
+                         color=style.GRID_MINOR, linewidth=style.RC["grid.linewidth"] * 0.7)
         axis.set_minor_formatter(NullFormatter())
         axis.set_major_formatter(FuncFormatter(lambda v, _p: excel_number(v, nf)))
 
@@ -252,6 +257,14 @@ class ExcelChart:
                 # the y axis title centred on the part above the x axis, not on the table below it
                 at = ax.transAxes.inverted().transform(ax.transData.transform((ax.get_xlim()[0], value)))[1]
                 ax.yaxis.label.set_y((at + 1) / 2)
+                # the vertical gridlines only above the x axis, not through the fraction table below it
+                top = max(ax.get_ylim())
+                if self.xscale.log:
+                    ax.vlines(axis.get_minorticklocs(), value, top, colors=style.GRID_MINOR,
+                              linewidth=style.RC["grid.linewidth"] * 0.7, zorder=0.5)
+                ax.vlines(axis.get_majorticklocs(), value, top, colors=style.GRID,
+                          linewidth=style.RC["grid.linewidth"], zorder=0.5)
+                axis.grid(False, which="both")
         else:
             if side == "high":
                 axis.set_label_position("right")
@@ -289,7 +302,7 @@ class ExcelChart:
                 (self.ax.set_ylabel if axis is self.ax.yaxis else self.ax.set_xlabel)(self.text(f["title"]["text"]))
 
     def legend(self, handles: list, labels: list[str], title: str | None = None):
-        if len(handles) > 1:
+        if handles:  # also a single entry: it names what is plotted
             for h in handles:  # big data markers would run together in the legend
                 if hasattr(h, "get_markersize") and h.get_markersize() > LEGEND_MARKER_MAX:
                     h.set_markersize(LEGEND_MARKER_MAX)
@@ -300,7 +313,7 @@ class ExcelChart:
         ax = self.ax
         for d in self.fmt.get("decorations", []):
             if d["kind"] == "area":
-                continue  # Excel's white box hiding its gridlines under the PSD table: not needed here
+                continue  # Excel's white box hiding its gridlines under the PSD table: _place stops them at the axis
             if d["kind"] == "line":
                 xs = [v if v is not None else math.nan for v in d["x"]]
                 ys = [v if v is not None else math.nan for v in d["y"]]

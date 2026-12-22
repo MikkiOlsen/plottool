@@ -1,5 +1,6 @@
 """A small window for figure_counts.py: pick the export, untick geology codes and boreholes to leave
-out, tick the projects and figures, press Check to see the summary. Save to Excel writes the summary, the
+out, tick the projects and figures, set a figure's own axis limits if wanted (Axis limits, as in the web
+app), press Check to see the summary. Save to Excel writes the summary, the
 projects and one sheet of rows per figure to an .xlsx. The export doesn't link rows to projects, so the
 project ticks are only recorded.
 
@@ -15,9 +16,11 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import polars as pl
-from figure_counts import SUPPORTED, counts, geology_codes, load
+from figure_counts import SUPPORTED, counts, geology_codes, highlights, issue_columns, load
 
 from plottool import report
+from plottool.figures import catalog
+from plottool.figures.excel import chart_format, with_axes
 from plottool.tables.export import to_xlsx
 
 SETTINGS = Path.home() / ".plottool_figure_counts.json"  # last paths, ticks and exclusions
@@ -49,12 +52,19 @@ class CheckList(ttk.LabelFrame):
         canvas.pack(fill="both", expand=True, pady=(5, 0))
         self.vars: dict = {}  # item -> BooleanVar
 
-    def set_items(self, items: dict, excluded: set[str]):
-        """items: value -> label. A value is unticked when its str is in excluded."""
+    def set_items(self, items: dict, excluded: set[str], sections: dict | None = None):
+        """items: value -> label. A value is unticked when its str is in excluded. sections: value ->
+        section name, shown as a heading with a separator above each new section's items."""
         for child in self.inner.winfo_children():
             child.destroy()
         self.vars = {}
+        section = None
         for value, label in items.items():
+            if sections and sections[value] != section:
+                section = sections[value]
+                if self.vars:
+                    ttk.Separator(self.inner).pack(fill="x", pady=(6, 2))
+                ttk.Label(self.inner, text=section, font="TkDefaultFont 9 bold").pack(anchor="w")
             var = tk.BooleanVar(value=str(value) not in excluded)
             var.trace_add("write", lambda *_: (self.show_count(), self.on_change()))
             ttk.Checkbutton(self.inner, text=label, variable=var).pack(anchor="w")
@@ -73,6 +83,85 @@ class CheckList(ttk.LabelFrame):
 
     def show_count(self):
         self.count.configure(text=f"{len(self.ticked())} of {len(self.vars)}")
+
+
+class AxesPanel(ttk.LabelFrame):
+    """The user's own axis limits per figure, as the web app's axes form (figures.excel.with_axes): an
+    empty field keeps the legacy limit, "auto" lets the data decide."""
+
+    def __init__(self, parent, axes: dict, on_change=lambda: None):
+        super().__init__(parent, text="Axis limits (empty = as the legacy chart, auto = from the data)", padding=5)
+        self.axes = axes  # figure id -> {"x_axis": {"min", "max", "log"}, "y_axis": {...}}, only what was set
+        self.on_change = on_change
+        self.figure = tk.StringVar(value=SUPPORTED[0].id)
+        box = ttk.Combobox(self, textvariable=self.figure, values=[s.id for s in SUPPORTED], state="readonly",
+                           width=18)
+        box.grid(row=0, column=0, rowspan=2, padx=(0, 10))
+        box.bind("<<ComboboxSelected>>", lambda e: self.show())
+        self.fields, self.legacy = {}, {}
+        for r, key in enumerate(("x_axis", "y_axis")):
+            ttk.Label(self, text=f"{key[0]} min").grid(row=r, column=1, sticky="e")
+            lo, hi, log = ttk.Entry(self, width=10), ttk.Entry(self, width=10), tk.BooleanVar()
+            lo.grid(row=r, column=2, padx=2, pady=1)
+            ttk.Label(self, text="max").grid(row=r, column=3)
+            hi.grid(row=r, column=4, padx=2)
+            ttk.Checkbutton(self, text="log", variable=log).grid(row=r, column=5, padx=4)
+            self.legacy[key] = ttk.Label(self, foreground="gray")
+            self.legacy[key].grid(row=r, column=6, sticky="w")
+            self.fields[key] = (lo, hi, log)
+        ttk.Button(self, text="Apply", command=self.apply).grid(row=0, column=7, padx=(10, 0))
+        ttk.Button(self, text="Legacy axes", command=self.reset).grid(row=1, column=7, padx=(10, 0))
+        self.own = ttk.Label(self, foreground="gray")
+        self.own.grid(row=2, column=0, columnspan=8, sticky="w", pady=(4, 0))
+        self.show()
+
+    def legacy_format(self) -> dict:
+        return chart_format(catalog.BY_ID[self.figure.get()].legacy)
+
+    def show(self):
+        """The fields of the chosen figure: its own settings, the legacy ones in gray beside them."""
+        fmt, mine = self.legacy_format(), self.axes.get(self.figure.get(), {})
+        for key, (lo, hi, log) in self.fields.items():
+            legacy, axis = fmt[key], mine.get(key, {})
+            for entry, limit in ((lo, "min"), (hi, "max")):
+                entry.delete(0, "end")
+                entry.insert(0, str(axis.get(limit, "")))
+            log.set(axis.get("log", bool(legacy.get("log"))))
+            shown = [f"{legacy[k]:g}" if legacy.get(k) is not None else "auto" for k in ("min", "max")]
+            self.legacy[key].configure(text=f"legacy: {shown[0]} to {shown[1]}{', log' if legacy.get('log') else ''}")
+        self.own.configure(text="Own axes: " + (", ".join(sorted(self.axes)) or "none"))
+
+    def apply(self):
+        fmt, settings = self.legacy_format(), {}
+        for key, (lo, hi, log) in self.fields.items():
+            axis = {}
+            for entry, limit in ((lo, "min"), (hi, "max")):
+                text = entry.get().strip()
+                if text:
+                    try:
+                        axis[limit] = "auto" if text.lower() == "auto" else float(text.replace(",", "."))
+                    except ValueError:
+                        return messagebox.showerror("plottool", f"{key[0]} {limit}: {text!r} is not a number or auto.")
+            if log.get() != bool(fmt[key].get("log")):
+                axis["log"] = log.get()
+            if axis:
+                settings[key] = axis
+        try:
+            with_axes(fmt, settings)  # the settings can be drawn
+        except ValueError as e:
+            return messagebox.showerror("plottool", str(e))
+        self.set(settings)
+
+    def reset(self):
+        self.set({})
+
+    def set(self, settings: dict):
+        if settings:
+            self.axes[self.figure.get()] = settings
+        else:
+            self.axes.pop(self.figure.get(), None)
+        self.show()
+        self.on_change()
 
 
 class App(tk.Tk):
@@ -110,6 +199,9 @@ class App(tk.Tk):
         self.load_button = ttk.Button(main, text="Load", command=self.load)
         self.load_button.grid(row=0, column=3, padx=(5, 0))
 
+        self.axes = AxesPanel(main, saved.get("axes", {}), self.stale)
+        self.axes.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(6, 0))
+
         lists = ttk.Frame(main)
         lists.grid(row=2, column=0, columnspan=4, sticky="nsew", pady=6)
         main.rowconfigure(2, weight=1)
@@ -129,7 +221,7 @@ class App(tk.Tk):
             box.grid(row=0, column=col, rowspan=3, sticky="nsew", padx=(5, 0))
         ticked = set(saved.get("figures", [s.id for s in SUPPORTED]))
         self.figures.set_items({s.id: f"{s.id}  {s.title}" for s in SUPPORTED},
-                               {s.id for s in SUPPORTED} - ticked)
+                               {s.id for s in SUPPORTED} - ticked, {s.id: s.section for s in SUPPORTED})
 
         buttons = ttk.Frame(main)
         buttons.grid(row=3, column=0, columnspan=4, sticky="ew", pady=4)
@@ -148,6 +240,7 @@ class App(tk.Tk):
         ys = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         xs = ttk.Scrollbar(table, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=ys.set, xscrollcommand=xs.set)
+        self.tree.tag_configure("issue", background="#FFE699")  # rows hidden by NA, missing values, ...
         ys.pack(side="right", fill="y")
         xs.pack(side="bottom", fill="x")
         self.tree.pack(fill="both", expand=True)
@@ -215,7 +308,8 @@ class App(tk.Tk):
         projects = self.projects.with_columns(
             selected=pl.col("PROJ_ID").is_in(self.projects_box.ticked()).replace_strict({True: "yes", False: "no"}))
         self.checked_ticks = self.tick_changes
-        self.start(check_export, self.raw, projects, figure_ids, exclude_geology, exclude_boreholes)
+        axes = {f: a for f, a in self.axes.axes.items() if f in figure_ids}
+        self.start(check_export, self.raw, projects, figure_ids, exclude_geology, exclude_boreholes, axes)
 
     def stale(self):
         """A tick changed: the last Check (or the one running) no longer matches the window."""
@@ -276,10 +370,15 @@ class App(tk.Tk):
             wide = c in ("figure", "entry")
             self.tree.heading(c, text=c)
             self.tree.column(c, width=220 if wide else 90, anchor="w" if wide else "e", stretch=False)
-        for row in table.rows():
-            self.tree.insert("", "end", values=row)
-        shown = table.filter(pl.col("entry") == "TOTAL")["shown"].sum()
-        self.status.set(f"Checked {len(sheets)} figure{'s' * (len(sheets) != 1)}: {shown} points shown.")
+        flags = highlights(table, {})["Summary"]
+        for row, flag in zip(table.rows(), flags, strict=True):
+            self.tree.insert("", "end", values=["" if v is None else v for v in row],  # curves: PSD only
+                             tags=("issue",) if flag else ())
+        totals = table.filter(pl.col("entry") == "TOTAL")
+        hidden = sum(totals[c].sum() for c in issue_columns(table))
+        self.status.set(f"Checked {len(sheets)} figure{'s' * (len(sheets) != 1)}: {totals['shown'].sum()} points "
+                        f"shown" + (f", {hidden} not shown because of NA, missing values or the axes "
+                                    "(highlighted)." if hidden else "."))
         if self.tick_changes != self.checked_ticks:
             self.status.set("The ticks changed during Check: press Check again.")
             return
@@ -308,7 +407,7 @@ class App(tk.Tk):
         try:
             self.settings.write_text(json.dumps({
                 "export": self.export.get().strip(), "out": self.out,
-                "figures": self.figures.ticked(),
+                "figures": self.figures.ticked(), "axes": self.axes.axes,
                 "excluded_geology": sorted(self.saved_excluded["geology"]),
                 "excluded_boreholes": sorted(self.saved_excluded["boreholes"]),
                 "excluded_projects": sorted(self.saved_excluded["projects"])}, indent=1), encoding="utf-8")
@@ -331,9 +430,9 @@ def read_export(path: Path):
     return "loaded", (path, raw, projects, codes, boreholes)
 
 
-def check_export(raw, projects: pl.DataFrame, figure_ids, exclude_geology, exclude_boreholes):
+def check_export(raw, projects: pl.DataFrame, figure_ids, exclude_geology, exclude_boreholes, axes):
     """projects: PROJ_ID, PROJ_NAME, selected (yes/no), kept to be saved as its own sheet."""
-    table, sheets = counts(raw, figure_ids, exclude_geology, exclude_boreholes)
+    table, sheets = counts(raw, figure_ids, exclude_geology, exclude_boreholes, axes)
     return "checked", (table, projects, sheets)
 
 
@@ -341,7 +440,8 @@ def write_result(result, out: Path):
     """The summary, the projects, then one sheet of rows per figure."""
     table, projects, sheets = result
     try:
-        out.write_bytes(to_xlsx([("Summary", table), ("Projects", projects), *sheets.items()]))
+        out.write_bytes(to_xlsx([("Summary", table), ("Projects", projects), *sheets.items()],
+                                highlight=highlights(table, sheets)))
     except PermissionError as e:  # name the file also when the open succeeded and the write failed
         raise PermissionError(e.errno, e.strerror, str(out)) from e
     return "saved", out

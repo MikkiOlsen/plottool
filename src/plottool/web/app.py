@@ -200,6 +200,7 @@ def run(
     figures: list[str] = Form(default=[]),
     tables: list[str] = Form(default=[]),
     background: bool = Form(default=False),
+    ranges: bool = Form(default=False),
     axes: str = Form(default=""),  # JSON: the user's own axis settings per figure name (app.js keeps them)
     lang: Lang = Form(default="en"),  # the language of the figures (the switch in the top bar)
 ):
@@ -211,7 +212,7 @@ def run(
     if source and source not in sources:
         return message("The uploaded file has expired. Upload it again.")
     if not locations or not (figures or tables):
-        return message("Select at least one location and at least one figure or table.")
+        return message("Select at least one point and at least one figure or table.")
     t = time.perf_counter()
     with _connection(source) as conn:
         raw = report.load(conn, project)
@@ -226,7 +227,7 @@ def run(
     geo_filter = None if set(geology) >= set(all_geology) else geology
     weth_filter = None if set(weathering) >= set(all_weathering) else weathering
     filtered = report.apply_filters(data, locations, geo_filter, weth_filter)
-    jobs = report.figure_jobs(filtered, figures, background=data if background else None)
+    jobs = report.figure_jobs(filtered, figures, background=data if background else None, ranges=ranges)
     saved = _saved_axes(axes)
     for job in jobs:
         try:
@@ -268,7 +269,7 @@ def run(
 def _get_run(run_id: str) -> dict:
     run = runs.get(run_id)
     if run is None:
-        raise HTTPException(404, "This run has expired. Press 'Make figures' again.")
+        raise HTTPException(404, "This run has expired. Press 'Make figures and tables' again.")
     return run
 
 

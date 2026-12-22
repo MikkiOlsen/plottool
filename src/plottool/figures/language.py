@@ -55,6 +55,8 @@ DANISH = {
     "Moisture content of rock (RWCO)": "Vandindhold i bjergart (RWCO)",
     "Density of Rock - Geophysical": "Rumvægt af bjergart - geofysisk",
     "Density of Rock (RDEN)": "Rumvægt af bjergart (RDEN)",
+    "Bulk Density of Rock (RDEN)": "Rumdensitet af bjergart (RDEN)",
+    "Bulk density (g/cm3)": "Rumdensitet (g/cm3)",
     "Density of Rock (RUCS)": "Rumvægt af bjergart (RUCS)",
     "Brazilian Tensile Strength vs Level": "Spaltetrækstyrke vs. kote",
     "Brazilian Tensile Strength vs Depth": "Spaltetrækstyrke vs. dybde",

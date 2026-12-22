@@ -7,6 +7,7 @@ major unit, log, reversed, where they cross, number format), the titles, the bar
 the fixed decorations (Keep_ series). The tool draws these in its own look (figures/excel.py).
 """
 
+import copy
 import json
 import sys
 from pathlib import Path
@@ -15,6 +16,9 @@ OUT = Path(__file__).resolve().parents[2] / "src/plottool/config/chart_formats.j
 EXCEL_DASH = {1: None, 2: [1, 1], 3: [0.001, 2], 4: [4, 3], 5: [4, 3, 1, 3], 6: [4, 3, 1, 3, 1, 3],
               7: [8, 3], 8: [8, 3, 1, 3], 9: [8, 3, 1, 3, 1, 3]}
 OFFICE_PALETTE = ["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000", "#5B9BD5", "#70AD47"]
+# Charts the tool has that the legacy workbook has not: name -> (base chart, chart title, x-axis title).
+DERIVED = {"Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)",
+                                        "Bulk density (g/cm3)")}
 TICK_LABEL_POSITION = {4: "next_to", -4127: "high", -4134: "low", -4142: "none"}
 
 
@@ -124,6 +128,11 @@ def main(first: Path) -> None:
     c17 = out["charts"].get("Chart 17")
     if c17 and not c17.get("bars"):
         c17["bars"] = [{"name": n, "colour": c} for n, c in zip(["H0", "H1", "H2", "H3", "H4", "H5"], OFFICE_PALETTE)]
+    for name, (base, title, x_title) in DERIVED.items():
+        chart = copy.deepcopy(out["charts"][base])
+        chart["title"]["text"] = title
+        chart["x_axis"]["title"]["text"] = x_title
+        out["charts"][name] = chart
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{len(out['charts'])} charts -> {OUT}")
 

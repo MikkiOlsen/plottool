@@ -15,6 +15,7 @@ TEXT_WIDTH_CM = 16.0  # text width in the Word report template
 INK = "#0b0b0b"
 INK_SECONDARY = "#52514e"
 GRID = "#e1e0d9"
+GRID_MINOR = "#eeede8"
 AXIS = "#c3c2b7"
 
 RC = {

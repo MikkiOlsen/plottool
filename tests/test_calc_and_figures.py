@@ -182,7 +182,7 @@ def test_averages_ignore_classes_without_thickness():
 
 def test_catalog_matches_legacy():
     ids = [f.id for f in catalog.FIGURES]
-    assert len(ids) == len(set(ids)) == 43
+    assert len(ids) == len(set(ids)) == 44
     assert all(f.dataset in ds.DATASETS for f in catalog.FIGURES)
 
 
@@ -244,6 +244,27 @@ def test_legend_has_only_categories_with_points():
     grat = pl.DataFrame({"GEOL_LEG_C": ["FYM", "MS", "MS", "ML"], "LEGEND": ["FYM#1", "MS#2", "MS#2", "ML#3"],
                          "GRAT_SIZE": [0.063, 0.063, 2.0, 0.063], "GRAT_PERP": [None, 10.0, 90.0, 50.0]})
     assert sorted(t.get_text() for t in grain_size(grat).legends[0].get_texts()) == ["ML", "MS"]
+
+
+def test_grain_size_range_per_code():
+    from plottool.figures.special import code_range, grain_size
+    # two curves: the second has no sieve at 0.01 or 10, so it only counts from 0.1 to 1 (never extrapolated)
+    df = pl.DataFrame({"LEGEND": ["ML#1"] * 4 + ["ML#2"] * 2, "GEOL_LEG_C": ["ML"] * 6,
+                       "GRAT_SIZE": [0.01, 0.1, 1.0, 10.0, 0.1, 1.0],
+                       "GRAT_PERP": [10.0, 30.0, 60.0, 90.0, 50.0, 70.0]})
+    sizes, lo, hi = code_range(df.sort("LEGEND", "GRAT_SIZE"))
+    assert sizes.tolist() == [0.01, 0.1, 1.0, 10.0]
+    assert lo.tolist() == [10.0, 30.0, 60.0, 90.0]
+    assert hi.tolist() == [10.0, 50.0, 70.0, 90.0]
+    fig = grain_size(df, ranges=True)
+    assert len(fig.axes[0].collections) >= 1  # the band
+    assert [t.get_text() for t in fig.legends[0].get_texts()] == ["ML"]
+
+
+def test_ranges_only_for_grain_size(conn):
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    jobs = report.figure_jobs(data, ["psd", "plasticity"], ranges=True)
+    assert {job.name: job.kwargs.get("ranges", False) for job in jobs} == {"psd": True, "plasticity": False}
 
 
 def test_fixed_axis_limits_only_on_classification_charts():
@@ -384,6 +405,8 @@ def test_every_figure_text_has_a_danish_version():
      ["Vandindhold", "Vandindhold (%)", "Kote (m DVR90)"]),
     ("soil_mc_depth", ["Moisture content of soil", "Moisture content (%)", "Depth (m b.g.)"],
      ["Vandindhold", "Vandindhold (%)", "Dybde (m u.t.)"]),
+    ("rden_bden_level", ["Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)", "Level (m DVR90)"],
+     ["Rumdensitet af bjergart (RDEN)", "Rumdensitet (g/cm3)", "Kote (m DVR90)"]),
 ])
 def test_level_and_depth_charts_in_english_and_danish(conn, figure, english, danish):
     # the legacy level charts of these two are Danish and their depth charts English
@@ -392,3 +415,21 @@ def test_level_and_depth_charts_in_english_and_danish(conn, figure, english, dan
     for lang, expected in (("en", english), ("da", danish)):
         ax = job.make(job.df, **job.kwargs, lang=lang).axes[0]
         assert [ax.get_title(), ax.get_xlabel(), ax.get_ylabel()] == expected
+
+
+def test_a_single_legend_entry_still_gets_a_legend(conn):
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    code = data["IVAN"].drop_nulls("IVAN_IVAN").filter(pl.col("GEOL_LEG_C") != "NA")["GEOL_LEG_C"][0]
+    job = report.figure_jobs(report.apply_filters(data, geology=[code]), ["vane_level"])[0]
+    fig = job.make(job.df, **job.kwargs)
+    assert [t.get_text() for legend in fig.legends for t in legend.get_texts()] == [code]
+
+
+def test_a_single_point_gets_usable_axes(conn):
+    data = report.calculate(report.load(conn, "DEMO-001"))
+    job = report.figure_jobs(data, ["spt_level"])[0]
+    one = job.df.drop_nulls(["ISPT_NVAL", "Level"]).head(1)
+    ax = job.make(one, **job.kwargs).axes[0]
+    for (lo, hi), value in ((ax.get_xlim(), one["ISPT_NVAL"][0]), (sorted(ax.get_ylim()), one["Level"][0])):
+        assert hi - lo >= 1 and lo < value < hi  # not a zero-width axis around the point
+    assert ax.yaxis.get_label_position() == "left"

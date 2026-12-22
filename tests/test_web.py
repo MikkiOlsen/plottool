@@ -64,7 +64,7 @@ def test_own_axes(client):
     before = client.get(f"/fig/{run_id}/ucs_bden.svg").content
 
     card = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "0,5", "y_axis_max": "auto", "y_axis_log": "1"})
-    assert f'src="/fig/{run_id}/ucs_bden.svg?v=1"' in card.text and "your own" in card.text
+    assert f'src="/fig/{run_id}/ucs_bden.svg?v=1"' in card.text and "· changed" in card.text
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"y_axis": {"min": 0.5, "max": "auto"}}
     assert client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").content != before
 
@@ -94,7 +94,7 @@ def test_own_titles(client):
     form |= {f"{key}_log": "1" for key in ("x_axis", "y_axis") if legacy[key].get("log")}
     card = client.post(f"/axes/{run_id}/ucs_bden", data=form)
     assert job.kwargs["axes"] == {"title": "My UCS"}
-    assert 'name="title" value="My UCS"' in card.text and "your own" in card.text
+    assert 'name="title" value="My UCS"' in card.text and "· changed" in card.text
     assert "My UCS" in client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").text
 
 
@@ -129,7 +129,7 @@ def test_unknown_run_is_404(client):
 
 def test_nothing_selected_gives_message(client):
     result = client.post("/run", data={"project": "DEMO-001", "figures": ["psd"]})
-    assert "Select at least one location" in result.text
+    assert "Select at least one point" in result.text
 
 
 @pytest.fixture(scope="module")

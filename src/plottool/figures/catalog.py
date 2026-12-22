@@ -21,6 +21,7 @@ class FigureType:
     columns: Callable[[dict], list[str]]  # dataset columns the figure needs, from its params
     from_sheet: bool  # the legacy chart is drawn from a data sheet, not a pivot chart (datasets.legacy_chart_rows)
     background: bool = False  # can show all data as a grey point cloud (legacy "Show background data")
+    ranges: bool = False  # can show one grey band per geology code instead of the curves (special.grain_size)
     adjustable_axes: bool = False  # the user can set its axis limits and log scale (excel.with_axes)
 
 
@@ -37,7 +38,7 @@ TYPES = {
                           adjustable_axes=True),
     "plasticity": FigureType(scatter.category_scatter, _xy_columns, from_sheet=True, adjustable_axes=True),
     "grain_size": FigureType(special.grain_size, lambda _p: ["LEGEND", "GEOL_LEG_C", "GRAT_SIZE", "GRAT_PERP"],
-                             from_sheet=True, adjustable_axes=True),
+                             from_sheet=True, adjustable_axes=True, ranges=True),
     "class_distribution": FigureType(special.class_distribution, _class_columns, from_sheet=False),
     "class_vs_level": FigureType(special.class_vs_level, _class_columns, from_sheet=False),
 }
@@ -91,6 +92,8 @@ FIGURES: list[FigureSpec] = [
     *_vs("rwco_mc", "Rock", "Moisture content of rock (RWCO)", "RWCO", "RWCO_MC", "GEOL_LEG_C",
          "Chart_RWCO_MoistRock{}"),
     *_vs("rden", "Rock", "Density of rock (RDEN)", "RDEN_DEN", "DUW_BUW", "LEGEND", "Chart_RDEN_DensRock{}"),
+    _xy("rden_bden_level", "Rock", "Bulk density of rock vs level", "RDEN", "RDEN_BDEN", "Level", "GEOL_LEG_C",
+        "Chart_RDEN_BulkDensLevel"),
     *_vs("iden", "Rock", "Density of rock – geophysical", "IDEN", "IDEN_BUW", "GEOL_LEG_C", "Chart_IDEN_DensRock{}"),
     *_vs("rucs_den", "Rock", "Density of rock (RUCS)", "RUCS_DEN", "DUW_BUW", "LEGEND", "Chart_RUCS_DensRock{}"),
     *_vs("bts", "Rock", "Brazilian tensile strength", "RTEN", "RTEN_TENS", "WETH_GEOL", "Chart_BrazileVs{}"),

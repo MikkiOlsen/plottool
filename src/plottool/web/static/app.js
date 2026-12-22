@@ -27,7 +27,8 @@ function updateReady() {
 
 // Remember the ticked figures, tables and filters per project, in this browser only, so a rerun
 // doesn't mean ticking everything again. A convenience: without storage everything starts ticked.
-const REMEMBERED = ["figures", "tables", "background", "locations", "geology", "weathering"];
+const REMEMBERED = ["figures", "tables", "background", "ranges", "locations", "geology", "weathering"];
+const OFF_BY_DEFAULT = ["background", "ranges"];
 
 function selectionKey() {
   const project = document.querySelector('select[name="project"]');
@@ -113,7 +114,7 @@ function resetSelections() {
   const key = selectionKey();
   try { if (key) localStorage.removeItem(key); } catch { /* storage blocked */ }
   REMEMBERED.forEach((name) => {
-    document.querySelectorAll(`input[name="${name}"]`).forEach((box) => (box.checked = name !== "background"));
+    document.querySelectorAll(`input[name="${name}"]`).forEach((box) => (box.checked = !OFF_BY_DEFAULT.includes(name)));
   });
   updateCounts();
 }
@@ -264,7 +265,7 @@ function stopReconnecting() {
 function startReconnecting() {
   if (reconnectTimer) return;
   let attempt = 0;
-  const show = () => (connection.textContent = `Connection lost. Please wait - attempting to reestablish${".".repeat(attempt % 3 + 1)}`);
+  const show = () => (connection.textContent = `Connection lost. Reconnecting${".".repeat(attempt % 3 + 1)}`);
   show();
   connection.hidden = false;
   reconnectTimer = setInterval(async () => {

@@ -46,9 +46,10 @@ class FigureJob:
 
 def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
                 background: dict[str, pl.DataFrame] | None = None, legacy_filter: bool = True,
-                axes: dict[str, dict] | None = None) -> list[FigureJob]:
+                axes: dict[str, dict] | None = None, ranges: bool = False) -> list[FigureJob]:
     """figure_ids: ids from figures.catalog (None = all). background: unfiltered datasets
     to show as a grey point cloud behind scatter plots (the legacy 'Show background data').
+    ranges: grain size curves as one grey band per geology code (special.grain_size).
     axes: the user's own axis settings per figure name (set_axes); names not drawn are ignored.
     legacy_filter: the charts drawn from data sheets leave out geology / weathering NA, as the
     legacy charts do after "Apply filter" (datasets.legacy_chart_rows); False only to compare with
@@ -66,6 +67,8 @@ def figure_jobs(filtered: dict[str, pl.DataFrame], figure_ids=None,
         kwargs = dict(spec.params, legacy=spec.legacy)
         if background is not None and kind.background:
             kwargs["background"] = background[spec.dataset].select(spec.params["x"], spec.params["y"])
+        if ranges and kind.ranges:
+            kwargs["ranges"] = True
         if kwargs.pop("by_geology", False):  # legacy Chart 5 / 15: one chart per geology unit
             jobs.extend(FigureJob(f"{spec.id}_{unit}", f"{spec.title}: {unit}", kind.draw, df,
                                   dict(kwargs, unit=unit), spec.id) for unit in special.units_in(df))

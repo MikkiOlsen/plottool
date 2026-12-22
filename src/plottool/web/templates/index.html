@@ -33,7 +33,7 @@
                hx-post="/upload" hx-encoding="multipart/form-data" hx-params="file" hx-trigger="change"
                hx-target="#source" hx-indicator="#uploading" hx-disabled-elt="this">
         <p class="muted small hint">
-          The export .xlsx from the conversion tool (the file the legacy tool imports), max. {{ max_upload_mb }} MB.
+          The export .xlsx from the conversion tool, max. {{ max_upload_mb }} MB.
           <span id="uploading" class="spinner htmx-indicator" aria-label="Reading the file"></span>
         </p>
       </section>
@@ -59,7 +59,7 @@
           </div>
           <div class="check-list">
             {% for f in specs %}
-            <label class="check" title="Legacy chart: {{ f.legacy }}">
+            <label class="check">
               <input type="checkbox" name="figures" value="{{ f.id }}" data-section="{{ section }}" checked> {{ f.title }}
             </label>
             {% endfor %}
@@ -67,12 +67,15 @@
         </div>
         {% endfor %}
         <label class="check option">
-          <input type="checkbox" name="background" value="true"> Show all data as grey background
+          <input type="checkbox" name="background" value="true"> Show all data as a grey background
+        </label>
+        <label class="check option">
+          <input type="checkbox" name="ranges" value="true"> Grain size: range per geology code instead of curves
         </label>
         {# the axes set under each figure, kept per project by app.js #}
         <input type="hidden" name="axes" id="axes" value="">
         <input type="hidden" name="lang" id="lang" value="en">
-        <p class="small muted">Set a figure's axes yourself under the figure, once it is made.</p>
+        <p class="small muted">Axes and titles can be changed under each figure once it is made.</p>
       </details>
 
       <details class="group">
@@ -100,7 +103,7 @@
           Make figures and tables
           <span id="busy" class="spinner htmx-indicator" aria-label="Working"></span>
         </button>
-        <p class="small muted reset">Your choices are remembered per project in this browser ·
+        <p class="small muted reset">
           <button type="button" class="link" data-reset title="Tick every figure, table and filter again">Reset</button></p>
       </div>
     </form>

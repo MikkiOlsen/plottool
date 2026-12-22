@@ -90,7 +90,7 @@ TABLES: list[TableSpec] = [
 
 BY_ID = {t.id: t for t in TABLES}
 SECTIONS = ["Soil", "Rock", "Weathering"]
-NOTE = ("P5 / P40 / P95 = 5th / 40th / 95th percentile (the legacy 'Range, Min' / "
+NOTE = ("P5 / P40 / P95 = 5th / 40th / 95th percentile ('Range, Min' / "
         "'Conservative Mean' / 'Range, Max'); St. Dev = sample standard deviation.")
 
 
