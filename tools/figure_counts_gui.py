@@ -21,6 +21,7 @@ from figure_counts import SUPPORTED, counts, geology_codes, highlights, issue_co
 from plottool import report
 from plottool.figures import catalog
 from plottool.figures.excel import chart_format, with_axes
+from plottool.figures.styles import SOIL_TYPES, soil_types
 from plottool.tables.export import to_xlsx
 
 SETTINGS = Path.home() / ".plottool_figure_counts.json"  # last paths, ticks and exclusions
@@ -38,6 +39,8 @@ class CheckList(ttk.LabelFrame):
         ttk.Button(top, text="None", width=5, command=lambda: self.tick_all(False)).pack(side="left", padx=4)
         self.count = ttk.Label(top)
         self.count.pack(side="left", padx=4)
+        self.presets = ttk.Frame(self)
+        self.presets.pack(fill="x")
 
         canvas = tk.Canvas(self, highlightthickness=0, width=180)
         scroll = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
@@ -71,9 +74,21 @@ class CheckList(ttk.LabelFrame):
             self.vars[value] = var
         self.show_count()
 
+    def set_presets(self, presets: dict[str, set]):
+        """Buttons that tick exactly a preset's values and untick the rest. presets: label -> values."""
+        for child in self.presets.winfo_children():
+            child.destroy()
+        for i, (label, values) in enumerate(presets.items()):
+            button = ttk.Button(self.presets, text=label, command=lambda v=values: self.tick_only(v))
+            button.grid(row=i // 2, column=i % 2, sticky="ew", padx=(0, 4), pady=(4, 0))
+
     def tick_all(self, value: bool):
         for var in self.vars.values():
             var.set(value)
+
+    def tick_only(self, values: set):
+        for value, var in self.vars.items():
+            var.set(value in values)
 
     def ticked(self) -> list:
         return [v for v, var in self.vars.items() if var.get()]
@@ -372,6 +387,10 @@ class App(tk.Tk):
         self.raw, self.raw_path, self.projects, self.result = raw, path, projects, None
         self.projects_box.set_items({p: f"{p}  {name}" for p, name in projects.rows()}, self.saved_excluded["projects"])
         self.geology.set_items({c: str(c) for c in codes}, self.saved_excluded["geology"])
+        # the web app's geology presets (styles.SOIL_TYPES), offered when a code is in them
+        types = {c: soil_types(str(c)) for c in codes}
+        presets = {label: {c for c, ts in types.items() if t in ts} for t, (label, _) in SOIL_TYPES.items()}
+        self.geology.set_presets({label: members for label, members in presets.items() if members})
         self.boreholes.set_items({b: str(b) for b in boreholes}, self.saved_excluded["boreholes"])
         n = projects.height
         self.status.set(

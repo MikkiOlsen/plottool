@@ -5,6 +5,7 @@ of soil, which are Danish. ENGLISH gives those in English; DANISH gives every En
 (tests/test_calc_and_figures.py checks that every figure's texts are in it).
 """
 
+import re
 from typing import Literal
 
 Lang = Literal["en", "da"]
@@ -93,6 +94,7 @@ DANISH = {
 
 
 def text(s: str, lang: Lang) -> str:
-    """A text of the figures (a legacy chart's, or the tool's own) in `lang`."""
+    """A text of the figures (a legacy chart's, or the tool's own) in `lang`, with cubed units
+    superscripted: g/cm3 -> g/cm³."""
     english = ENGLISH.get(s, s)
-    return english if lang == "en" else DANISH.get(english, english)
+    return re.sub(r"\b(c?m)3\b", r"\1³", english if lang == "en" else DANISH.get(english, english))

@@ -9,7 +9,8 @@ this order (a PSD row is one point of a sample's curve, GRAT_PERP against GRAT_S
     no <category>                             no legend entry
     outside axis limits                       hidden by the fixed axis limits (plasticity chart, PSD)
 
-The summary has one row per figure and legend entry (and a TOTAL per figure): curves = PSD samples
+The summary has one row per figure and legend entry (after a row naming the export sheet the figure's
+data comes from, and with a TOTAL per figure): curves = PSD samples
 with a point shown; rows = rows of the dataset with that entry, before any filter; points = points of
 the figure's series, hidden ones included; shown = markers (PSD: curve points) visible in the figure
 (the "plotted" rows); then the count of each other status. The .xlsx also has one sheet per figure
@@ -167,6 +168,7 @@ def counts(raw, figure_ids, exclude_geology=(), exclude_boreholes=(), axes=None)
     table, sheets, statuses = [], {}, []
     for job in report.figure_jobs(filtered, figure_ids, axes=axes):
         rows, order = row_status(data, job, boreholes, geology)
+        table.append({"figure": job.name, "entry": f"sheet: {ds.DATASETS[catalog.BY_ID[job.spec_id].dataset][0]}"})
         table += summary(
             job.name, rows, plotted_columns(job)[2], order, per_sample=catalog.BY_ID[job.spec_id].kind == "grain_size"
         )
@@ -176,7 +178,8 @@ def counts(raw, figure_ids, exclude_geology=(), exclude_boreholes=(), axes=None)
     curves = ["curves"] if any("curves" in r for r in table) else []
     columns = ["figure", "entry", *curves, "points", "shown", "rows", *statuses]
     return pl.DataFrame(
-        [{c: r.get(c, None if c == "curves" else 0) for c in columns} for r in table],
+        # the sheet rows have no counts, the other rows 0 for a status they don't have
+        [{c: r.get(c, None if c == "curves" or "rows" not in r else 0) for c in columns} for r in table],
         schema={c: pl.String if c in ("figure", "entry") else pl.Int64 for c in columns},
     ), sheets
 

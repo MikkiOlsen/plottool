@@ -680,8 +680,8 @@ def test_every_figure_text_has_a_danish_version():
         ),
         (
             "rden_bden_level",
-            ["Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)", "Level (m DVR90)"],
-            ["Rumdensitet af bjergart (RDEN)", "Rumdensitet (g/cm3)", "Kote (m DVR90)"],
+            ["Bulk Density of Rock (RDEN)", "Bulk density (g/cm³)", "Level (m DVR90)"],
+            ["Rumdensitet af bjergart (RDEN)", "Rumdensitet (g/cm³)", "Kote (m DVR90)"],
         ),
     ],
 )
