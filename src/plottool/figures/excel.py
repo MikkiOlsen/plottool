@@ -58,12 +58,12 @@ def chart_format(legacy_name: str) -> dict:
 def with_axes(fmt: dict, axes: dict | None) -> dict:
     """The chart format with the user's axis settings in place of the legacy ones.
 
-    axes: {"title": str, "x_axis" / "y_axis": {"min": ..., "max": ..., "step": ..., "log": bool, "title": str}},
-    each key optional. A limit or tick step is a number, or "auto" to let the data decide; a key left out keeps the
-    legacy setting. A title is the user's own text in place of the legacy one (in every language), or
-    "" for none. A
-    limit set by the user also drops the legacy tick step (made for the legacy range), and changing the
-    scale (log / linear) drops the legacy limits too. Raises ValueError for settings that can't be drawn."""
+    axes: {"title": str, "legend": bool, "x_axis" / "y_axis": {"min": ..., "max": ..., "step": ..., "log": bool,
+    "title": str}}, each key optional; "legend": False draws the figure without its legend. A limit or
+    tick step is a number, or "auto" to let the data decide; a key left out keeps the legacy setting. A
+    title is the user's own text in place of the legacy one (in every language), or "" for none. A limit
+    set by the user also drops the legacy tick step (made for the legacy range), and changing the scale
+    (log / linear) drops the legacy limits too. Raises ValueError for settings that can't be drawn."""
     if not axes:
         return fmt
     if not isinstance(axes, dict):
@@ -72,6 +72,11 @@ def with_axes(fmt: dict, axes: dict | None) -> dict:
     for key, user in axes.items():
         if key == "title":
             _set_title(fmt, user)
+            continue
+        if key == "legend":
+            if not isinstance(user, bool):
+                raise ValueError(f"the legend setting must be true or false, not {user!r}")
+            fmt["show_legend"] = user  # not the legacy "legend" (its box and font), which some charts lack
             continue
         if (
             key not in ("x_axis", "y_axis")
@@ -367,7 +372,7 @@ class ExcelChart:
                 (self.ax.set_ylabel if axis is self.ax.yaxis else self.ax.set_xlabel)(self.text(f["title"]["text"]))
 
     def legend(self, handles: list, labels: list[str], title: str | None = None):
-        if handles:  # also a single entry: it names what is plotted
+        if handles and self.fmt.get("show_legend", True):  # also a single entry: it names what is plotted
             for h in handles:  # big data markers would run together in the legend
                 if hasattr(h, "get_markersize") and h.get_markersize() > LEGEND_MARKER_MAX:
                     h.set_markersize(LEGEND_MARKER_MAX)

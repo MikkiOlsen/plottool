@@ -47,6 +47,9 @@ TYPES = {
     ),
     "class_distribution": FigureType(special.class_distribution, _class_columns, from_sheet=False),
     "class_vs_level": FigureType(special.class_vs_level, _class_columns, from_sheet=False),
+    "class_scatter": FigureType(
+        scatter.class_scatter, _xy_columns, from_sheet=True, background=True, adjustable_axes=True
+    ),
 }
 
 
@@ -279,6 +282,27 @@ FIGURES: list[FigureSpec] = [
         kind="class_vs_level",
         params=dict(cls="WETH_WETH_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"]),
         legacy="Chart 17",
+    ),
+    # one point per logged interval, at its mid level, not weighted by thickness (the tool's own)
+    FigureSpec(
+        "weth_points_level",
+        "Weathering",
+        "Induration vs level",
+        "WETH",
+        kind="class_scatter",
+        params=dict(x="WETH_WETH_C", y="Level_Mid", category="GEOL_LEG_C", classes=["H1", "H2", "H3", "H4", "H5"]),
+        legacy="Chart_WETH_InduLevel",
+    ),
+    FigureSpec(
+        "weth_points_level_cl",
+        "Weathering",
+        "Induration vs level incl. core loss",
+        "WETH_CL_WHOLE",
+        kind="class_scatter",
+        params=dict(
+            x="WETH_WETH_C", y="Level_Mid", category="GEOL_LEG_C", classes=["H0", "H1", "H2", "H3", "H4", "H5"]
+        ),
+        legacy="Chart_WETH_InduLevel",
     ),
 ]
 

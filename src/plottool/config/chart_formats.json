@@ -7043,6 +7043,154 @@
    },
    "decorations": [],
    "gap_width": 150
+  },
+  "Chart_WETH_InduLevel": {
+   "size_pt": [
+    382.6771545410156,
+    382.6771545410156
+   ],
+   "chart_area": {
+    "fill": "#FFFFFF",
+    "line": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    }
+   },
+   "plot_area": {
+    "inside": [
+     43.929212598425195,
+     66.49330708661417,
+     251.4875590551181,
+     301.1838582677165
+    ],
+    "fill": null,
+    "line": null
+   },
+   "title": {
+    "text": "Induration vs. level",
+    "font": {
+     "family": "Calibri",
+     "size": 14.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     117.2467716535433,
+     2.0,
+     137.36,
+     20.09
+    ]
+   },
+   "legend": {
+    "font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "box": [
+     310.9767716535433,
+     116.0079527559055,
+     58.876850393700785,
+     168.7511811023622
+    ],
+    "entries": 10
+   },
+   "x_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Induration class",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      133.32299212598426,
+      33.09,
+      72.7,
+      15.20503937007874
+     ]
+    },
+    "crosses": "auto",
+    "crosses_at": 0.0
+   },
+   "y_axis": {
+    "log": false,
+    "reversed": false,
+    "min": null,
+    "max": null,
+    "major_unit": null,
+    "tick_labels": "next_to",
+    "major_tick": null,
+    "minor_tick": null,
+    "minor_unit": 1.0,
+    "number_format": "General",
+    "tick_font": {
+     "family": "Calibri",
+     "size": 9.0,
+     "bold": false,
+     "colour": "#595959"
+    },
+    "line": {
+     "colour": "#BFBFBF",
+     "width": 0.75,
+     "dashes": null
+    },
+    "major_grid": {
+     "colour": "#D9D9D9",
+     "width": 0.75,
+     "dashes": null
+    },
+    "minor_grid": null,
+    "title": {
+     "text": "Level (m DVR90)",
+     "font": {
+      "family": "Calibri",
+      "size": 10.0,
+      "bold": false,
+      "colour": "#595959"
+     },
+     "box": [
+      7.0,
+      180.62023622047244,
+      15.20503937007874,
+      72.93
+     ]
+    },
+    "crosses": "max",
+    "crosses_at": 15.0
+   },
+   "decorations": [],
+   "gap_width": 150
   }
  }
 }

@@ -80,6 +80,8 @@ DANISH = {
     # weathering
     "Induration Distribution - ": "Fordeling af hærdningsgrad - ",
     "Induration distribution vs. level": "Fordeling af hærdningsgrad vs. kote",
+    "Induration vs. level": "Hærdningsgrad vs. kote",
+    "Induration class": "Hærdningsgrad",
     "Unit Thickness Percentage [%]": "Andel af lagtykkelse [%]",
     "Core Loss": "Kernetab",
     "Class": "Klasse",

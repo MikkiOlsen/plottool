@@ -334,11 +334,13 @@ def _number(text: str) -> float:
 def _axis_form_settings(form, legacy_fmt: dict) -> dict:
     """The settings from a figure's axes form (figures.excel.with_axes): an empty limit keeps the legacy
     one, an emptied title field removes the title, and the log box and titles only count where they
-    differ from the legacy chart."""
+    differ from the legacy chart; the legend only counts when it is switched off."""
     out = {}
     title = _typed_title(form, "title", legacy_fmt)
     if title is not None:
         out["title"] = title
+    if form.get("legend") is None:
+        out["legend"] = False
     for key in ("x_axis", "y_axis"):
         settings = {}
         title = _typed_title(form, f"{key}_title", legacy_fmt[key])
@@ -378,6 +380,7 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
     axes = []
     title = None
     settings = job.kwargs.get("axes") or {}
+    legend = typed.get("legend") is not None if typed is not None else settings.get("legend", True)
     if catalog.BY_ID[job.spec_id].type.adjustable_axes:
         fmt = chart_format(job.kwargs["legacy"])
         title = {"value": typed.get("title", "") if typed is not None else settings.get("title", _legacy_title(fmt))}
@@ -414,6 +417,7 @@ def _card(run_id: str, run: dict, job: report.FigureJob, error: str | None = Non
         "job": job,
         "version": run["versions"].get(job.name, 0),
         "title": title,
+        "legend": legend,
         "axes": axes,
         "settings": json.dumps(settings),
         "error": error,

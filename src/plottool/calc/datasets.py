@@ -33,6 +33,7 @@ DATASETS = {
     "FRAC": ("FRAC", "FRAC_FROM", "Rock"),
     "WETH": ("WETH", "WETH_TOP", "Other"),
     "WETH_CL": ("WETH", "WETH_TOP", "Other"),
+    "WETH_CL_WHOLE": ("WETH", "WETH_TOP", "Other"),  # the tool's own: WETH_CL with whole intervals, not sliced
 }
 
 SLICE_M = 0.05  # legacy splits the WETH_CL intervals (not WETH) into 5 cm slices
@@ -210,12 +211,21 @@ def build(raw: dict[str, pl.DataFrame]) -> dict[str, pl.DataFrame]:
     )
     # As in the legacy import: WETH keeps whole intervals (each counted under the geology at its
     # top, for the distributions and the weights of the averages table); WETH_CL is sliced.
-    for name, source in (("WETH", weth), ("WETH_CL", slice_intervals(with_core_loss(weth), "WETH_TOP", "WETH_BASE"))):
+    # WETH_CL_WHOLE (one point per interval, incl. core loss) is the tool's own.
+    with_cl = with_core_loss(weth)
+    for name, source in (
+        ("WETH", weth),
+        ("WETH_CL", slice_intervals(with_cl, "WETH_TOP", "WETH_BASE")),
+        ("WETH_CL_WHOLE", with_cl),
+    ):
         df = make(name, source).with_columns(
             ("H" + pl.col("WETH_WETH").cast(pl.String)).alias("WETH_WETH_C"),  # own class, not a lookup
             (pl.col("WETH_BASE") - pl.col("Depth")).alias("Layer_Thickness"),
         )
-        out[name] = df.with_columns((pl.col("WETH_WETH_C") + " - " + pl.col("GEOL_LEG_C")).alias("WETH_GEOL"))
+        out[name] = df.with_columns(
+            (pl.col("WETH_WETH_C") + " - " + pl.col("GEOL_LEG_C")).alias("WETH_GEOL"),
+            (pl.col("Level") - pl.col("Layer_Thickness") / 2).alias("Level_Mid"),  # the level halfway down
+        )
     return out
 
 

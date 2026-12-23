@@ -27,7 +27,8 @@ EXCEL_DASH = {
 OFFICE_PALETTE = ["#4472C4", "#ED7D31", "#A5A5A5", "#FFC000", "#5B9BD5", "#70AD47"]
 # Charts the tool has that the legacy workbook has not: name -> (base chart, chart title, x-axis title).
 DERIVED = {
-    "Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)")
+    "Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)"),
+    "Chart_WETH_InduLevel": ("Chart_RDEN_DensRockLevel", "Induration vs. level", "Induration class"),
 }
 TICK_LABEL_POSITION = {4: "next_to", -4127: "high", -4134: "low", -4142: "none"}
 

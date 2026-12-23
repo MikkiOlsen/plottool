@@ -19,6 +19,7 @@
     <summary class="small">Options{% if card.settings != "{}" %} (changed){% endif %}</summary>
     <form hx-post="/axes/{{ card.run_id }}/{{ job.name }}" hx-target="closest figure" hx-swap="outerHTML" hx-include="#lang">
       <label class="title">Title <input name="title" value="{{ card.title.value }}" placeholder="No title"></label>
+      <label class="check"><input type="checkbox" name="legend" value="1"{% if card.legend %} checked{% endif %}> Show legend</label>
       {% for a in card.axes %}
       <fieldset>
         <legend title="{{ a.label }}">{{ a.label }}</legend>
@@ -33,7 +34,7 @@
       {% if card.error %}<p class="small axes-error" role="alert">{{ card.error }}</p>{% endif %}
       <div class="row-between">
         <button type="submit" class="button">Apply</button>
-        <button type="submit" class="link small" name="reset" value="1">Reset axes</button>
+        <button type="submit" class="link small" name="reset" value="1">Reset options</button>
       </div>
     </form>
   </details>

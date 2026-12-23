@@ -3,19 +3,24 @@ titles, markers and colours (figures/excel.py, styles.json) in the tool's own lo
 plasticity chart, whose zones and lines come from its legacy chart.
 """
 
+import numpy as np
 import polars as pl
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
+from matplotlib.ticker import FuncFormatter
 
 from . import styles
-from .excel import ExcelChart
-from .language import Lang
+from .excel import ExcelChart, chart_format
+from .language import Lang, text
+from .special import LABELS
 
 MARKER_EDGE_WIDTH = 0.75  # Excel's default marker border, in points
 # Measured: Excel draws a size-N marker N + 0.17 pt across (line markers N + 0.97 pt);
 # matplotlib draws markersize m as SHAPE[m] * m plus the edge width.
 SHAPE = {"s": 1.0, "o": 0.99, "D": 1.44, "^": 1.075, "x": 0.98, "+": 0.98, "*": 1.0, "_": 1.0, ".": 1.0}
 EXCEL_EXTRA = {"x": 0.97, "+": 0.97}
+JITTER = 0.3  # class_scatter: points spread up to this far either side of their class, so dense ones show
+HEIGHT_CM = 12.0  # the width follows the legacy chart's shape (square, plasticity 1.5:1)
 
 
 def marker_size(marker: str, excel_size: float) -> float:
@@ -51,7 +56,8 @@ def category_scatter(
     lang: Lang = "en",
     **_unused,
 ) -> Figure:
-    chart = ExcelChart(legacy, axes=axes, lang=lang)
+    width_pt, height_pt = chart_format(legacy)["size_pt"]
+    chart = ExcelChart(legacy, width_cm=HEIGHT_CM * width_pt / height_pt, height_cm=HEIGHT_CM, axes=axes, lang=lang)
     # log axes as in the legacy chart; their values <= 0 can't be drawn
     xlog, ylog = chart.fmt["x_axis"].get("log", False), chart.fmt["y_axis"].get("log", False)
     ax = chart.ax
@@ -119,3 +125,44 @@ def category_scatter(
     title = _legend_title(category)
     chart.legend(handles, labels, title=title and chart.text(title))
     return chart.fig
+
+
+def class_scatter(
+    df: pl.DataFrame,
+    *,
+    x: str,
+    classes: list[str],
+    background: pl.DataFrame | None = None,
+    axes: dict | None = None,
+    lang: Lang = "en",
+    **kwargs,
+) -> Figure:
+    """category_scatter with classes on the x axis (e.g. H1-H5): class i at position i + 1, every
+    class shown and labelled, whether it has points or not. The points spread sideways at random
+    within their class (JITTER), the same way on every drawing. The user's own x-axis settings win."""
+    position = {c: float(i) for i, c in enumerate(classes, start=1)}
+
+    def placed(d: pl.DataFrame) -> pl.DataFrame:
+        jitter = np.random.default_rng(0).uniform(-JITTER, JITTER, d.height)
+        return d.with_columns(
+            pl.col(x).replace_strict(position, default=None, return_dtype=pl.Float64) + pl.Series(jitter)
+        )
+
+    mine = {"min": 0.5, "max": len(classes) + 0.5, "step": 1}
+    user = dict((axes or {}).get("x_axis", {}))
+    if user.get("log"):  # a log axis takes no step
+        del mine["step"]
+    axes = {**(axes or {}), "x_axis": {**mine, **user}}
+    fig = category_scatter(
+        placed(df),
+        x=x,
+        background=None if background is None else placed(background),
+        axes=axes,
+        lang=lang,
+        **kwargs,
+    )
+    labels = [text(LABELS.get(c, c), lang) for c in classes]
+    fig.axes[0].xaxis.set_major_formatter(
+        FuncFormatter(lambda v, _p: labels[round(v) - 1] if round(v) == v and 1 <= v <= len(labels) else "")
+    )
+    return fig

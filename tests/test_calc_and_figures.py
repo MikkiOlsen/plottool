@@ -120,6 +120,17 @@ def test_stacked_datasets(conn):
     assert (data["LNMC"]["Level"] == data["LNMC"]["Elevation"] - data["LNMC"]["Depth"]).all()
 
 
+def test_whole_weathering_intervals_with_core_loss(conn):
+    raw = report.load(conn, "DEMO-001")
+    data = report.calculate(raw)
+    whole = data["WETH_CL_WHOLE"]
+    # every logged interval once, plus one row per core loss gap (not the 5 cm slices of WETH_CL)
+    assert whole.height == data["WETH"].height + (whole["WETH_WETH_C"] == "H0").sum()
+    assert whole.height < data["WETH_CL"].height
+    row = whole.row(0, named=True)
+    assert row["Level_Mid"] == pytest.approx(row["Elevation"] - (row["Depth"] + row["WETH_BASE"]) / 2)
+
+
 def test_stats_percentiles():
     df = pl.DataFrame({"GEOL_LEG_C": ["ML"] * 21, "v": [float(i) for i in range(21)]})
     row = stats.stats_table(df, "v", ["GEOL_LEG_C"]).row(0, named=True)
@@ -157,6 +168,23 @@ def test_bulk_density_table():
         "St. dev [g/cm^3]",
     ]
     assert df.rows() == [("GS", 1, 2.5, 2.5, 2.5, None), ("K", 2, 2.0, 2.2, 2.1, 0.14)]
+
+
+def test_ucs_table_unit_follows_the_data():
+    spec = stats.BY_ID["t_ucs"]
+    raw = {"GEOL": pl.DataFrame({"GEOL_LEG": ["GS", "K"], "GEOL_TOP": [1.0, 5.0]})}
+
+    def table(ucs_mpa):
+        data = {"RUCS_WETH": pl.DataFrame({"GEOL_LEG_C": ["K", "K", "K", "GS"], "RUCS_UCS": ucs_mpa})}
+        return stats.build_table(spec, data, raw)
+
+    hard = table([1.2, 2.5, None, 0.8])  # median 1.2 MPa
+    assert hard.columns == ["Geo. unit", "No. Tests", "Min [MPa]", "Max [MPa]", "Average [MPa]", "St. dev [MPa]"]
+    assert hard.rows() == [("GS", 1, 0.8, 0.8, 0.8, None), ("K", 2, 1.2, 2.5, 1.9, 0.9)]
+
+    soft = table([0.5, 0.75, None, 0.25])  # median 0.5 MPa
+    assert soft.columns == ["Geo. unit", "No. Tests", "Min [kPa]", "Max [kPa]", "Average [kPa]", "St. dev [kPa]"]
+    assert soft.rows() == [("GS", 1, 250.0, 250.0, 250.0, None), ("K", 2, 500.0, 750.0, 625.0, 177.0)]
 
 
 def test_table_row_order_like_legacy():
@@ -281,7 +309,7 @@ def test_averages_ignore_classes_without_thickness():
 
 def test_catalog_matches_legacy():
     ids = [f.id for f in catalog.FIGURES]
-    assert len(ids) == len(set(ids)) == 44
+    assert len(ids) == len(set(ids)) == 46
     assert all(f.dataset in ds.DATASETS for f in catalog.FIGURES)
 
 
@@ -524,6 +552,48 @@ def test_figure_with_own_axes():
     ).axes[0]
     assert list(ax.get_xticks()) == [0, 20, 40, 60]
     assert len(ax.get_yticks()) < 20  # a step far too small for the range: matplotlib's ticks instead
+
+
+@pytest.mark.parametrize("lang", ["en", "da"])
+def test_class_scatter_one_point_per_interval(lang):
+    from plottool.figures.scatter import JITTER, class_scatter
+
+    classes = ["H0", "H1", "H2", "H3", "H4", "H5"]
+    df = pl.DataFrame(
+        {
+            "WETH_WETH_C": ["H2", "H2", "H4", "H0"],
+            "Level_Mid": [-1.0, -2.5, -4.0, -6.0],
+            "GEOL_LEG_C": ["CL", "CL", "CL", "CL"],
+        }
+    )
+    draw = dict(x="WETH_WETH_C", y="Level_Mid", category="GEOL_LEG_C", classes=classes)
+    ax = class_scatter(df, **draw, legacy="Chart_WETH_InduLevel", lang=lang).axes[0]
+    (line,) = [line for line in ax.lines if line.get_label() == "CL"]
+    xs = line.get_xdata()
+    # each point beside its class, spread out so points at the same level don't hide each other
+    assert all(abs(x - c) <= JITTER for x, c in zip(xs, [3, 3, 5, 1]))
+    assert xs[0] != xs[1] and list(line.get_ydata()) == [-1.0, -2.5, -4.0, -6.0]
+    again = class_scatter(df, **draw, legacy="Chart_WETH_InduLevel", lang=lang).axes[0]
+    assert list(next(ln for ln in again.lines if ln.get_label() == "CL").get_xdata()) == list(xs)  # every time
+    # every class has its tick, also those without points; H0 is core loss, as in the bar charts
+    assert ax.get_xlim() == (0.5, 6.5)
+    labels = [ax.xaxis.get_major_formatter()(t, None) for t in ax.get_xticks()]
+    assert labels == [{"en": "Core Loss", "da": "Kernetab"}[lang], "H1", "H2", "H3", "H4", "H5"]
+    # the user's own x limits win
+    ax = class_scatter(df, **draw, legacy="Chart_WETH_InduLevel", axes={"x_axis": {"min": 1.5}}).axes[0]
+    assert ax.get_xlim()[0] == 1.5
+
+
+def test_figure_without_legend():
+    from plottool.figures.excel import chart_format, with_axes
+    from plottool.figures.scatter import category_scatter
+
+    df = pl.DataFrame({"LLPL_LL": [12.0, 50.0], "LLPL_PI": [1.0, 2.0], "GEOL_LEG_C": ["ML", "CL"]})
+    draw = dict(x="LLPL_LL", y="LLPL_PI", category="GEOL_LEG_C", legacy="PLA_Chart1")
+    assert category_scatter(df, **draw).legends
+    assert not category_scatter(df, **draw, axes={"legend": False}).legends
+    with pytest.raises(ValueError):
+        with_axes(chart_format("PLA_Chart1"), {"legend": "no"})
 
 
 @pytest.mark.parametrize("lang", ["en", "da"])

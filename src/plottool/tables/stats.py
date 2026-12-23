@@ -121,6 +121,14 @@ TABLES: list[TableSpec] = [
         by=("GEOL_LEG_C", "WETH_WETH_C"),
     ),
     _stats("t_ucs_lvl", "Rock", "UCS per level band", "RUCS_WETH", "RUCS_UCS", "MPa", by=("GEOL_LEG_C", "LVL_CAT")),
+    TableSpec(
+        "t_ucs",
+        "Rock",
+        "UCS per geology unit",
+        "RUCS_WETH",
+        kind="summary",
+        params=dict(value="RUCS_UCS", unit="MPa", kpa_if_soft=True),
+    ),
     _stats(
         "t_rten", "Rock", "Brazilian tensile strength", "RTEN", "RTEN_TENS", "MPa", by=("GEOL_LEG_C", "WETH_WETH_C")
     ),
@@ -284,6 +292,15 @@ def stats_table(
     return out.rename({b: GROUP_LABELS.get(b, b) for b in by})
 
 
+def in_kpa_if_soft(df: pl.DataFrame, value: str) -> tuple[pl.DataFrame, str]:
+    """An MPa column in kPa when the median test is below 1 MPa, so soft material shows whole kPa
+    instead of 0.x MPa; one strong outlier doesn't switch the whole table."""
+    median = df[value].median()
+    if median is not None and median < 1:
+        return df.with_columns(pl.col(value) * 1000), "kPa"
+    return df, "MPa"
+
+
 def summary_table(df: pl.DataFrame, value: str, unit: str, decimals: int, depth_order: list[str]) -> pl.DataFrame:
     """Per geology unit: number of tests, min, max, average and st. dev. The tool's own table, not a
     legacy pivot: no percentiles, and its own column names."""
@@ -425,7 +442,11 @@ def build_table(
         )
     if spec.kind == "summary":
         p = spec.params
-        return summary_table(data[spec.dataset], p["value"], p["unit"], p["decimals"], geology_by_depth(raw["GEOL"]))
+        df, unit = data[spec.dataset], p["unit"]
+        if p.get("kpa_if_soft"):
+            df, unit = in_kpa_if_soft(df, p["value"])
+        decimals = p["decimals"] if "decimals" in p else DECIMALS[unit]
+        return summary_table(df, p["value"], unit, decimals, geology_by_depth(raw["GEOL"]))
     if spec.kind == "fractions":
         return fractions_table(data[spec.dataset], spec.params["columns"])
     if spec.kind == "fractions_compact":

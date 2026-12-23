@@ -70,29 +70,37 @@ def test_own_axes(client):
     assert result.text.count('hx-post="/axes/') == 1  # the bar chart has no axes form
     before = client.get(f"/fig/{run_id}/ucs_bden.svg").content
 
-    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_step": "0,5", "y_axis_log": "1"})
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"legend": "1", "x_axis_step": "0,5", "y_axis_log": "1"})
     assert 'name="x_axis_step" value="0,5"' in card.text
     assert 'name="y_axis_step" value="" placeholder="auto" inputmode="decimal" disabled' in card.text  # log axis
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"x_axis": {"step": 0.5}}
 
-    card = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "0,5", "y_axis_max": "auto", "y_axis_log": "1"})
+    form = {"legend": "1", "y_axis_min": "0,5", "y_axis_max": "auto", "y_axis_log": "1"}
+    card = client.post(f"/axes/{run_id}/ucs_bden", data=form)
     assert f'src="/fig/{run_id}/ucs_bden.svg?v=2"' in card.text and "(changed)" in card.text
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"y_axis": {"min": 0.5, "max": "auto"}}
     assert client.get(f"/fig/{run_id}/ucs_bden.svg?v=1").content != before
 
-    bad = client.post(f"/axes/{run_id}/ucs_bden", data={"y_axis_min": "-1", "y_axis_log": "1"})
+    bad = client.post(f"/axes/{run_id}/ucs_bden", data={"legend": "1", "y_axis_min": "-1", "y_axis_log": "1"})
     assert "above 0" in bad.text and 'value="-1"' in bad.text  # as typed, to correct
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"]["y_axis"]["min"] == 0.5  # unchanged
 
     # the form shows a negative limit with a printed minus sign, and applying it again keeps it
-    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_min": "-10", "y_axis_log": "1"})
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"legend": "1", "x_axis_min": "-10", "y_axis_log": "1"})
     assert 'name="x_axis_min" value="−10"' in card.text
-    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_min": "−10", "y_axis_log": "1"})
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"legend": "1", "x_axis_min": "−10", "y_axis_log": "1"})
     assert "not a number" not in card.text
     assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"x_axis": {"min": -10}}
 
+    # an unticked legend box draws the figure without its legend
+    assert 'name="legend" value="1" checked' in card.text
+    card = client.post(f"/axes/{run_id}/ucs_bden", data={"x_axis_min": "-10", "y_axis_log": "1"})
+    assert web.runs[run_id]["jobs"]["ucs_bden"].kwargs["axes"] == {"legend": False, "x_axis": {"min": -10}}
+    assert 'name="legend" value="1">' in card.text
+
     card = client.post(f"/axes/{run_id}/ucs_bden", data={"reset": "1"})
-    assert "?v=5" in card.text and "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
+    assert "?v=6" in card.text and 'name="legend" value="1" checked' in card.text
+    assert "axes" not in web.runs[run_id]["jobs"]["ucs_bden"].kwargs
     assert client.post(f"/axes/{run_id}/nope", data={}).status_code == 404
 
     # the next run draws a figure with the axes the browser kept; settings that no longer fit are dropped
@@ -111,7 +119,7 @@ def test_own_titles(client):
     # as the form sends it: a field left as the legacy text is no setting of the user's own
     x_title = legacy["x_axis"]["title"]["text"]
     assert f'name="x_axis_title" value="{x_title}"' in client.post(f"/axes/{run_id}/ucs_bden", data={"reset": "1"}).text
-    form = {"title": " My UCS ", "x_axis_title": x_title, "y_axis_title": ""}
+    form = {"legend": "1", "title": " My UCS ", "x_axis_title": x_title, "y_axis_title": ""}
     form |= {f"{key}_log": "1" for key in ("x_axis", "y_axis") if legacy[key].get("log")}
     card = client.post(f"/axes/{run_id}/ucs_bden", data=form)
     assert job.kwargs["axes"] == {"title": "My UCS", "y_axis": {"title": ""}}  # the emptied field: no title
@@ -137,7 +145,7 @@ def test_figure_language(client):
         assert zf.read("svg/vane_level.svg") == danish
 
     # new axes are drawn in the language shown, and the figure is drawn again in both
-    card = client.post(f"/axes/{run_id}/vane_level", data={"y_axis_max": "auto", "lang": "da"})
+    card = client.post(f"/axes/{run_id}/vane_level", data={"legend": "1", "y_axis_max": "auto", "lang": "da"})
     assert f'src="/fig/{run_id}/vane_level.svg?lang=da&amp;v=1"' in card.text
     assert not web.runs[run_id]["cache"]
     assert client.post("/run", data={**data, "lang": "de"}).status_code == 422
