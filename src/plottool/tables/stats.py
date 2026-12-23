@@ -32,8 +32,8 @@ GROUP_LABELS = {
 # Decimals the legacy measures round to, per unit; a table can override it ("decimals"), as
 # the legacy rounding is set per measure (SPT N: 1, RQD %: 0, E50 MPa: 0; the _Decimal
 # measures in the legacy Data Model). Verified for %, kPa, MPa
-# (RTEN), kN/m3 (RDEN), SPT and RQD.
-DECIMALS = {"%": 1, "kPa": 0, "-": 0, "MPa": 1, "kN/m3": 1}
+# (RTEN), kN/m³ (RDEN), SPT and RQD.
+DECIMALS = {"%": 1, "kPa": 0, "-": 0, "MPa": 1, "kN/m³": 1}
 
 
 @dataclass(frozen=True)
@@ -101,15 +101,15 @@ TABLES: list[TableSpec] = [
     TableSpec("t_points", "Soil", "Points", "LOCA", kind="points"),
     _stats("t_rwco", "Rock", "Moisture content of rock (RWCO)", "RWCO", "RWCO_MC", "%"),
     _stats("t_rucs_mc", "Rock", "Moisture content of rock (RUCS)", "RUCS_GEO", "RUCS_MC", "%"),
-    _stats("t_iden", "Rock", "Density of rock – geophysical", "IDEN", "IDEN_BUW", "kN/m3"),
-    _stats("t_rden", "Rock", "Unit weight of rock (RDEN)", "RDEN_DEN", "DUW_BUW", "kN/m3", by=("GEOL_LEG_C", "TYPE")),
+    _stats("t_iden", "Rock", "Density of rock – geophysical", "IDEN", "IDEN_BUW", "kN/m³"),
+    _stats("t_rden", "Rock", "Unit weight of rock (RDEN)", "RDEN_DEN", "DUW_BUW", "kN/m³", by=("GEOL_LEG_C", "TYPE")),
     TableSpec(
         "t_rden_bden",
         "Rock",
         "Bulk density of rock (RDEN)",
         "RDEN",
         kind="summary",
-        params=dict(value="RDEN_BDEN", unit="g/cm^3", decimals=2),
+        params=dict(value="RDEN_BDEN", unit="g/cm³", decimals=2),
     ),
     _stats(
         "t_ucs_weth",

@@ -51,7 +51,7 @@ DANISH = {
     "UCS vs Moisture Content": "UCS vs. vandindhold",
     "UCS (MPa)": "UCS (MPa)",
     "Unconfined Compressive Strength (Mpa)": "Enaksial trykstyrke (MPa)",
-    "Bulk Density (Mg/m3": "Densitet (Mg/m3)",
+    "Bulk Density (Mg/m3)": "Densitet (Mg/m3)",
     "Moisture content of rock (RUCS)": "Vandindhold i bjergart (RUCS)",
     "Moisture content of rock (RWCO)": "Vandindhold i bjergart (RWCO)",
     "Density of Rock - Geophysical": "Rumvægt af bjergart - geofysisk",

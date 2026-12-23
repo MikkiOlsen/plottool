@@ -162,10 +162,10 @@ def test_bulk_density_table():
     assert df.columns == [
         "Geo. unit",
         "No. Tests",
-        "Min [g/cm^3]",
-        "Max [g/cm^3]",
-        "Average [g/cm^3]",
-        "St. dev [g/cm^3]",
+        "Min [g/cm³]",
+        "Max [g/cm³]",
+        "Average [g/cm³]",
+        "St. dev [g/cm³]",
     ]
     assert df.rows() == [("GS", 1, 2.5, 2.5, 2.5, None), ("K", 2, 2.0, 2.2, 2.1, 0.14)]
 

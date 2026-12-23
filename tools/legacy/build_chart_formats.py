@@ -30,6 +30,8 @@ DERIVED = {
     "Chart_RDEN_BulkDensLevel": ("Chart_RDEN_DensRockLevel", "Bulk Density of Rock (RDEN)", "Bulk density (g/cm3)"),
     "Chart_WETH_InduLevel": ("Chart_RDEN_DensRockLevel", "Induration vs. level", "Induration class"),
 }
+# Typos in the legacy axis titles: (chart, axis) -> the title as it should read.
+AXIS_TITLE_FIXES = {("Chart_USCvsBulkDen", "x_axis"): "Bulk Density (Mg/m3)"}
 TICK_LABEL_POSITION = {4: "next_to", -4127: "high", -4134: "low", -4142: "none"}
 
 
@@ -156,6 +158,8 @@ def main(first: Path) -> None:
         chart["title"]["text"] = title
         chart["x_axis"]["title"]["text"] = x_title
         out["charts"][name] = chart
+    for (name, key), text in AXIS_TITLE_FIXES.items():
+        out["charts"][name][key]["title"]["text"] = text
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{len(out['charts'])} charts -> {OUT}")
 
